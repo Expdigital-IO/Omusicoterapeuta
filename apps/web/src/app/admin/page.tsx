@@ -38,7 +38,7 @@ export default function Admin() {
     <div className="py-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-4xl">Painel</h1>
-        <span className={`rounded-full px-3 py-1 text-xs ${mock ? "bg-amber-100 text-amber-900" : "bg-green-100 text-green-900"}`}>
+        <span className={`rounded-full px-3 py-1 text-xs ${mock ? "bg-amber-500/15 text-amber-300" : "bg-emerald-500/15 text-emerald-300"}`}>
           Bipa: {mock ? "SIMULAÇÃO (sem dinheiro real)" : "produção"} · {dash.billingMode === "pix_automatico" ? "Pix Automático" : "Pix por ciclo"}
         </span>
       </div>
@@ -53,7 +53,7 @@ export default function Admin() {
 
       <div className="mt-10 flex gap-2">
         {(["assinantes", "aulas", "eventos"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`rounded-full px-4 py-2 text-sm capitalize ${tab === t ? "bg-ink text-white" : "bg-white"}`}>{t}</button>
+          <button key={t} onClick={() => setTab(t)} className={`rounded-full px-4 py-2 text-sm capitalize ${tab === t ? "bg-ink text-sand" : "bg-surface"}`}>{t}</button>
         ))}
       </div>
 
@@ -89,7 +89,7 @@ export default function Admin() {
             <thead className="text-ink/50"><tr><th className="py-2">Recebido</th><th>Tipo</th><th>Origem</th><th>Processado</th><th>Erro</th></tr></thead>
             <tbody>
               {events.map((e) => (
-                <tr key={e.id} className="border-t border-ink/5"><td className="py-2">{new Date(e.receivedAt).toLocaleString("pt-BR")}</td><td className="font-mono text-xs">{e.type}</td><td>{e.source}</td><td>{e.processedAt ? "✓" : "…"}</td><td className="text-xs text-red-700">{e.lastError}</td></tr>
+                <tr key={e.id} className="border-t border-ink/5"><td className="py-2">{new Date(e.receivedAt).toLocaleString("pt-BR")}</td><td className="font-mono text-xs">{e.type}</td><td>{e.source}</td><td>{e.processedAt ? "✓" : "…"}</td><td className="text-xs text-red-400">{e.lastError}</td></tr>
               ))}
             </tbody>
           </table>

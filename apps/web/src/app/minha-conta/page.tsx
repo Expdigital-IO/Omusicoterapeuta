@@ -6,9 +6,9 @@ import { PixQr } from "@/components/pix-qr";
 import { api, ApiError, brl, fmtDate, INTERVAL, type SubView } from "@/lib/api";
 
 const STATUS: Record<string, { label: string; cls: string }> = {
-  ACTIVE: { label: "Ativa", cls: "bg-green-100 text-green-800" },
-  PAST_DUE: { label: "Pagamento pendente", cls: "bg-amber-100 text-amber-800" },
-  PENDING: { label: "Aguardando pagamento", cls: "bg-blue-100 text-blue-800" },
+  ACTIVE: { label: "Ativa", cls: "bg-emerald-500/15 text-emerald-300" },
+  PAST_DUE: { label: "Pagamento pendente", cls: "bg-amber-500/15 text-amber-300" },
+  PENDING: { label: "Aguardando pagamento", cls: "bg-sky-500/15 text-sky-300" },
   CANCELED: { label: "Cancelada", cls: "bg-ink/10 text-ink/70" },
   EXPIRED: { label: "Encerrada", cls: "bg-ink/10 text-ink/70" },
 };
@@ -43,9 +43,9 @@ export default function Account() {
               {s.status === "ACTIVE" && <div className="flex justify-between"><dt className="text-ink/60">Próxima renovação</dt><dd>{fmtDate(s.currentPeriodEnd)}</dd></div>}
             </dl>
             {s.status === "PENDING" && <Link href={`/assinar/${s.plan?.slug}`} className="btn-primary mt-6">Concluir pagamento</Link>}
-            {s.status === "PAST_DUE" && <p className="mt-6 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Seu banco não pagou a última cobrança. Verifique o saldo e a autorização do Pix Automático no app do banco.</p>}
+            {s.status === "PAST_DUE" && <p className="mt-6 rounded-xl bg-amber-500/10 p-3 text-sm text-amber-200">Seu banco não pagou a última cobrança. Verifique o saldo e a autorização do Pix Automático no app do banco.</p>}
             {(s.status === "ACTIVE" || s.status === "PAST_DUE") && (
-              <button className="mt-6 text-sm text-red-700 underline" disabled={busy} onClick={async () => {
+              <button className="mt-6 text-sm text-red-400 underline" disabled={busy} onClick={async () => {
                 if (!confirm("Cancelar a assinatura? Você mantem o acesso até o fim do período pago.")) return;
                 setBusy(true);
                 setV(await api<SubView>("/subscriptions/me/cancel", { method: "POST" }));

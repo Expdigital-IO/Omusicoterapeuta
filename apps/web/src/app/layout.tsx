@@ -16,10 +16,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${fraunces.variable} ${inter.variable}`}>
-      <body className="font-sans">
+      <body className="overflow-x-clip font-sans">
         <Header />
         <main className="mx-auto max-w-6xl px-5">{children}</main>
-        <footer className="mx-auto mt-24 max-w-6xl border-t border-ink/10 px-5 py-10 text-sm text-ink/60">
+        <footer className="mx-auto max-w-6xl border-t border-ink/10 px-5 py-10 text-sm text-ink/60">
           <p>© {new Date().getFullYear()} O Músico Terapeuta · Guilherme Camargo</p>
           <p className="mt-1">Pagamentos via Pix processados pela Bipa. Cancele quando quiser pela sua conta.</p>
         </footer>

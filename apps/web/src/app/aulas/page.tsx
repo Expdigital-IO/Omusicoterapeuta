@@ -13,7 +13,7 @@ export default function Lessons() {
   return (
     <div className="py-12">
       <h1 className="font-display text-4xl">Aulas</h1>
-      {!data.access && <p className="mt-4 rounded-2xl bg-white p-4 text-ink/70">Assista as aulas gratuitas e <Link href="/#planos" className="text-sage underline">assine</Link> para liberar todo o conteúdo.</p>}
+      {!data.access && <p className="mt-4 rounded-2xl bg-surface p-4 text-ink/70">Assista as aulas gratuitas e <Link href="/#planos" className="text-sage underline">assine</Link> para liberar todo o conteúdo.</p>}
       {modules.map((m) => (
         <section key={m} className="mt-10">
           <h2 className="text-sm font-medium uppercase tracking-widest text-sage">{m}</h2>

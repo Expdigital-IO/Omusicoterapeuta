@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 export function Header() {
   const { user, setUser } = useMe();
   return (
-    <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6">
+    <header className="relative z-20 mx-auto flex h-24 max-w-6xl items-center justify-between px-5">
       <Link href="/" className="font-display text-xl font-semibold">O Músico Terapeuta</Link>
       <nav className="flex items-center gap-5 text-sm">
         <Link href="/#planos" className="hidden sm:inline hover:text-sage">Planos</Link>

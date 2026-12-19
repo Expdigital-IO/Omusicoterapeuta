@@ -1,21 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #1f2a37;
-  --color-sand: #f7f1e8;
-  --color-sand-dark: #efe4d2;
-  --color-sage: #5f7f6b;
-  --color-sage-dark: #46604f;
-  --color-clay: #c9734a;
+  /* tema escuro: sand = fundo, ink = texto, sage = destaque */
+  --color-ink: #ece7de;
+  --color-sand: #0b0e11;
+  --color-sand-dark: #1b2128;
+  --color-surface: #13171c;
+  --color-sage: #8fcfb4;
+  --color-sage-dark: #a9dcc6;
+  --color-clay: #e3a587;
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
+html { color-scheme: dark; }
 body { @apply bg-sand text-ink antialiased; }
+::selection { background: #8fcfb455; }
 
 @utility btn { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50; }
-@utility btn-primary { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50 bg-sage text-white hover:bg-sage-dark; }
-@utility btn-ghost { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50 border border-ink/15 hover:bg-white; }
-@utility card { @apply rounded-3xl bg-white p-6 shadow-sm ring-1 ring-ink/5; }
-@utility input { @apply w-full rounded-xl border border-ink/15 bg-white px-4 py-3 outline-none focus:border-sage focus:ring-2 focus:ring-sage/20; }
+@utility btn-primary { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50 bg-sage text-sand hover:bg-sage-dark shadow-[0_0_40px_-10px_#8fcfb4]; }
+@utility btn-ghost { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50 border border-ink/15 hover:bg-ink/5; }
+@utility card { @apply rounded-3xl bg-surface p-6 ring-1 ring-ink/10; }
+@utility input { @apply w-full rounded-xl border border-ink/15 bg-sand px-4 py-3 outline-none focus:border-sage focus:ring-2 focus:ring-sage/20; }
 @utility label { @apply mb-1 block text-sm font-medium text-ink/80; }
+
+@keyframes wave { 0%,100% { transform: scaleY(.25) } 50% { transform: scaleY(1) } }
+@keyframes fadeup { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+@keyframes glow { 0%,100% { opacity: .45 } 50% { opacity: .8 } }
+.anim-fadeup { animation: fadeup .7s ease both; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

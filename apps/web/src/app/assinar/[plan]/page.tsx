@@ -33,7 +33,7 @@ export default function CheckoutPage() {
     return () => clearInterval(t);
   }, [subId, status]);
 
-  if (error) return <Box><p className="text-red-700">{error}</p><Link href="/#planos" className="btn-ghost mt-6">Voltar aos planos</Link></Box>;
+  if (error) return <Box><p className="text-red-400">{error}</p><Link href="/#planos" className="btn-ghost mt-6">Voltar aos planos</Link></Box>;
   if (!view?.subscription) return <Box><p className="animate-pulse">Gerando seu Pix...</p></Box>;
 
   const s = view.subscription;
