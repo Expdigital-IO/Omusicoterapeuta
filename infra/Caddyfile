@@ -1,0 +1,30 @@
+# HTTPS automatico (Let's Encrypt). Requer o DNS do dominio apontando para a VPS.
+{
+	email {$ACME_EMAIL}
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# webhook da Bipa vai direto para a API (corpo cru, sem passar pelo Next)
+	handle /webhooks/* {
+		reverse_proxy api:3333
+	}
+	handle /health {
+		reverse_proxy api:3333
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

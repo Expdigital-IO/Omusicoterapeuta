@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { Fraunces, Inter } from "next/font/google";
+import { Header } from "@/components/header";
+import "./globals.css";
+
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+
+export const metadata: Metadata = {
+  title: { default: "O Músico Terapeuta | Guilherme Camargo", template: "%s | O Músico Terapeuta" },
+  description: "Aulas e práticas de musicoterapia com Guilherme Camargo. Assinatura mensal, trimestral ou anual via Pix.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  openGraph: { locale: "pt_BR", type: "website", siteName: "O Músico Terapeuta" },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="pt-BR" className={`${fraunces.variable} ${inter.variable}`}>
+      <body className="font-sans">
+        <Header />
+        <main className="mx-auto max-w-6xl px-5">{children}</main>
+        <footer className="mx-auto mt-24 max-w-6xl border-t border-ink/10 px-5 py-10 text-sm text-ink/60">
+          <p>© {new Date().getFullYear()} O Músico Terapeuta · Guilherme Camargo</p>
+          <p className="mt-1">Pagamentos via Pix processados pela Bipa. Cancele quando quiser pela sua conta.</p>
+        </footer>
+      </body>
+    </html>
+  );
+}

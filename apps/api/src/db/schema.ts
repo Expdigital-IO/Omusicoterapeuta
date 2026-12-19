@@ -1,0 +1,136 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean, date, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid, index,
+} from "drizzle-orm/pg-core";
+
+export const roleEnum = pgEnum("role", ["STUDENT", "ADMIN"]);
+export const intervalEnum = pgEnum("plan_interval", ["MONTHLY", "QUARTERLY", "ANNUAL"]);
+export const billingModeEnum = pgEnum("billing_mode", ["pix_automatico", "pix_cobranca"]);
+export const subscriptionStatusEnum = pgEnum("subscription_status", [
+  "PENDING", // aguardando o aluno autorizar/pagar o primeiro Pix
+  "ACTIVE", // em dia
+  "PAST_DUE", // uma cobranca falhou; dentro da tolerancia
+  "CANCELED", // cancelada; acesso ate o fim do periodo pago
+  "EXPIRED", // nunca foi autorizada/paga, ou recusada/falhou
+]);
+export const paymentStatusEnum = pgEnum("payment_status", [
+  "PENDING", "SCHEDULED", "PAID", "FAILED", "CANCELED", "EXPIRED",
+]);
+
+const timestamps = {
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+};
+
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  // CPF ou CNPJ sem pontuacao: exigido pela Bipa para o Pix Automatico
+  taxId: text("tax_id").notNull(),
+  phone: text("phone"),
+  passwordHash: text("password_hash").notNull(),
+  role: roleEnum("role").notNull().default("STUDENT"),
+  ...timestamps,
+}, (t) => [uniqueIndex("users_email_uq").on(sql`lower(${t.email})`)]);
+
+export const plans = pgTable("plans", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  interval: intervalEnum("interval").notNull(),
+  priceCents: integer("price_cents").notNull(),
+  features: jsonb("features").$type<string[]>().notNull().default([]),
+  highlighted: boolean("highlighted").notNull().default(false),
+  active: boolean("active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  ...timestamps,
+});
+
+export const subscriptions = pgTable("subscriptions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  planId: uuid("plan_id").notNull().references(() => plans.id),
+  status: subscriptionStatusEnum("status").notNull().default("PENDING"),
+  billingMode: billingModeEnum("billing_mode").notNull(),
+  // preco congelado no momento da assinatura (mudar o plano nao muda quem ja assina)
+  priceCents: integer("price_cents").notNull(),
+  interval: intervalEnum("interval").notNull(),
+  // id que vai para a Bipa em `reference` (max 35 chars) e aparece no app do banco do aluno
+  reference: text("reference").notNull().unique(),
+  bipaRecurrenceId: text("bipa_recurrence_id").unique(),
+  bipaStatus: text("bipa_status"),
+  // Pix copia-e-cola / QR exibido no checkout
+  brcode: text("brcode"),
+  brcodeExpiresAt: timestamp("brcode_expires_at", { withTimezone: true }),
+  startsOn: date("starts_on"),
+  // ate quando o acesso esta pago
+  currentPeriodEnd: date("current_period_end"),
+  cancelRequestedAt: timestamp("cancel_requested_at", { withTimezone: true }),
+  canceledAt: timestamp("canceled_at", { withTimezone: true }),
+  canceledBy: text("canceled_by"),
+  ...timestamps,
+}, (t) => [index("subscriptions_user_idx").on(t.userId), index("subscriptions_status_idx").on(t.status)]);
+
+export const payments = pgTable("payments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  subscriptionId: uuid("subscription_id").notNull().references(() => subscriptions.id),
+  kind: text("kind").$type<"RECURRENCE_CHARGE" | "FIRST_PIX" | "PIX_CHARGE">().notNull(),
+  // id da cobranca na Bipa (pix_recurrence_charge_id ou pix_charge_id)
+  bipaId: text("bipa_id").notNull().unique(),
+  amountCents: integer("amount_cents").notNull(),
+  status: paymentStatusEnum("status").notNull(),
+  bipaStatus: text("bipa_status"),
+  dueOn: date("due_on"),
+  // periodo que este pagamento cobre
+  periodStart: date("period_start"),
+  periodEnd: date("period_end"),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  endToEndId: text("end_to_end_id"),
+  brcode: text("brcode"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  ...timestamps,
+}, (t) => [index("payments_subscription_idx").on(t.subscriptionId)]);
+
+// Todo evento recebido da Bipa, para idempotencia e auditoria.
+export const webhookEvents = pgTable("webhook_events", {
+  id: text("id").primaryKey(), // id do evento da Bipa (UUIDv7)
+  type: text("type").notNull(),
+  data: jsonb("data").$type<Record<string, unknown>>().notNull(),
+  source: text("source").$type<"webhook" | "poll">().notNull(),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  processedAt: timestamp("processed_at", { withTimezone: true }),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+}, (t) => [index("webhook_events_pending_idx").on(t.processedAt)]);
+
+export const lessons = pgTable("lessons", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  summary: text("summary").notNull().default(""),
+  // URL de video (YouTube nao listado, Vimeo, Bunny Stream, Panda Video...)
+  videoUrl: text("video_url"),
+  body: text("body").notNull().default(""),
+  module: text("module").notNull().default("Geral"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  // aula gratis/degustacao: visivel sem assinatura
+  isFree: boolean("is_free").notNull().default(false),
+  published: boolean("published").notNull().default(false),
+  ...timestamps,
+});
+
+// Cursor do polling de eventos (plano B quando o webhook falha)
+export const kv = pgTable("kv", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type User = typeof users.$inferSelect;
+export type Plan = typeof plans.$inferSelect;
+export type Subscription = typeof subscriptions.$inferSelect;
+export type Payment = typeof payments.$inferSelect;
+export type Lesson = typeof lessons.$inferSelect;
+export type PlanInterval = (typeof intervalEnum.enumValues)[number];

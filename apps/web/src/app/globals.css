@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #1f2a37;
+  --color-sand: #f7f1e8;
+  --color-sand-dark: #efe4d2;
+  --color-sage: #5f7f6b;
+  --color-sage-dark: #46604f;
+  --color-clay: #c9734a;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+body { @apply bg-sand text-ink antialiased; }
+
+@utility btn { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50; }
+@utility btn-primary { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50 bg-sage text-white hover:bg-sage-dark; }
+@utility btn-ghost { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50 border border-ink/15 hover:bg-white; }
+@utility card { @apply rounded-3xl bg-white p-6 shadow-sm ring-1 ring-ink/5; }
+@utility input { @apply w-full rounded-xl border border-ink/15 bg-white px-4 py-3 outline-none focus:border-sage focus:ring-2 focus:ring-sage/20; }
+@utility label { @apply mb-1 block text-sm font-medium text-ink/80; }
