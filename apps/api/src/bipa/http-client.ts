@@ -80,6 +80,11 @@ export class HttpBipaClient implements BipaClient {
     );
     return { events: r.events ?? r.webhook_events ?? r.data ?? [], next_cursor: r.next_cursor ?? null };
   }
+  /** Teste de conexao: le 1 recorrencia (exige financial:read). */
+  async ping() {
+    await this.request("GET", "/pix-recurrences?page_size=1");
+    return { ok: true, mode: "live" as const };
+  }
   async createWebhookEndpoint(url: string, idempotencyKey: string) {
     const r = await this.request<{ webhook_endpoint: { webhook_endpoint_id: string }; secret: string }>(
       "POST", "/webhook-endpoints", { idempotency_key: idempotencyKey, url },

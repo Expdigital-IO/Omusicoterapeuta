@@ -1,7 +1,15 @@
 # O Músico Terapeuta · Guilherme Camargo
 
 Plataforma de assinaturas de aulas de musicoterapia com cobrança recorrente via **Pix Automático** pela **Bipa**.
-Planos **mensal, trimestral e anual**, área do aluno com aulas, e painel administrativo.
+Planos **mensal, trimestral e anual**, área do aluno com aulas, e painel de controle.
+
+**O que tem**
+- Página de vendas em seção única (tema escuro) com seletor de plano e checkout Pix com QR que atualiza sozinho
+- Área do aluno: aulas, assinatura, pagamentos, dados, senha, baixar/excluir dados (LGPD)
+- Painel `/admin`: visão geral, **financeiro** (MRR, receita por mês, previsão, inadimplência, CSV), alunos,
+  planos e preços, aulas, **integração Bipa** (chave, teste, webhook, produção/simulação) e eventos
+- E-mails automáticos (boas-vindas, pagamento confirmado, renovação, falha, cancelamento, recuperar senha)
+- Meta Pixel + GA4 com banner de consentimento, botão de WhatsApp, termos e privacidade
 
 ```
 apps/api   Backend: Node 22 + Fastify 5 + Drizzle ORM + PostgreSQL, integração Bipa, webhooks e worker
@@ -29,7 +37,7 @@ Com `BIPA_MODE=mock` nenhum dinheiro é movimentado: o admin tem botões para si
 ## Testes
 
 ```bash
-npm test   # 23 testes: assinatura do webhook (vetor oficial da Bipa), regras de datas, ciclo completo da assinatura
+npm test   # 31 testes: webhook (vetor oficial da Bipa), datas, ciclo da assinatura, e-mails, senha, LGPD, financeiro, integração
 ```
 
 ## Documentação

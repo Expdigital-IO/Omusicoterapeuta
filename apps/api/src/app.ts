@@ -5,11 +5,20 @@ import helmet from "@fastify/helmet";
 import jwt from "@fastify/jwt";
 import rateLimit from "@fastify/rate-limit";
 import { ZodError } from "zod";
+import { sql } from "drizzle-orm";
 import type { BipaClient } from "./bipa/types.js";
 import type { DB } from "./db/client.js";
 import type { Env } from "./env.js";
 import { AppError } from "./lib/errors.js";
 import { BillingService } from "./services/billing.js";
+import { Notifier } from "./services/notifier.js";
+import { RuntimeConfig } from "./services/runtime-config.js";
+import { MemoryMailer, ResendMailer, type Mailer } from "./lib/mailer.js";
+import { SwitchableBipaClient } from "./bipa/switchable.js";
+import { MockBipaClient } from "./bipa/mock-client.js";
+import { financeRoutes } from "./routes/finance.js";
+import { integrationRoutes } from "./routes/integrations.js";
+import { accountRoutes } from "./routes/account.js";
 import { authRoutes } from "./routes/auth.js";
 import { planRoutes } from "./routes/plans.js";
 import { subscriptionRoutes } from "./routes/subscriptions.js";
@@ -22,12 +31,27 @@ export interface AppDeps {
   db: DB;
   bipa: BipaClient;
   now?: () => Date;
+  mailer?: Mailer;
+  config?: RuntimeConfig;
 }
 
 declare module "fastify" {
   interface FastifyInstance {
-    deps: AppDeps & { billing: BillingService };
+    deps: AppDeps & { billing: BillingService; notifier: Notifier; config: RuntimeConfig; mockBipa: () => MockBipaClient | null };
   }
+}
+
+export function createMailer(env: Env): Mailer {
+  return env.RESEND_API_KEY ? new ResendMailer(env.RESEND_API_KEY, env.EMAIL_FROM, env.EMAIL_REPLY_TO || undefined) : new MemoryMailer(env.NODE_ENV !== "test");
+}
+
+/** Monta o objeto de cobranca com leitura "ao vivo" da configuracao (admin pode trocar o modo sem reiniciar). */
+export function makeBilling(deps: { db: DB; bipa: BipaClient; env: Env; config: RuntimeConfig; notifier?: Notifier; now?: () => Date }, log?: unknown) {
+  const live = {
+    get BILLING_MODE() { return deps.config.bipa().billingMode; },
+    get GRACE_DAYS() { return deps.env.GRACE_DAYS; },
+  };
+  return new BillingService(deps.db, deps.bipa, live, log as never, deps.now, deps.notifier);
 }
 declare module "@fastify/jwt" {
   interface FastifyJWT {
@@ -44,8 +68,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     trustProxy: true,
     bodyLimit: 256 * 1024,
   });
-  const billing = new BillingService(deps.db, deps.bipa, deps.env, app.log, deps.now);
-  app.decorate("deps", { ...deps, billing });
+  const config = deps.config ?? (await new RuntimeConfig(deps.db, deps.env).load());
+  if (deps.bipa instanceof SwitchableBipaClient) deps.bipa.configure(config.bipa());
+  const notifier = new Notifier(deps.db, deps.mailer ?? createMailer(deps.env), deps.env.APP_URL, app.log);
+  const billing = makeBilling({ ...deps, config, notifier }, app.log);
+  const mockBipa = () =>
+    deps.bipa instanceof SwitchableBipaClient ? (deps.bipa.mode === "mock" ? deps.bipa.mock : null)
+      : deps.bipa instanceof MockBipaClient ? deps.bipa : null;
+  app.decorate("deps", { ...deps, billing, notifier, config, mockBipa });
 
   await app.register(helmet, { contentSecurityPolicy: false });
   await app.register(cors, { origin: [deps.env.APP_URL], credentials: true });
@@ -68,7 +98,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return reply.status(500).send({ error: { code: "internal_error", message: "Erro interno" } });
   });
 
-  app.get("/health", async () => ({ ok: true, bipaMode: deps.env.BIPA_MODE, billingMode: deps.env.BILLING_MODE }));
+  app.get("/health", async () => {
+    await deps.db.execute(sql`select 1`);
+    const b = config.bipa();
+    return { ok: true, bipaMode: b.mode, billingMode: b.billingMode };
+  });
 
   await app.register(webhookRoutes, { prefix: "/webhooks" });
   await app.register(async (api) => {
@@ -76,7 +110,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     await api.register(planRoutes, { prefix: "/plans" });
     await api.register(subscriptionRoutes, { prefix: "/subscriptions" });
     await api.register(lessonRoutes, { prefix: "/lessons" });
+    await api.register(accountRoutes, { prefix: "/account" });
     await api.register(adminRoutes, { prefix: "/admin" });
+    await api.register(financeRoutes, { prefix: "/admin/finance" });
+    await api.register(integrationRoutes, { prefix: "/admin/integrations" });
   }, { prefix: "/api" });
 
   return app;

@@ -24,14 +24,17 @@ Código: `apps/api/src/bipa/` (cliente HTTP com retry e idempotência, mock, ver
 - Só cartão? **Não há cartão de crédito** na Bipa. Tudo é Pix (e cripto). Ver ROADMAP.
 - Webhook: HMAC-SHA256 de `t.corpo`, tolerância 5 min, responder 2xx em 10 s, até 8 tentativas em ~45 h.
 
-## Checklist para ligar em produção
+## Checklist para ligar em produção (pelo painel, sem mexer no servidor)
 
 1. Bipa Business › Configurações › Desenvolvedores › Chaves: criar **chave com escopo** (`receiving:manage`,
-   `financial:read`, `webhooks:manage`), restrita ao IP da VPS.
-2. Anotar o `business_account_id`.
-3. No `infra/.env`: `BIPA_MODE=live`, `BIPA_BUSINESS_API_KEY`, `BIPA_BUSINESS_ACCOUNT_ID`.
-4. Com o site no ar em HTTPS:
-   `docker compose exec api sh -c 'WEBHOOK_URL=https://SEU_DOMINIO/webhooks/bipa node dist/scripts/setup-webhook.js'`
-5. Colar o `BIPA_WEBHOOK_SECRET` impresso no `.env` e `docker compose up -d`.
-6. Enviar evento de teste (o script mostra o comando) e conferir em `/admin` › eventos.
-7. Assinar um plano de R$ 1,00 com um CPF real de ponta a ponta. Depois desativar esse plano.
+   `financial:read`, `webhooks:manage`), restrita ao IP da VPS. Anotar o `business_account_id`.
+2. Site no ar com HTTPS. Entrar como admin em **/admin/integracoes**.
+3. Colar o ID da conta e a chave → **Salvar** → **Testar conexão**.
+   A chave é criptografada (AES-256-GCM, chave `SETTINGS_ENCRYPTION_KEY`) e nunca volta inteira ao navegador.
+4. **Configurar webhook automaticamente**: cria o endpoint `https://DOMINIO/webhooks/bipa` na Bipa, guarda o segredo
+   e manda um evento de teste (aparece em /admin/eventos).
+5. Escolher **Pix Automático** (ou **Pix por ciclo** se o CNPJ tiver menos de 6 meses).
+6. **Ativar produção**. API e worker passam a usar a conta real sem reiniciar (o worker relê a cada 1 min).
+7. Assinar um plano de R$ 1,00 com um CPF real de ponta a ponta. Depois desativar esse plano em /admin/planos.
+
+Alternativa por linha de comando: as mesmas credenciais podem vir do `.env` (`BIPA_*`). O que for salvo no painel tem prioridade.

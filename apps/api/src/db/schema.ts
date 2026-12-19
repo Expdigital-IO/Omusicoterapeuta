@@ -31,6 +31,8 @@ export const users = pgTable("users", {
   phone: text("phone"),
   passwordHash: text("password_hash").notNull(),
   role: roleEnum("role").notNull().default("STUDENT"),
+  acceptedTermsAt: timestamp("accepted_terms_at", { withTimezone: true }),
+  marketingOptIn: boolean("marketing_opt_in").notNull().default(false),
   ...timestamps,
 }, (t) => [uniqueIndex("users_email_uq").on(sql`lower(${t.email})`)]);
 
@@ -119,6 +121,32 @@ export const lessons = pgTable("lessons", {
   isFree: boolean("is_free").notNull().default(false),
   published: boolean("published").notNull().default(false),
   ...timestamps,
+});
+
+// E-mails ja enviados (chave unica = nunca manda o mesmo aviso 2 vezes)
+export const notifications = pgTable("notifications", {
+  key: text("key").primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  template: text("template").notNull(),
+  sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  error: text("error"),
+});
+
+export const passwordResets = pgTable("password_resets", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Configuracoes editaveis pelo admin (ex.: credenciais da Bipa). Segredos ficam criptografados (AES-256-GCM).
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  encrypted: boolean("encrypted").notNull().default(false),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+  updatedBy: uuid("updated_by"),
 });
 
 // Cursor do polling de eventos (plano B quando o webhook falha)

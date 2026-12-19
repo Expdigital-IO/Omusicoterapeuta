@@ -1,0 +1,35 @@
+import { Legal } from "@/components/legal";
+export const metadata = { title: "Política de privacidade" };
+export default function Privacy() {
+  return (
+    <Legal title="Política de privacidade" updated="19/12/2026">
+      <p>Esta política explica como [RAZÃO SOCIAL] (controladora), CNPJ [00.000.000/0000-00], trata seus dados pessoais conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+      <h2>Dados que coletamos</h2>
+      <ul>
+        <li><b>Cadastro:</b> nome, e-mail, CPF, WhatsApp e senha (guardada com criptografia irreversível).</li>
+        <li><b>Pagamento:</b> plano, valores, datas e identificadores das transações Pix. Não recebemos dados da sua conta bancária além do que a Bipa informa.</li>
+        <li><b>Uso:</b> registros de acesso e, se você aceitar, cookies de análise e anúncios (Google Analytics e Meta).</li>
+      </ul>
+      <h2>Para que usamos</h2>
+      <ul>
+        <li>Executar o contrato: criar sua conta, cobrar a assinatura e liberar o acesso (base legal: execução de contrato).</li>
+        <li>Emitir comprovantes e cumprir obrigações fiscais (obrigação legal).</li>
+        <li>Enviar avisos sobre a assinatura (execução de contrato) e novidades, só se você aceitar (consentimento).</li>
+        <li>Melhorar o site e medir anúncios (legítimo interesse ou consentimento, conforme o caso).</li>
+      </ul>
+      <h2>Com quem compartilhamos</h2>
+      <ul>
+        <li><b>Bipa</b> (instituição de pagamento): nome e CPF, para gerar o Pix e a autorização do Pix Automático.</li>
+        <li><b>Provedor de e-mail</b> (ex.: Resend): seu e-mail, para os avisos.</li>
+        <li><b>Hospedagem</b> (Hostinger) e plataforma de vídeo, como operadores.</li>
+        <li>Google e Meta, apenas dados de navegação, se você permitir.</li>
+      </ul>
+      <h2>Seus direitos</h2>
+      <p>Você pode, a qualquer momento: acessar e baixar seus dados (em Minha conta › Baixar meus dados), corrigir, revogar consentimentos e pedir a exclusão (Minha conta › Excluir conta). Registros de pagamento são mantidos pelo prazo exigido em lei, sem identificação pessoal.</p>
+      <h2>Segurança e retenção</h2>
+      <p>Usamos HTTPS, senhas com hash, chaves criptografadas e backups. Guardamos os dados enquanto a conta existir e pelos prazos legais depois disso.</p>
+      <h2>Encarregado (DPO)</h2>
+      <p>[NOME] · [E-MAIL]</p>
+    </Legal>
+  );
+}

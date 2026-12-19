@@ -15,6 +15,10 @@ x-api-env: &api-env
   BIPA_WEBHOOK_SECRET: ${BIPA_WEBHOOK_SECRET:-}
   BILLING_MODE: ${BILLING_MODE:-pix_automatico}
   GRACE_DAYS: ${GRACE_DAYS:-5}
+  SETTINGS_ENCRYPTION_KEY: ${SETTINGS_ENCRYPTION_KEY:-}
+  RESEND_API_KEY: ${RESEND_API_KEY:-}
+  EMAIL_FROM: ${EMAIL_FROM:-O Musico Terapeuta <contato@${DOMAIN}>}
+  EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
   ADMIN_EMAIL: ${ADMIN_EMAIL:-}
   ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
 
@@ -43,6 +47,11 @@ services:
     build: { context: .., dockerfile: apps/api/Dockerfile }
     restart: unless-stopped
     environment: *api-env
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3333/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     depends_on:
       migrate: { condition: service_completed_successfully }
 
@@ -58,11 +67,21 @@ services:
     build:
       context: ..
       dockerfile: apps/web/Dockerfile
-      args: { NEXT_PUBLIC_SITE_URL: "https://${DOMAIN}" }
+      args:
+        NEXT_PUBLIC_SITE_URL: "https://${DOMAIN}"
+        NEXT_PUBLIC_META_PIXEL_ID: ${NEXT_PUBLIC_META_PIXEL_ID:-}
+        NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+        NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-}
     restart: unless-stopped
     environment:
       API_INTERNAL_URL: http://api:3333
-    depends_on: [api]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   caddy:
     image: caddy:2-alpine

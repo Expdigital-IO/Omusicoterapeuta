@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PixQr } from "@/components/pix-qr";
+import { AccountSettings } from "@/components/account-settings";
 import { api, ApiError, brl, fmtDate, INTERVAL, type SubView } from "@/lib/api";
 
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -71,6 +72,7 @@ export default function Account() {
           </div>
         </div>
       )}
+      <AccountSettings />
     </div>
   );
 }

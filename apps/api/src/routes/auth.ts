@@ -7,6 +7,7 @@ import { AppError } from "../lib/errors.js";
 import { publicUser, requireUser } from "../lib/auth.js";
 import { phoneSchema, taxIdSchema } from "../lib/validators.js";
 import { SESSION_COOKIE } from "../app.js";
+import { templates } from "../lib/emails.js";
 
 const signupSchema = z.object({
   name: z.string().trim().min(3).max(140),
@@ -14,6 +15,8 @@ const signupSchema = z.object({
   taxId: taxIdSchema,
   phone: phoneSchema.optional(),
   password: z.string().min(8).max(200),
+  acceptTerms: z.union([z.literal(true), z.literal("on"), z.literal("true")], { message: "Aceite os termos de uso e a política de privacidade" }),
+  marketingOptIn: z.union([z.boolean(), z.literal("on")]).optional(),
 });
 const loginSchema = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1) });
 
@@ -33,8 +36,11 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     const [u] = await db.insert(users).values({
       name: body.name, email: body.email, taxId: body.taxId, phone: body.phone ?? null,
       passwordHash: await bcrypt.hash(body.password, 12),
+      acceptedTermsAt: new Date(),
+      marketingOptIn: body.marketingOptIn === true || body.marketingOptIn === "on",
     }).returning();
     await setSession(reply, u!);
+    await app.deps.notifier.once(`user:${u!.id}:welcome`, u!.id, "welcome", (x) => templates.welcome(app.deps.env.APP_URL, x.name));
     return reply.status(201).send({ user: publicUser(u!) });
   });
 

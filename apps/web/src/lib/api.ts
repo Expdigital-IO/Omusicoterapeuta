@@ -28,7 +28,7 @@ export type Plan = {
   slug: string; name: string; description: string; interval: string; priceCents: number; features: string[];
   highlighted: boolean; monthlyEquivalentCents: number; savingsPercent: number;
 };
-export type User = { id: string; name: string; email: string; role: "STUDENT" | "ADMIN" };
+export type User = { id: string; name: string; email: string; phone?: string | null; role: "STUDENT" | "ADMIN" };
 export type SubView = {
   subscription: null | {
     id: string; status: "PENDING" | "ACTIVE" | "PAST_DUE" | "CANCELED" | "EXPIRED"; billingMode: string; interval: string;

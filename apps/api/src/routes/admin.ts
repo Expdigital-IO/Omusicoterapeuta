@@ -1,7 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
-import { MockBipaClient } from "../bipa/mock-client.js";
 import { lessons, payments, plans, subscriptions, users, webhookEvents } from "../db/schema.js";
 import { INTERVAL_MONTHS } from "../domain/billing.js";
 import { requireAdmin } from "../lib/auth.js";
@@ -47,7 +46,7 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     return {
       active: count("ACTIVE"), pastDue: count("PAST_DUE"), pending: count("PENDING"), canceled: count("CANCELED"),
       mrrCents: Math.round(mrrCents), revenueLast30dCents: rev?.total ?? 0, unprocessedEvents: pendingEvents?.n ?? 0,
-      bipaMode: app.deps.env.BIPA_MODE, billingMode: app.deps.env.BILLING_MODE,
+      bipaMode: app.deps.config.bipa().mode, billingMode: app.deps.config.bipa().billingMode,
     };
   });
 
@@ -77,7 +76,52 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
     const s = await app.deps.billing.getSub(id);
     if (!s) throw new AppError(404, "not_found", "Assinatura não encontrada");
-    return { subscription: await app.deps.billing.cancel(s) };
+    return { subscription: await app.deps.billing.cancel(s, "ADMIN") };
+  });
+
+  // ---- alunos
+  app.get("/students", async (req) => {
+    const { q } = z.object({ q: z.string().trim().optional() }).parse(req.query);
+    const where = q ? sql`(${users.name} ilike ${"%" + q + "%"} or ${users.email} ilike ${"%" + q + "%"})` : undefined;
+    const rows = await db.select().from(users).where(where).orderBy(desc(users.createdAt)).limit(300);
+    const subs = await db.select({ s: subscriptions, planName: plans.name }).from(subscriptions).innerJoin(plans, eq(plans.id, subscriptions.planId))
+      .orderBy(desc(subscriptions.createdAt));
+    return {
+      students: rows.filter((u) => !u.email.endsWith("@removido.invalid")).map((u) => {
+        const latest = subs.find((x) => x.s.userId === u.id);
+        return {
+          id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, createdAt: u.createdAt, marketingOptIn: u.marketingOptIn,
+          subscription: latest ? { id: latest.s.id, status: latest.s.status, plan: latest.planName, currentPeriodEnd: latest.s.currentPeriodEnd } : null,
+        };
+      }),
+    };
+  });
+
+  app.get("/students/:id", async (req) => {
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const [u] = await db.select().from(users).where(eq(users.id, id));
+    if (!u) throw new AppError(404, "not_found", "Aluno não encontrado");
+    const subs = await db.select({ s: subscriptions, planName: plans.name }).from(subscriptions).innerJoin(plans, eq(plans.id, subscriptions.planId))
+      .where(eq(subscriptions.userId, id)).orderBy(desc(subscriptions.createdAt));
+    const pays = subs.length ? await db.select().from(payments).where(inArray(payments.subscriptionId, subs.map((x) => x.s.id))).orderBy(desc(payments.createdAt)) : [];
+    return {
+      student: { id: u.id, name: u.name, email: u.email, phone: u.phone, createdAt: u.createdAt, acceptedTermsAt: u.acceptedTermsAt, marketingOptIn: u.marketingOptIn },
+      subscriptions: subs.map(({ s, planName }) => ({
+        id: s.id, plan: planName, status: s.status, billingMode: s.billingMode, priceCents: s.priceCents, interval: s.interval,
+        currentPeriodEnd: s.currentPeriodEnd, createdAt: s.createdAt, canceledAt: s.canceledAt, canceledBy: s.canceledBy,
+        bipaRecurrenceId: s.bipaRecurrenceId, bipaStatus: s.bipaStatus, reference: s.reference,
+      })),
+      payments: pays.map((p) => ({ id: p.id, kind: p.kind, status: p.status, amountCents: p.amountCents, dueOn: p.dueOn, paidAt: p.paidAt, endToEndId: p.endToEndId })),
+    };
+  });
+
+  app.post("/subscriptions/:id/extend", async (req) => {
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const { days } = z.object({ days: z.number().int().min(1).max(366) }).parse(req.body);
+    const s = await app.deps.billing.getSub(id);
+    if (!s) throw new AppError(404, "not_found", "Assinatura não encontrada");
+    req.log.warn({ by: req.user.sub, sub: id, days }, "acesso estendido manualmente");
+    return { subscription: await app.deps.billing.extend(s, days) };
   });
 
   // ---- planos
@@ -112,8 +156,8 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
 
   // ---- simulador (somente BIPA_MODE=mock)
   app.post("/mock/:subscriptionId/:action", async (req) => {
-    const bipa = app.deps.bipa;
-    if (!(bipa instanceof MockBipaClient)) throw new AppError(404, "not_found", "Simulador só existe em BIPA_MODE=mock");
+    const bipa = app.deps.mockBipa();
+    if (!bipa) throw new AppError(404, "not_found", "Simulador só existe no modo simulação");
     const { subscriptionId, action } = z.object({
       subscriptionId: z.string().uuid(),
       action: z.enum(["authorize", "refuse", "charge-settled", "charge-failed", "payer-cancel", "pay-charge"]),

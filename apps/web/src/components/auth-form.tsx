@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { track } from "@/lib/track";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
@@ -18,7 +19,10 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setError(null);
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     try {
-      await api(mode === "login" ? "/auth/login" : "/auth/signup", { method: "POST", json: f });
+      const payload: Record<string, unknown> = { ...f };
+      if (mode === "signup") { payload.acceptTerms = f.acceptTerms === "on"; payload.marketingOptIn = f.marketingOptIn === "on"; if (!f.phone) delete payload.phone; }
+      await api(mode === "login" ? "/auth/login" : "/auth/signup", { method: "POST", json: payload });
+      if (mode === "signup") track("CompleteRegistration");
       router.push(next);
       router.refresh();
     } catch (err) {
@@ -46,6 +50,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         )}
         <div><label className="label" htmlFor="email">E-mail</label><input className="input" id="email" name="email" type="email" required autoComplete="email" /></div>
         <div><label className="label" htmlFor="password">Senha</label><input className="input" id="password" name="password" type="password" required minLength={mode === "signup" ? 8 : 1} autoComplete={mode === "login" ? "current-password" : "new-password"} /></div>
+        {mode === "signup" && (
+          <div className="space-y-2 text-sm text-ink/70">
+            <label className="flex gap-3"><input type="checkbox" name="acceptTerms" required className="mt-1" />
+              <span>Li e aceito os <Link href="/termos" target="_blank" className="text-sage underline">termos de uso</Link> e a <Link href="/privacidade" target="_blank" className="text-sage underline">política de privacidade</Link>.</span></label>
+            <label className="flex gap-3"><input type="checkbox" name="marketingOptIn" className="mt-1" /><span>Quero receber novidades e conteúdos por e-mail.</span></label>
+          </div>
+        )}
+        {mode === "login" && <p className="text-right text-sm"><Link href="/esqueci-senha" className="text-ink/60 hover:text-sage">Esqueci minha senha</Link></p>}
         {error && <p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-400">{error}</p>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Entrar" : "Criar conta"}</button>
       </form>

@@ -10,6 +10,8 @@ import {
 import { addDays, diffDays, maxDay, todayBrasilia } from "../domain/dates.js";
 import type { Env } from "../env.js";
 import { AppError } from "../lib/errors.js";
+import { templates } from "../lib/emails.js";
+import type { Notifier } from "./notifier.js";
 
 type Logger = { info: (o: unknown, m?: string) => void; warn: (o: unknown, m?: string) => void; error: (o: unknown, m?: string) => void };
 
@@ -20,7 +22,30 @@ export class BillingService {
     private readonly env: Pick<Env, "BILLING_MODE" | "GRACE_DAYS">,
     private readonly log: Logger = console as unknown as Logger,
     private readonly now: () => Date = () => new Date(),
+    private readonly notifier?: Notifier,
   ) {}
+
+  /** Avisos por e-mail quando o status muda. Nunca lanca erro. */
+  private async notifyTransition(before: Subscription, after: Subscription) {
+    const n = this.notifier;
+    if (!n) return;
+    const [plan] = await this.db.select().from(plans).where(eq(plans.id, after.planId));
+    const url = n.appUrl;
+    if (before.status === "PENDING" && after.status === "ACTIVE") {
+      await n.once(`sub:${after.id}:active`, after.userId, "subscriptionActive", (u) =>
+        templates.subscriptionActive(url, u.name, plan?.name ?? "plano", after.currentPeriodEnd, after.billingMode === "pix_automatico"));
+    } else if (before.status !== "PENDING" && after.currentPeriodEnd && before.currentPeriodEnd && after.currentPeriodEnd > before.currentPeriodEnd) {
+      await n.once(`sub:${after.id}:renewed:${after.currentPeriodEnd}`, after.userId, "renewalPaid", (u) =>
+        templates.renewalPaid(url, u.name, after.priceCents, after.currentPeriodEnd));
+    }
+    if (before.status !== "PAST_DUE" && after.status === "PAST_DUE") {
+      await n.once(`sub:${after.id}:past_due:${after.currentPeriodEnd}`, after.userId, "paymentFailed", (u) =>
+        templates.paymentFailed(url, u.name, after.currentPeriodEnd ? addDays(after.currentPeriodEnd, this.env.GRACE_DAYS) : null));
+    }
+    if (before.status !== "CANCELED" && after.status === "CANCELED") {
+      await n.once(`sub:${after.id}:canceled`, after.userId, "canceled", (u) => templates.canceled(url, u.name, after.currentPeriodEnd));
+    }
+  }
 
   private today() { return todayBrasilia(this.now()); }
 
@@ -155,7 +180,7 @@ export class BillingService {
 
   // ------------------------------------------------------------------ cancelamento
 
-  async cancel(sub: Subscription): Promise<Subscription> {
+  async cancel(sub: Subscription, by: "STUDENT" | "ADMIN" = "STUDENT"): Promise<Subscription> {
     if (!["ACTIVE", "PAST_DUE", "PENDING"].includes(sub.status)) return sub;
     if (sub.status === "PENDING") { await this.abandonPending(sub); return (await this.getSub(sub.id))!; }
     if (sub.bipaRecurrenceId) await this.bipa.cancelPixRecurrence(sub.bipaRecurrenceId);
@@ -165,8 +190,9 @@ export class BillingService {
       await this.db.update(payments).set({ status: "CANCELED" }).where(eq(payments.id, p.id));
     }
     const [u] = await this.db.update(subscriptions).set({
-      status: "CANCELED", cancelRequestedAt: this.now(), canceledAt: this.now(), canceledBy: "STUDENT",
+      status: "CANCELED", cancelRequestedAt: this.now(), canceledAt: this.now(), canceledBy: by,
     }).where(eq(subscriptions.id, sub.id)).returning();
+    await this.notifyTransition(sub, u!);
     return u!;
   }
 
@@ -215,6 +241,7 @@ export class BillingService {
         canceledBy: sub.canceledBy ?? (rec.cancelled?.by === "PAYER" ? "PAYER_BANK" : "BUSINESS"),
       } : {}),
     }).where(eq(subscriptions.id, sub.id)).returning();
+    await this.notifyTransition(sub, updated!);
     return updated!;
   }
 
@@ -240,8 +267,9 @@ export class BillingService {
       if (start !== p.periodStart) await this.db.update(payments).set({ periodStart: start, periodEnd: end }).where(eq(payments.id, p.id));
       // o ciclo pago pode ser de uma assinatura cancelada (pagou depois): reativa so se nao foi cancelada pelo aluno
       const status = sub.status === "CANCELED" ? "CANCELED" : "ACTIVE";
-      await this.db.update(subscriptions).set({ status, currentPeriodEnd: newEnd, brcode: null, brcodeExpiresAt: null })
-        .where(eq(subscriptions.id, sub.id));
+      const [after] = await this.db.update(subscriptions).set({ status, currentPeriodEnd: newEnd, brcode: null, brcodeExpiresAt: null })
+        .where(eq(subscriptions.id, sub.id)).returning();
+      await this.notifyTransition(sub, after!);
     } else if (sub.status === "PENDING" && (status === "EXPIRED" || status === "CANCELED")) {
       await this.db.update(subscriptions).set({ status: "EXPIRED" }).where(eq(subscriptions.id, sub.id));
     }
@@ -338,12 +366,23 @@ export class BillingService {
         }
       }
       if (today > s.currentPeriodEnd && s.status === "ACTIVE") {
-        await this.db.update(subscriptions).set({ status: "PAST_DUE" }).where(eq(subscriptions.id, s.id));
+        const [after] = await this.db.update(subscriptions).set({ status: "PAST_DUE" }).where(eq(subscriptions.id, s.id)).returning();
+        await this.notifyTransition(s, after!);
       }
       if (diffDays(today, s.currentPeriodEnd) > 30) {
         await this.db.update(subscriptions).set({ status: "EXPIRED" }).where(eq(subscriptions.id, s.id));
       }
     }
+  }
+
+  /** Admin: estende o acesso (cortesia, compensacao). */
+  async extend(sub: Subscription, days: number) {
+    const base = sub.currentPeriodEnd && sub.currentPeriodEnd > this.today() ? sub.currentPeriodEnd : this.today();
+    const [u] = await this.db.update(subscriptions).set({
+      currentPeriodEnd: addDays(base, days),
+      status: sub.status === "PENDING" || sub.status === "EXPIRED" || sub.status === "PAST_DUE" ? "ACTIVE" : sub.status,
+    }).where(eq(subscriptions.id, sub.id)).returning();
+    return u!;
   }
 
   async getSub(id: string) {

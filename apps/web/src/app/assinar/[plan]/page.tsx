@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PixQr } from "@/components/pix-qr";
 import { api, ApiError, brl, fmtDate, INTERVAL, type SubView } from "@/lib/api";
+import { track, trackOnce } from "@/lib/track";
 
 export default function CheckoutPage() {
   const { plan } = useParams<{ plan: string }>();
@@ -16,7 +17,7 @@ export default function CheckoutPage() {
     if (started.current) return;
     started.current = true;
     api<SubView>("/subscriptions/checkout", { method: "POST", json: { planSlug: plan } })
-      .then(setView)
+      .then((v) => { setView(v); if (v.subscription) track("InitiateCheckout", { value: v.subscription.priceCents / 100, currency: "BRL", content_name: v.subscription.plan?.name }); })
       .catch((e) => {
         if (e instanceof ApiError && e.status === 401) router.replace(`/cadastro?next=/assinar/${plan}`);
         else if (e instanceof ApiError && e.code === "already_subscribed") router.replace("/minha-conta");
@@ -38,6 +39,7 @@ export default function CheckoutPage() {
 
   const s = view.subscription;
   if (s.status === "ACTIVE") {
+    trackOnce(`purchase:${s.id}`, "Purchase", { value: s.priceCents / 100, currency: "BRL", content_name: s.plan?.name });
     return (
       <Box>
         <p className="text-5xl">🎶</p>

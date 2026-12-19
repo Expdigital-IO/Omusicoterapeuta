@@ -13,6 +13,13 @@ const schema = z.object({
   BIPA_WEBHOOK_SECRET: z.string().default(""),
   BILLING_MODE: z.enum(["pix_automatico", "pix_cobranca"]).default("pix_automatico"),
   GRACE_DAYS: z.coerce.number().int().min(0).default(5),
+  // E-mail transacional (https://resend.com). Sem chave, os e-mails so aparecem no log.
+  RESEND_API_KEY: z.string().default(""),
+  EMAIL_FROM: z.string().default("O Musico Terapeuta <contato@omusicoterapeuta.com.br>"),
+  EMAIL_REPLY_TO: z.string().default(""),
+  SUPPORT_WHATSAPP: z.string().default(""),
+  // Chave para criptografar segredos salvos pelo admin (openssl rand -hex 32). Sem ela, deriva do JWT_SECRET.
+  SETTINGS_ENCRYPTION_KEY: z.string().default(""),
   ADMIN_EMAIL: z.string().email().optional(),
   ADMIN_PASSWORD: z.string().min(8).optional(),
 });
@@ -24,9 +31,6 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   if (env.BIPA_MODE === "live") {
     for (const k of ["BIPA_BUSINESS_API_KEY", "BIPA_BUSINESS_ACCOUNT_ID"] as const) {
       if (!env[k]) throw new Error(`${k} e obrigatorio com BIPA_MODE=live`);
-    }
-    if (env.NODE_ENV === "production" && !env.BIPA_WEBHOOK_SECRET) {
-      throw new Error("BIPA_WEBHOOK_SECRET e obrigatorio em producao (rode npm run bipa:setup-webhook)");
     }
   }
   return env;
