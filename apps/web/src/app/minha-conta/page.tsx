@@ -39,11 +39,11 @@ export default function Account() {
             </div>
             <p className="mt-2 text-ink/70">{brl(s.priceCents)} {INTERVAL[s.interval]?.per} · {s.billingMode === "pix_automatico" ? "Pix Automático" : "Pix por e-mail"}</p>
             <dl className="mt-6 space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-ink/60">Acesso ate</dt><dd>{fmtDate(s.currentPeriodEnd)}</dd></div>
+              <div className="flex justify-between"><dt className="text-ink/60">Acesso até</dt><dd>{fmtDate(s.currentPeriodEnd)}</dd></div>
               {s.status === "ACTIVE" && <div className="flex justify-between"><dt className="text-ink/60">Próxima renovação</dt><dd>{fmtDate(s.currentPeriodEnd)}</dd></div>}
             </dl>
             {s.status === "PENDING" && <Link href={`/assinar/${s.plan?.slug}`} className="btn-primary mt-6">Concluir pagamento</Link>}
-            {s.status === "PAST_DUE" && <p className="mt-6 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Seu banco não pagou a ultima cobranca. Verifique o saldo e a autorização do Pix Automático no app do banco.</p>}
+            {s.status === "PAST_DUE" && <p className="mt-6 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Seu banco não pagou a última cobrança. Verifique o saldo e a autorização do Pix Automático no app do banco.</p>}
             {(s.status === "ACTIVE" || s.status === "PAST_DUE") && (
               <button className="mt-6 text-sm text-red-700 underline" disabled={busy} onClick={async () => {
                 if (!confirm("Cancelar a assinatura? Você mantem o acesso até o fim do período pago.")) return;

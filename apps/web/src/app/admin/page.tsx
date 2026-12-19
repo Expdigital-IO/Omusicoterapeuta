@@ -8,6 +8,8 @@ type Row = { id: string; status: string; plan: string; priceCents: number; inter
 type Lesson = { id: string; slug: string; title: string; module: string; published: boolean; isFree: boolean; videoUrl: string | null; summary: string; body: string; sortOrder: number };
 type Ev = { id: string; type: string; source: string; receivedAt: string; processedAt: string | null; lastError: string | null };
 
+const STATUS_PT: Record<string, string> = { ACTIVE: "Ativa", PAST_DUE: "Inadimplente", PENDING: "Aguardando Pix", CANCELED: "Cancelada", EXPIRED: "Encerrada" };
+
 export default function Admin() {
   const router = useRouter();
   const [tab, setTab] = useState<"assinantes" | "aulas" | "eventos">("assinantes");
@@ -58,13 +60,13 @@ export default function Admin() {
       {tab === "assinantes" && (
         <div className="card mt-6 overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-ink/50"><tr><th className="py-2">Aluno</th><th>Plano</th><th>Status</th><th>Acesso ate</th><th>Bipa</th><th></th></tr></thead>
+            <thead className="text-ink/50"><tr><th className="py-2">Aluno</th><th>Plano</th><th>Status</th><th>Acesso até</th><th>Bipa</th><th></th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="border-t border-ink/5 align-top">
                   <td className="py-3"><div className="font-medium">{r.student.name}</div><div className="text-ink/50">{r.student.email}{r.student.phone && ` · ${r.student.phone}`}</div></td>
                   <td>{r.plan}<div className="text-ink/50">{brl(r.priceCents)}</div></td>
-                  <td>{r.status}</td>
+                  <td>{STATUS_PT[r.status] ?? r.status}</td>
                   <td>{fmtDate(r.currentPeriodEnd)}</td>
                   <td className="text-xs text-ink/50">{r.bipaStatus}</td>
                   <td className="space-x-2 whitespace-nowrap text-xs">
@@ -108,7 +110,7 @@ function MockActions({ id, onDone }: { id: string; onDone: () => void }) {
   return (
     <>
       <Act onClick={() => run("authorize")}>sim: autorizou</Act>
-      <Act onClick={() => run("pay-charge")}>sim: pagou cobranca</Act>
+      <Act onClick={() => run("pay-charge")}>sim: pagou cobrança</Act>
       <Act onClick={() => run("charge-settled")}>sim: renovou</Act>
       <Act onClick={() => run("charge-failed")}>sim: falhou</Act>
     </>

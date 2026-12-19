@@ -64,7 +64,7 @@ export default function CheckoutPage() {
         {automatic ? (
           <>
             <li>2. Confira e <b>autorize o Pix Automático</b> de {brl(s.priceCents)} {INTERVAL[s.interval]?.label.toLowerCase()}.</li>
-            <li>3. Você paga o 1º ciclo agora. A próxima cobranca sera em {fmtDate(s.startsOn)}.</li>
+            <li>3. Você paga o 1º ciclo agora. A próxima cobrança será em {fmtDate(s.startsOn)}.</li>
           </>
         ) : (
           <li>2. Pague {brl(s.priceCents)}. Enviaremos o Pix das próximas renovações por e-mail.</li>
