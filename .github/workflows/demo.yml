@@ -19,7 +19,13 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # O repositorio usa SHA-256 (actions/checkout ainda nao suporta), entao o checkout e manual.
+      - name: Checkout
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -31,7 +37,7 @@ jobs:
       - name: Publicar no branch gh-pages
         run: |
           cd apps/web/out
-          git init -q -b gh-pages
+          git init -q --object-format=sha256 -b gh-pages
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
