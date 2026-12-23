@@ -1,0 +1,37 @@
+﻿data;aluno;email;plano;tipo;status;valor;vencimento;periodo_inicio;periodo_fim;id_pix;id_bipa
+2026-12-19;Beatriz Lima;beatriz.lima@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-12-19;2026-12-19;2027-01-19;E4EC7CA0A75084647A025BB68C8EF422;charge:990eda1d-24c7-43df-82a5-633d3379084c
+2026-12-11;Felipe Araújo;felipe.araujo@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-12-11;2026-12-11;2027-01-11;E65E4257E4CFF448AA6F7574E8A3E9E3;charge:a6b1532b-fe82-4501-857b-04a2ef284e87
+2026-12-10;Vinícius Teixeira;vinicius.teixeira@exemplo.com;Plano Trimestral;1º pagamento;Pago;"537,00";2026-12-10;2026-12-10;2027-03-10;E6660C4879D9742D2937B25E2422BC2E;first:7edc1535-7fe0-47c9-b072-9467cef90a55
+2026-12-08;Fernanda Alves;fernanda.alves@exemplo.com;Plano Trimestral;RECURRENCE;Pago;"537,00";2026-12-08;2026-12-08;2027-03-08;EAF1BAB0F9BBB44989445B42D9DC9F33;charge:0b5128dc-5da6-4717-a5e8-78c0d4483344
+2026-12-07;Bruno Carvalho;bruno.carvalho@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-12-07;2026-12-07;2027-01-07;E457E5AF2DFBC400598B8B957CDC0FEF;charge:33d076a0-8901-4ed9-a2ce-c6534460fc92
+2026-12-06;Diego Moreira;diego.moreira@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-12-06;2026-12-06;2027-01-06;EB4E811858EE048DE964B850245773EA;charge:4f1e1b9d-ca71-4650-918e-01b0ff0e0b5a
+2026-12-03;Gustavo Ribeiro;gustavo.ribeiro@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-12-03;2026-12-03;2027-01-03;EA5B273B66ED841D4B0F4024F9F1B67E;charge:a5d43978-47f6-4042-8562-a5f65d170773
+2026-11-30;Thiago Martins;thiago.martins@exemplo.com;Plano Mensal;1º pagamento;Pago;"197,00";2026-11-30;2026-11-30;2026-12-30;EB548B18E9E4F4E85B99224800531A50;first:e0e25904-e87e-4856-a765-40fb2ea91357
+2026-11-27;Lucas Ferreira;lucas.ferreira@exemplo.com;Plano Mensal;1º pagamento;Pago;"197,00";2026-11-26;2026-11-26;2026-12-26;E1F578E4CA4A54792800FBBA0BDBEC7F;first:ac4a6a7b-e3de-41c3-9a99-5d7535f43eba
+2026-11-24;Renata Dias;renata.dias@exemplo.com;Plano Mensal;1º pagamento;Pago;"197,00";2026-11-24;2026-11-24;2026-12-24;E19EAE42B5F9F4738AF5059E10B4CA33;first:7724aa0b-3229-499d-9246-625c8b4f83d9
+2026-11-19;Beatriz Lima;beatriz.lima@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-11-19;2026-11-19;2026-12-19;E4764345566494C70838F0A8C742BF48;charge:c1e93ce8-47a5-4f11-ae98-a783f17b4e4e
+2026-11-17;Patrícia Gomes;patricia.gomes@exemplo.com;Plano Trimestral;1º pagamento;Pago;"537,00";2026-11-17;2026-11-17;2027-02-17;E17625CE2B8E5490B917A19B3CB733AF;first:e9cee128-26a3-4914-b8cb-11ec527baf9d
+2026-11-11;Felipe Araújo;felipe.araujo@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-11-11;2026-11-11;2026-12-11;EED298E39A58D46E5BDB58041E056630;charge:e4a43209-2e32-4595-9d0f-5d2a7e487b6d
+2026-11-10;Carolina Pires;carolina.pires@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-11-10;2026-11-10;2026-12-10;EB81FB7B824C6465986C6608712B1640;charge:e87e5ea6-a8da-4911-afaa-761529c190b9
+2026-11-10;Larissa Nunes;larissa.nunes@exemplo.com;Plano Trimestral;1º pagamento;Pago;"537,00";2026-11-10;2026-11-10;2027-02-10;E9EBE3DE095DC45C98777A5003BAFAC7;first:68f1c60c-3511-4b53-b503-55ef36aadbcd
+2026-11-09;Juliana Rocha;juliana.rocha@exemplo.com;Plano Anual;1º pagamento;Pago;"1970,00";2026-11-09;2026-11-09;2027-11-09;E06C9AE7F23B3444C9D27331D51D327F;first:75cc5c03-8029-4991-8bc8-dd25a61d8892
+2026-11-07;Bruno Carvalho;bruno.carvalho@exemplo.com;Plano Mensal;1º pagamento;Pago;"197,00";2026-11-07;2026-11-07;2026-12-07;E0EEF7F01B36847F1A1D000B68ADF346;first:49cde1ff-1794-475a-ab3b-e0fffec083e1
+2026-11-06;Diego Moreira;diego.moreira@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-11-06;2026-11-06;2026-12-06;E1E6F595580594FC9AAC994CCD5B6898;charge:a29df365-cf93-49d2-82f2-b4f644259b47
+2026-11-03;Gustavo Ribeiro;gustavo.ribeiro@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-11-03;2026-11-03;2026-12-03;E2A36F32E6DB144EFB7288B7E69E71CD;charge:4e714edf-79ee-450c-b288-8ae38ba65353
+2026-10-28;André Lopes;andre.lopes@exemplo.com;Plano Trimestral;1º pagamento;Pago;"537,00";2026-10-27;2026-10-27;2027-01-27;EE9B0DC96DA58440584ABA99F311D547;first:1f2c1e26-7b0e-43f2-bbc3-e9a5a323d6a7
+2026-10-24;Camila Duarte;camila.duarte@exemplo.com;Plano Trimestral;RECURRENCE;Falhou;"537,00";2026-10-24;2026-10-24;2027-01-24;;charge:08f2c84e-0c83-44ac-8e7d-f2f4690287ff
+2026-10-19;Beatriz Lima;beatriz.lima@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-10-19;2026-10-19;2026-11-19;ECE5F2485B0CD418BB74BF73F4F6755F;charge:beff8fa6-4dfd-4b4e-83ef-878c0b4eef9d
+2026-10-11;Felipe Araújo;felipe.araujo@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-10-11;2026-10-11;2026-11-11;E8E87CD30B22F4EE0B4DF778B0894713;charge:3d890aaa-770f-411d-9c75-559e5c4831fc
+2026-10-10;Carolina Pires;carolina.pires@exemplo.com;Plano Mensal;1º pagamento;Pago;"197,00";2026-10-10;2026-10-10;2026-11-10;EFFAC582AE20F49B6A43D7B1BB0C8464;first:9e899cde-7a63-40e4-90c8-2bffe4138bb4
+2026-10-06;Diego Moreira;diego.moreira@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-10-06;2026-10-06;2026-11-06;E09681BF35E644A799FC1AF814DCDE31;charge:e5f7572e-fb6d-44b4-af59-506740c3189f
+2026-10-03;Gustavo Ribeiro;gustavo.ribeiro@exemplo.com;Plano Mensal;1º pagamento;Pago;"197,00";2026-10-03;2026-10-03;2026-11-03;E2D201C1318AB45EEB4D0B71D1545A09;first:2e1f2fb3-be01-4c62-95df-f3efefd306b6
+2026-09-19;Beatriz Lima;beatriz.lima@exemplo.com;Plano Mensal;1º pagamento;Pago;"197,00";2026-09-19;2026-09-19;2026-10-19;E57C701741DE945B09F83C878EDC5373;first:1a9c738b-4727-4e97-9367-198467c4d98e
+2026-09-14;Rafael Souza;rafael.souza@exemplo.com;Plano Anual;1º pagamento;Pago;"1970,00";2026-09-14;2026-09-14;2027-09-14;E77DDDB1BD1FB4F4489763BF8F436F4B;first:ab1f38f2-7fab-4230-a9f8-9c02f78a4933
+2026-09-11;Felipe Araújo;felipe.araujo@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-09-11;2026-09-11;2026-10-11;ED726F7FA07B54156BFB05FC84A91567;charge:8167d354-2961-4b12-b0aa-935564da489b
+2026-09-08;Fernanda Alves;fernanda.alves@exemplo.com;Plano Trimestral;1º pagamento;Pago;"537,00";2026-09-08;2026-09-08;2026-12-08;E381A879995D542C68003F47B272D70C;first:545e16cd-ae86-447b-b1a1-65b1aa4d5702
+2026-09-06;Diego Moreira;diego.moreira@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-09-06;2026-09-06;2026-10-06;E79E860CADBBC4A7F96FD95D2350C8B9;charge:35ff0341-2c4a-4304-be12-f41e591d8b58
+2026-08-11;Felipe Araújo;felipe.araujo@exemplo.com;Plano Mensal;RECURRENCE;Pago;"197,00";2026-08-11;2026-08-11;2026-09-11;E864017EE4C2C4F17B1396F92CBFCFBB;charge:cb2f36d4-999f-4929-acdf-ae631ab2f54f
+2026-08-06;Diego Moreira;diego.moreira@exemplo.com;Plano Mensal;1º pagamento;Pago;"197,00";2026-08-06;2026-08-06;2026-09-06;E48B5FF8EDED44718A2145B431D73920;first:4d65f510-b8f7-46bb-9e87-131e693d7f36
+2026-07-24;Camila Duarte;camila.duarte@exemplo.com;Plano Trimestral;1º pagamento;Pago;"537,00";2026-07-24;2026-07-24;2026-10-24;E440C1192928C45B0A9D11C18D0E2109;first:4ebf167e-b446-4409-ad04-c804865ad320
+2026-07-21;Mariana Costa;mariana.costa@exemplo.com;Plano Anual;1º pagamento;Pago;"1970,00";2026-07-20;2026-07-20;2027-07-20;EDF32D540118145EA95161F57426EE9A;first:e77e6542-87d4-4e06-9815-75f2ca9c5d54
+2026-07-11;Felipe Araújo;felipe.araujo@exemplo.com;Plano Mensal;1º pagamento;Pago;"197,00";2026-07-11;2026-07-11;2026-08-11;E3B1E7C477C8643149FB632DFCFDF6BD;first:16e5926e-e7ee-4272-8c8e-eee1561b63c0

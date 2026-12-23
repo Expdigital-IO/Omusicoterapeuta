@@ -1,0 +1,9 @@
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /minha-conta
+Disallow: /assinar
+Disallow: /api
+Disallow: /redefinir-senha
+
+Sitemap: http://localhost:3000/sitemap.xml

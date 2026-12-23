@@ -1,0 +1,19 @@
+﻿aluno;email;whatsapp;plano;status;valor;acesso_ate;assinou_em;cancelado_em
+Vinícius Teixeira;vinicius.teixeira@exemplo.com;11958553593;Plano Trimestral;ACTIVE;"537,00";2027-03-10;2026-12-10;
+Thiago Martins;thiago.martins@exemplo.com;11951554798;Plano Mensal;ACTIVE;"197,00";2026-12-30;2026-11-30;
+Lucas Ferreira;lucas.ferreira@exemplo.com;11986910239;Plano Mensal;ACTIVE;"197,00";2026-12-26;2026-11-27;
+Renata Dias;renata.dias@exemplo.com;11955987803;Plano Mensal;ACTIVE;"197,00";2026-12-24;2026-11-24;
+Patrícia Gomes;patricia.gomes@exemplo.com;11917056578;Plano Trimestral;PAST_DUE;"537,00";2027-02-17;2026-11-17;
+Larissa Nunes;larissa.nunes@exemplo.com;11983849218;Plano Trimestral;ACTIVE;"537,00";2027-02-10;2026-11-10;
+Juliana Rocha;juliana.rocha@exemplo.com;11986626738;Plano Anual;ACTIVE;"1970,00";2027-11-09;2026-11-09;
+Bruno Carvalho;bruno.carvalho@exemplo.com;11941317839;Plano Mensal;ACTIVE;"197,00";2027-01-07;2026-11-07;
+André Lopes;andre.lopes@exemplo.com;11963778945;Plano Trimestral;ACTIVE;"537,00";2027-01-27;2026-10-28;
+Carolina Pires;carolina.pires@exemplo.com;11932420002;Plano Mensal;CANCELED;"197,00";2026-12-10;2026-10-10;2026-11-15
+Gustavo Ribeiro;gustavo.ribeiro@exemplo.com;11943234300;Plano Mensal;ACTIVE;"197,00";2027-01-03;2026-10-03;
+Beatriz Lima;beatriz.lima@exemplo.com;11948646352;Plano Mensal;ACTIVE;"197,00";2027-01-19;2026-09-19;
+Rafael Souza;rafael.souza@exemplo.com;11934127884;Plano Anual;ACTIVE;"1970,00";2027-09-14;2026-09-14;
+Fernanda Alves;fernanda.alves@exemplo.com;11913028344;Plano Trimestral;ACTIVE;"537,00";2027-03-08;2026-09-08;
+Diego Moreira;diego.moreira@exemplo.com;11917246803;Plano Mensal;ACTIVE;"197,00";2027-01-06;2026-08-06;
+Camila Duarte;camila.duarte@exemplo.com;11937643310;Plano Trimestral;PAST_DUE;"537,00";2026-10-24;2026-07-24;
+Mariana Costa;mariana.costa@exemplo.com;11919229206;Plano Anual;CANCELED;"1970,00";2027-07-20;2026-07-21;2026-08-25
+Felipe Araújo;felipe.araujo@exemplo.com;11937910936;Plano Mensal;ACTIVE;"197,00";2027-01-11;2026-07-11;
