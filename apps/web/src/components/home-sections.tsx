@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import guilherme from "@/assets/guilherme.jpg";
+import banner from "@/assets/banner-instrumentos.jpg";
+import bannerMobile from "@/assets/banner-instrumentos-celular.jpg";
 import { whatsappLink } from "@/components/whatsapp";
 
 // TEXTOS PROVISÓRIOS da bio: revisar com o Guilherme (formação, registro profissional, anos de atuação).
@@ -127,13 +129,18 @@ export function HomeSections() {
         </div>
       </section>
 
-      {/* Chamada final */}
+      {/* Chamada final: uma foto para celular (instrumentos nos cantos) e outra para telas maiores (nas laterais) */}
       <section className="reveal pb-24">
-        <div className="relative overflow-hidden rounded-[2rem] border border-ink/10 bg-surface px-8 py-14 text-center sm:px-16">
-          <div aria-hidden className="absolute -top-24 left-1/2 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-sage/15 blur-3xl" />
-          <h2 className="relative font-display text-3xl sm:text-4xl">Comece hoje a cuidar de você com música</h2>
-          <p className="relative mx-auto mt-4 max-w-xl text-ink/60">Acesso imediato depois do Pix. Cancele quando quiser.</p>
-          <Link href="/#planos" className="btn-primary relative mt-8">Escolher meu plano</Link>
+        <div className="group relative isolate overflow-hidden rounded-[2rem] border border-ink/10 bg-[#050a08] text-center">
+          <Image src={bannerMobile} alt="" placeholder="blur" sizes="100vw" className="absolute inset-0 -z-10 h-full w-full object-cover sm:hidden" />
+          <Image src={banner} alt="" placeholder="blur" sizes="(min-width: 1152px) 1112px, 100vw"
+            className="absolute inset-0 -z-10 hidden h-full w-full object-cover object-[72%_50%] transition duration-[1200ms] ease-out group-hover:scale-[1.03] sm:block lg:object-center" />
+          <div aria-hidden className="absolute inset-0 -z-10 hidden bg-[radial-gradient(ellipse_at_center,rgba(5,10,8,.75)_0%,rgba(5,10,8,.45)_45%,transparent_75%)] sm:block" />
+          <div className="mx-auto flex min-h-[27rem] max-w-md flex-col items-center justify-center px-7 py-20 sm:min-h-0 sm:px-4 sm:py-20 lg:max-w-xl lg:py-28">
+            <h2 className="font-display text-3xl leading-tight sm:text-4xl lg:text-5xl">Comece hoje a cuidar de você com música</h2>
+            <p className="mx-auto mt-4 max-w-md text-ink/75">Acesso imediato depois do Pix. Cancele quando quiser.</p>
+            <Link href="/#planos" className="btn-primary mt-8">Escolher meu plano</Link>
+          </div>
         </div>
       </section>
     </>
