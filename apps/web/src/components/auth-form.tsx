@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { api, DEMO } from "@/lib/api";
 import { track } from "@/lib/track";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
@@ -57,6 +57,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             <label className="flex gap-3"><input type="checkbox" name="marketingOptIn" className="mt-1" /><span>Quero receber novidades e conteúdos por e-mail.</span></label>
           </div>
         )}
+        {DEMO && <p className="rounded-xl bg-sage/10 p-3 text-sm text-ink/75">Demonstração: qualquer e-mail e senha funcionam. Use um e-mail com &quot;admin&quot; para ver o painel.</p>}
         {mode === "login" && <p className="text-right text-sm"><Link href="/esqueci-senha" className="text-ink/60 hover:text-sage">Esqueci minha senha</Link></p>}
         {error && <p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-400">{error}</p>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Entrar" : "Criar conta"}</button>

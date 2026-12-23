@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { PlanPicker } from "@/components/plan-picker";
 import { RotatingWord } from "@/components/rotating-word";
 import { SoundWave } from "@/components/sound-wave";
 import { getPlans } from "@/lib/server";
 
-export const dynamic = "force-dynamic";
 
 // TEXTOS PROVISÓRIOS: revisar com o Guilherme. Não inventar depoimentos nem números.
 const benefits = [
@@ -15,6 +15,8 @@ const benefits = [
 const steps = ["Escolha o plano", "Autorize o Pix no seu banco", "Acesso liberado na hora"];
 
 export default async function Home() {
+  // Em producao os precos vem do banco a cada visita; no link de demonstracao a pagina e estatica.
+  if (process.env.NEXT_PUBLIC_DEMO !== "1") await connection();
   const plans = await getPlans();
   return (
     <section className="relative -mt-24 flex min-h-[100svh] flex-col justify-center pt-28 pb-16">

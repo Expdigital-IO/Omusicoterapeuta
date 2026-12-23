@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { api, type User } from "@/lib/api";
+import { api, BASE, downloadHref, type User } from "@/lib/api";
 
 export function AccountSettings() {
   const [user, setUser] = useState<(User & { phone?: string | null }) | null>(null);
@@ -38,13 +38,13 @@ export function AccountSettings() {
       </form>
       <div className="card md:col-span-2">
         <h2 className="text-lg font-semibold">Privacidade</h2>
-        <p className="mt-1 text-sm text-ink/60">Seus direitos pela LGPD. Veja a <a href="/privacidade" className="text-sage underline">política de privacidade</a>.</p>
+        <p className="mt-1 text-sm text-ink/60">Seus direitos pela LGPD. Veja a <a href={`${BASE}/privacidade`} className="text-sage underline">política de privacidade</a>.</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <a className="btn-ghost" href="/api/account/export">Baixar meus dados</a>
+          <a className="btn-ghost" href={downloadHref("/api/account/export")}>Baixar meus dados</a>
           <button className="btn-ghost text-red-300" onClick={async () => {
             const pw = prompt("Isto cancela sua assinatura e apaga seus dados pessoais. Não dá para desfazer.\n\nDigite sua senha para confirmar:");
             if (!pw) return;
-            try { await api("/account/delete", { method: "POST", json: { password: pw } }); location.href = "/"; }
+            try { await api("/account/delete", { method: "POST", json: { password: pw } }); location.href = `${BASE}/`; }
             catch (err) { say(false, err instanceof Error ? err.message : "Erro"); }
           }}>Excluir minha conta</button>
         </div>

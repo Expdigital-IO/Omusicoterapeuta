@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { RevenueBars } from "@/components/admin/bar-chart";
 import { Badge, PAY_KIND, PAY_STATUS, PageTitle, Stat } from "@/components/admin/shell";
-import { api, brl, fmtDate, INTERVAL } from "@/lib/api";
+import { api, downloadHref, brl, fmtDate, INTERVAL } from "@/lib/api";
 import type { Finance, PaymentRow } from "@/lib/admin-types";
 
 export default function FinancePage() {
@@ -25,8 +25,8 @@ export default function FinancePage() {
     <>
       <PageTitle title="Financeiro" sub="Valores brutos recebidos via Pix (antes de tarifas da Bipa)"
         actions={<>
-          <a className="btn-ghost !py-2 text-sm" href={`/api/admin/finance/payments.csv?${qs()}`}>Exportar pagamentos (CSV)</a>
-          <a className="btn-ghost !py-2 text-sm" href="/api/admin/finance/subscribers.csv">Exportar assinantes (CSV)</a>
+          <a className="btn-ghost !py-2 text-sm" href={downloadHref(`/api/admin/finance/payments.csv?${qs()}`)} download="pagamentos.csv">Exportar pagamentos (CSV)</a>
+          <a className="btn-ghost !py-2 text-sm" href={downloadHref("/api/admin/finance/subscribers.csv")} download="assinantes.csv">Exportar assinantes (CSV)</a>
         </>} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

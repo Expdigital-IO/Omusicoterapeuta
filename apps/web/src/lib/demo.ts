@@ -1,0 +1,279 @@
+// Modo demonstracao (NEXT_PUBLIC_DEMO=1): o site roda sem backend, com dados ficticios
+// e pagamento simulado. Usado so para o link de teste estatico (GitHub Pages).
+// Nada aqui vai para o build de producao normal.
+import fixtures from "./demo-fixtures.json";
+
+type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const FX = fixtures as Json;
+const KEY = "omt_demo_v1";
+const today = () => new Date().toISOString().slice(0, 10);
+const uid = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`);
+const addMonths = (iso: string, m: number) => { const d = new Date(`${iso}T12:00:00`); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10); };
+const MONTHS: Record<string, number> = { MONTHLY: 1, QUARTERLY: 3, ANNUAL: 12 };
+// Tempo ate o "banco" confirmar o Pix no checkout simulado.
+const AUTO_APPROVE_MS = 9000;
+
+type State = {
+  user: null | { id: string; name: string; email: string; phone?: string | null; role: "STUDENT" | "ADMIN" };
+  sub: null | Json;
+  payments: Json[];
+  plans: Json[];
+  lessons: Json[];
+  students: Record<string, Json>;
+  bipa: Json;
+};
+
+function fresh(): State {
+  return {
+    user: null, sub: null, payments: [],
+    plans: structuredClone(FX["/admin/plans"].plans),
+    lessons: structuredClone(FX["/admin/lessons"].lessons),
+    students: {},
+    bipa: structuredClone(FX["/admin/integrations/bipa"].bipa),
+  };
+}
+function load(): State {
+  try { const s = localStorage.getItem(KEY); if (s) return { ...fresh(), ...JSON.parse(s) }; } catch { /* sem storage */ }
+  return fresh();
+}
+const save = (s: State) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } };
+export function resetDemo() { try { localStorage.removeItem(KEY); } catch { /* ignore */ } }
+
+export class DemoError extends Error { constructor(public status: number, public code: string, message: string) { super(message); } }
+const fail = (status: number, code: string, message: string): never => { throw new DemoError(status, code, message); };
+
+const ADMIN = { id: "demo-admin", name: "Guilherme Camargo", email: "admin@demo", phone: null, role: "ADMIN" as const };
+
+function planView(p: Json) {
+  const months = MONTHS[p.interval] ?? 1;
+  const monthly = FX["/admin/plans"].plans.find((x: Json) => x.interval === "MONTHLY")?.priceCents ?? p.priceCents;
+  const monthlyEquivalentCents = Math.round(p.priceCents / months);
+  return { ...p, monthlyEquivalentCents, savingsPercent: months > 1 ? Math.max(0, Math.round((1 - monthlyEquivalentCents / monthly) * 100)) : 0 };
+}
+
+function subView(s: State) {
+  const sub = s.sub;
+  // Checkout pendente "pago" sozinho depois de alguns segundos
+  if (sub && sub.status === "PENDING" && Date.now() - sub.createdMs > AUTO_APPROVE_MS) approve(s);
+  const access = !!s.sub && ["ACTIVE", "PAST_DUE"].includes(s.sub.status) || (!!s.sub && s.sub.status === "CANCELED" && s.sub.currentPeriodEnd >= today());
+  return { subscription: s.sub ? { ...s.sub, createdMs: undefined } : null, access, payments: [...s.payments].reverse() };
+}
+
+function approve(s: State) {
+  const sub = s.sub!;
+  const start = today();
+  sub.status = "ACTIVE";
+  sub.startsOn = start;
+  sub.currentPeriodEnd = addMonths(start, MONTHS[sub.interval] ?? 1);
+  sub.checkout = null;
+  s.payments.push({ id: uid(), kind: "FIRST_PIX", status: "PAID", amountCents: sub.priceCents, dueOn: start, paidAt: new Date().toISOString(), brcode: null, expiresAt: null });
+  save(s);
+}
+
+function studentRow(s: State) {
+  if (!s.user || s.user.role !== "STUDENT") return null;
+  return { id: s.user.id, name: s.user.name, email: s.user.email, phone: s.user.phone ?? null, role: "STUDENT", createdAt: new Date().toISOString(), marketingOptIn: false,
+    subscription: s.sub ? { status: s.sub.status, plan: s.sub.plan?.name, currentPeriodEnd: s.sub.currentPeriodEnd } : null };
+}
+
+function studentDetail(s: State, id: string): Json {
+  if (s.students[id]) return s.students[id];
+  const own = studentRow(s);
+  if (own && own.id === id) {
+    return { student: { ...own, acceptedTermsAt: new Date().toISOString() },
+      subscriptions: s.sub ? [{ id: s.sub.id, plan: s.sub.plan?.name, status: s.sub.status, billingMode: s.sub.billingMode, priceCents: s.sub.priceCents, interval: s.sub.interval, currentPeriodEnd: s.sub.currentPeriodEnd, createdAt: new Date().toISOString(), canceledAt: s.sub.canceledAt, canceledBy: null, bipaRecurrenceId: "demo", bipaStatus: s.sub.status, reference: "OMT-DEMO" }] : [],
+      payments: s.payments.map((p) => ({ ...p, endToEndId: null })) };
+  }
+  const d = FX[`/admin/students/${id}`];
+  if (!d) fail(404, "not_found", "Aluno não encontrado");
+  return structuredClone(d);
+}
+
+function findSubOwner(s: State, subId: string): string | null {
+  for (const k of Object.keys(FX)) {
+    if (!k.startsWith("/admin/students/")) continue;
+    const id = k.slice("/admin/students/".length);
+    const d = s.students[id] ?? FX[k];
+    if (d.subscriptions.some((x: Json) => x.id === subId)) return id;
+  }
+  return null;
+}
+
+function adminSubAction(s: State, subId: string, action: string, body: Json) {
+  const owner = findSubOwner(s, subId);
+  if (!owner) return { ok: true };
+  const d = studentDetail(s, owner);
+  const x = d.subscriptions.find((y: Json) => y.id === subId);
+  const set = (st: string) => { x.status = st; x.bipaStatus = st === "PAST_DUE" ? "ACTIVE" : st; };
+  if (action === "cancel" || action === "payer-cancel") { set("CANCELED"); x.canceledAt = new Date().toISOString(); x.canceledBy = action === "cancel" ? "ADMIN" : "PAYER"; }
+  if (action === "extend") {
+    const dd = new Date(`${x.currentPeriodEnd ?? today()}T12:00:00`);
+    dd.setDate(dd.getDate() + Number(body.days ?? 7));
+    x.currentPeriodEnd = dd.toISOString().slice(0, 10);
+  }
+  if (action === "authorize" || action === "pay-charge") set("ACTIVE");
+  if (action === "charge-settled") {
+    set("ACTIVE");
+    const start = x.currentPeriodEnd ?? today();
+    x.currentPeriodEnd = addMonths(start, MONTHS[x.interval] ?? 1);
+    d.payments.unshift({ id: uid(), kind: "RECURRENCE", status: "PAID", amountCents: x.priceCents, dueOn: start, paidAt: new Date().toISOString(), endToEndId: "E" + uid().replace(/-/g, "").slice(0, 31).toUpperCase() });
+  }
+  if (action === "charge-failed") {
+    set("PAST_DUE");
+    d.payments.unshift({ id: uid(), kind: "RECURRENCE", status: "FAILED", amountCents: x.priceCents, dueOn: today(), paidAt: null, endToEndId: null });
+  }
+  s.students[owner] = d;
+  save(s);
+  return { ok: true };
+}
+
+export function demoPlans() { return FX["/plans"].plans as Json[]; }
+export function demoLessonSlugs() { return (FX["/admin/lessons"].lessons as Json[]).map((l) => l.slug as string); }
+export function demoStudentIds() { return ["demo-aluno", ...Object.keys(FX).filter((k) => k.startsWith("/admin/students/")).map((k) => k.slice(16))]; }
+export function demoPlanSlugs() { return (FX["/plans"].plans as Json[]).map((p) => p.slug as string); }
+
+/** Atalhos do banner de demonstracao. */
+export function demoLoginAs(role: "STUDENT" | "ADMIN") {
+  const s = load();
+  s.user = role === "ADMIN" ? ADMIN : { id: "demo-aluno", name: "Visitante Demo", email: "visitante@demo", phone: null, role: "STUDENT" };
+  save(s);
+}
+export function demoUser() { return load().user; }
+
+export async function demoApi(path: string, method: string, body: Json | undefined): Promise<unknown> {
+  await new Promise((r) => setTimeout(r, 120)); // sensacao de rede
+  const s = load();
+  const [p, query = ""] = path.split("?");
+  const qs = new URLSearchParams(query);
+  const needUser = () => s.user ?? fail(401, "unauthorized", "Faça login");
+  const needAdmin = () => (s.user?.role === "ADMIN" ? s.user : fail(403, "forbidden", "Apenas administradores"));
+  let m: RegExpMatchArray | null;
+
+  // --- Autenticacao ---
+  if (p === "/auth/me") return { user: needUser() };
+  if (p === "/auth/logout") { s.user = null; save(s); return { ok: true }; }
+  if (p === "/auth/signup") {
+    if (!body?.acceptTerms) fail(400, "terms_required", "Aceite os termos para continuar");
+    s.user = { id: "demo-aluno", name: String(body?.name || "Visitante"), email: String(body?.email || ""), phone: body?.phone ?? null, role: "STUDENT" };
+    save(s); return { user: s.user };
+  }
+  if (p === "/auth/login") {
+    const email = String(body?.email ?? "").toLowerCase();
+    s.user = email.includes("admin") ? ADMIN : { id: "demo-aluno", name: s.user?.name && s.user.role === "STUDENT" ? s.user.name : "Visitante Demo", email, phone: null, role: "STUDENT" };
+    save(s); return { user: s.user };
+  }
+
+  // --- Publico / aluno ---
+  if (p === "/plans") return { plans: s.plans.filter((x) => x.active).map(planView) };
+  if (p === "/lessons") {
+    const access = !!s.user && (s.user.role === "ADMIN" || subView(s).access);
+    return { access, lessons: s.lessons.filter((l) => l.published).sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((l) => ({ slug: l.slug, title: l.title, summary: l.summary, module: l.module, isFree: l.isFree, locked: !access && !l.isFree })) };
+  }
+  if ((m = p.match(/^\/lessons\/([^/]+)$/))) {
+    const l = s.lessons.find((x) => x.slug === m![1] && x.published) ?? fail(404, "not_found", "Aula não encontrada");
+    const access = !!s.user && (s.user.role === "ADMIN" || subView(s).access);
+    if (!l.isFree && !access) fail(403, "subscription_required", "Assine para assistir esta aula");
+    return { lesson: { slug: l.slug, title: l.title, summary: l.summary, module: l.module, videoUrl: l.videoUrl, body: l.body } };
+  }
+  if (p === "/subscriptions/me") { needUser(); return subView(s); }
+  if (p === "/subscriptions/checkout") {
+    needUser();
+    if (s.sub && ["ACTIVE", "PAST_DUE"].includes(s.sub.status)) fail(409, "already_subscribed", "Você já tem uma assinatura ativa");
+    const plan = s.plans.find((x) => x.slug === body?.planSlug && x.active) ?? fail(404, "not_found", "Plano não encontrado");
+    if (!s.sub || s.sub.status !== "PENDING" || s.sub.plan?.slug !== plan.slug) {
+      const id = uid();
+      s.sub = { id, status: "PENDING", billingMode: s.bipa.billingMode ?? "pix_automatico", interval: plan.interval, priceCents: plan.priceCents,
+        plan: { slug: plan.slug, name: plan.name }, startsOn: addMonths(today(), MONTHS[plan.interval] ?? 1), currentPeriodEnd: null, canceledAt: null,
+        checkout: { brcode: `00020101021226900014br.gov.bcb.pix2568demo.omusicoterapeuta/${id.slice(0, 8)}5204000053039865802BR5925O MUSICO TERAPEUTA DEMO6009SAO PAULO62070503***6304DEMO`, expiresAt: new Date(Date.now() + 7 * 864e5).toISOString() },
+        createdMs: Date.now() };
+      s.payments = [];
+      save(s);
+    }
+    return subView(s);
+  }
+  if ((m = p.match(/^\/subscriptions\/([^/]+)\/status$/))) { needUser(); return subView(s); }
+  if (p === "/subscriptions/me/cancel") {
+    needUser();
+    if (s.sub) { s.sub.status = "CANCELED"; s.sub.canceledAt = new Date().toISOString(); save(s); }
+    return subView(s);
+  }
+  if (p === "/demo/approve") { if (s.sub?.status === "PENDING") approve(s); return subView(s); }
+
+  // --- Conta ---
+  if (p === "/account/profile") { const u = needUser(); Object.assign(u, { name: body?.name ?? u.name, phone: body?.phone ?? u.phone }); save(s); return { user: u }; }
+  if (p === "/account/password/change") { needUser(); return { ok: true }; }
+  if (p === "/account/password/forgot") return { message: "Se o e-mail estiver cadastrado, enviamos um link para redefinir a senha. (Na demonstração nenhum e-mail é enviado.)" };
+  if (p === "/account/password/reset") return { ok: true };
+  if (p === "/account/delete") { resetDemo(); return { ok: true }; }
+
+  // --- Admin ---
+  if (p.startsWith("/admin")) needAdmin();
+  if (p === "/admin/dashboard") return { ...FX["/admin/dashboard"], bipaMode: s.bipa.mode, billingMode: s.bipa.billingMode };
+  if (p === "/admin/events") return FX["/admin/events"];
+  if (p === "/admin/finance/summary") {
+    const months = Number(qs.get("months") ?? 12);
+    return FX[`/admin/finance/summary?months=${[6, 12, 24].includes(months) ? months : 12}`];
+  }
+  if (p === "/admin/finance/payments") {
+    let rows = FX["/admin/finance/payments?limit=500"].payments as Json[];
+    const st = qs.get("status"), from = qs.get("from"), to = qs.get("to");
+    if (st) rows = rows.filter((r) => r.status === st);
+    if (from) rows = rows.filter((r) => (r.paidAt ?? r.createdAt).slice(0, 10) >= from);
+    if (to) rows = rows.filter((r) => (r.paidAt ?? r.createdAt).slice(0, 10) <= to);
+    return { payments: rows.slice(0, Number(qs.get("limit") ?? 100)) };
+  }
+  if (p === "/admin/students") {
+    const q = (qs.get("q") ?? "").toLowerCase();
+    const own = studentRow(s);
+    const rows = [...(own ? [own] : []), ...(FX["/admin/students"].students as Json[]).map((r) => {
+      const d = s.students[r.id]; const x = d?.subscriptions?.[0];
+      return x ? { ...r, subscription: { ...r.subscription, status: x.status, currentPeriodEnd: x.currentPeriodEnd } } : r;
+    })];
+    return { students: q ? rows.filter((r) => `${r.name} ${r.email}`.toLowerCase().includes(q)) : rows };
+  }
+  if ((m = p.match(/^\/admin\/students\/([^/]+)$/))) return studentDetail(s, m[1]);
+  if ((m = p.match(/^\/admin\/subscriptions\/([^/]+)\/(sync|cancel|extend)$/))) return adminSubAction(s, m[1], m[2], body ?? {});
+  if ((m = p.match(/^\/admin\/mock\/([^/]+)\/([a-z-]+)$/))) return adminSubAction(s, m[1], m[2], {});
+  if (p === "/admin/plans") return { plans: s.plans };
+  if ((m = p.match(/^\/admin\/plans\/([^/]+)$/)) && method === "PUT") {
+    const pl = s.plans.find((x) => x.id === m![1]) ?? fail(404, "not_found", "Plano não encontrado");
+    Object.assign(pl, body, { updatedAt: new Date().toISOString() }); save(s); return { plan: pl };
+  }
+  if (p === "/admin/lessons" && method === "GET") return { lessons: s.lessons };
+  if (p === "/admin/lessons" && method === "POST") {
+    const l = { id: uid(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), videoUrl: null, ...body };
+    s.lessons.push(l); save(s); return { lesson: l };
+  }
+  if ((m = p.match(/^\/admin\/lessons\/([^/]+)$/))) {
+    const i = s.lessons.findIndex((x) => x.id === m![1]);
+    if (i < 0) fail(404, "not_found", "Aula não encontrada");
+    if (method === "DELETE") { s.lessons.splice(i, 1); save(s); return { ok: true }; }
+    Object.assign(s.lessons[i], body, { updatedAt: new Date().toISOString() }); save(s); return { lesson: s.lessons[i] };
+  }
+  if (p === "/admin/integrations/bipa") {
+    if (method === "GET") return { bipa: s.bipa };
+    if (method === "DELETE") { s.bipa = structuredClone(FX["/admin/integrations/bipa"].bipa); save(s); return { bipa: s.bipa }; }
+    if (body?.apiKey) {
+      if (!String(body.apiKey).startsWith("bipa_bk_")) fail(400, "invalid_key", "A chave da Bipa começa com bipa_bk_");
+      s.bipa.apiKeyMasked = `${String(body.apiKey).slice(0, 13)}••••${String(body.apiKey).slice(-4)}`; s.bipa.apiKeySource = "settings";
+    }
+    if (body?.accountId !== undefined) s.bipa.accountId = body.accountId;
+    if (body?.billingMode) s.bipa.billingMode = body.billingMode;
+    if (body?.mode) {
+      if (body.mode === "live" && !s.bipa.apiKeyMasked) fail(400, "missing_key", "Salve a chave da Bipa antes de ativar a produção");
+      s.bipa.mode = body.mode; s.bipa.activeMode = body.mode;
+    }
+    save(s); return { bipa: s.bipa };
+  }
+  if (p === "/admin/integrations/bipa/test") {
+    s.bipa.lastTest = s.bipa.apiKeyMasked
+      ? { ok: true, at: new Date().toISOString(), message: "Conexão simulada com sucesso (demonstração: nenhuma chamada real à Bipa)." }
+      : { ok: false, at: new Date().toISOString(), message: "Nenhuma chave salva. Cole a chave da Bipa e salve primeiro." };
+    save(s); return { bipa: s.bipa, result: s.bipa.lastTest };
+  }
+  if (p === "/admin/integrations/bipa/webhook") {
+    s.bipa.webhook = { ...s.bipa.webhook, configured: true, source: "settings", endpointId: "whe_demo" }; save(s); return { bipa: s.bipa };
+  }
+  return fail(404, "not_found", "Recurso não disponível na demonstração");
+}

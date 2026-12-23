@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import { Header } from "@/components/header";
 import { Analytics } from "@/components/analytics";
 import { WhatsAppButton } from "@/components/whatsapp";
+import { DemoBanner } from "@/components/demo-banner";
 import Link from "next/link";
 import "./globals.css";
 
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={`${fraunces.variable} ${inter.variable}`}>
       <body className="overflow-x-clip font-sans">
+        <DemoBanner />
         <Header />
         <main className="mx-auto max-w-6xl px-5">{children}</main>
         <footer className="mx-auto max-w-6xl border-t border-ink/10 px-5 py-10 text-sm text-ink/60">

@@ -1,0 +1,39 @@
+name: Link de demonstracao (GitHub Pages)
+
+# Gera o site estatico com dados ficticios e publica no branch gh-pages.
+# Link: https://expdigital-io.github.io/Omusicoterapeuta/
+on:
+  push:
+    branches: [main]
+    paths: ["apps/web/**", ".github/workflows/demo.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:demo -w apps/web
+        env:
+          NEXT_PUBLIC_BASE_PATH: /Omusicoterapeuta
+      - name: Publicar no branch gh-pages
+        run: |
+          cd apps/web/out
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Demo: ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
