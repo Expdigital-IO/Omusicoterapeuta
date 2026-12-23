@@ -5,12 +5,20 @@ import { whatsappLink } from "@/components/whatsapp";
 
 // TEXTOS PROVISÓRIOS da bio: revisar com o Guilherme (formação, registro profissional, anos de atuação).
 // Não inventar números, títulos ou depoimentos.
+// Icones de traco proprios (sem emoji), no tom salvia do site.
+const ICONS: Record<string, React.ReactNode> = {
+  grupo: <><circle cx="9" cy="8" r="3.2" /><path d="M3 19.5c.6-3.3 3-5.3 6-5.3s5.4 2 6 5.3" /><circle cx="17" cy="9" r="2.4" /><path d="M16.5 14.3c2.4.2 4 1.9 4.5 4.6" /></>,
+  infantil: <><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /><path d="M9 10l10-2" /></>,
+  coro: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></>,
+  aba: <><path d="M4 20V4M4 20h16" /><path d="M7.5 15l3.5-4 3 2.5L19 7" /><path d="M15.5 7H19v3.5" /></>,
+  casa: <><path d="M3.5 11L12 4l8.5 7" /><path d="M5.5 9.5V20h13V9.5" /><path d="M12 13.2c-1-1-2.8-.4-2.8 1 0 1.6 2.8 3.3 2.8 3.3s2.8-1.7 2.8-3.3c0-1.4-1.8-2-2.8-1z" /></>,
+};
 const services = [
-  { icon: "💡", t: "Musicoterapia individual e em grupo", d: "Atendimento terapêutico com a música como ferramenta de cuidado, no formato que fizer mais sentido para você." },
-  { icon: "🎵", t: "Musicalização infantil e iniciação musical", d: "O primeiro contato da criança com a música, de forma lúdica, sensorial e no tempo dela." },
-  { icon: "🗣️", t: "Coro terapêutico", d: "Cantar em grupo para trabalhar respiração, expressão e vínculo." },
-  { icon: "📊", t: "Musicoterapia orientada a ABA", d: "Intervenções com objetivos claros e acompanhamento, alinhadas à Análise do Comportamento Aplicada." },
-  { icon: "🏡", t: "Musicoterapia domiciliar", d: "O atendimento vai até você, no conforto e na segurança da sua casa." },
+  { icon: "grupo", t: "Musicoterapia individual e em grupo", d: "Atendimento terapêutico com a música como ferramenta de cuidado, no formato que fizer mais sentido para você." },
+  { icon: "infantil", t: "Musicalização infantil e iniciação musical", d: "O primeiro contato da criança com a música, de forma lúdica, sensorial e no tempo dela." },
+  { icon: "coro", t: "Coro terapêutico", d: "Cantar em grupo para trabalhar respiração, expressão e vínculo." },
+  { icon: "aba", t: "Musicoterapia orientada a ABA", d: "Intervenções com objetivos claros e acompanhamento, alinhadas à Análise do Comportamento Aplicada." },
+  { icon: "casa", t: "Musicoterapia domiciliar", d: "O atendimento vai até você, no conforto e na segurança da sua casa." },
 ];
 
 const faq = [
@@ -73,14 +81,22 @@ export function HomeSections() {
           <p className="max-w-md text-ink/60">Atendimento individual e/ou em grupo, presencial ou em casa. Fale com o Guilherme para montar o acompanhamento.</p>
         </div>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((s) => (
-            <li key={s.t} className="card group transition hover:-translate-y-0.5 hover:border-sage/30">
-              <span aria-hidden className="grid h-11 w-11 place-items-center rounded-xl bg-sand-dark text-xl">{s.icon}</span>
-              <p className="mt-4 font-medium">{s.t}</p>
-              <p className="mt-2 text-sm text-ink/55">{s.d}</p>
+          {services.map((s, i) => (
+            <li key={s.t} className="service-card group relative overflow-hidden rounded-3xl border border-ink/10 bg-surface p-7 transition duration-300 ease-out hover:-translate-y-2 hover:border-sage/40 hover:shadow-[0_24px_60px_-20px_rgba(143,207,180,.35)]">
+              {/* brilho que aparece no hover */}
+              <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-sage/0 blur-3xl transition duration-500 group-hover:bg-sage/20" />
+              <div aria-hidden className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-sage/0 to-transparent transition duration-500 group-hover:via-sage/70" />
+              <div className="relative flex items-start justify-between">
+                <span className="grid h-14 w-14 place-items-center rounded-2xl border border-sage/25 bg-gradient-to-br from-sage/15 to-transparent text-sage transition duration-300 group-hover:scale-105 group-hover:border-sage/60 group-hover:bg-sage group-hover:text-sand">
+                  <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[s.icon]}</svg>
+                </span>
+                <span className="font-display text-sm text-ink/25 transition group-hover:text-sage/70">{String(i + 1).padStart(2, "0")}</span>
+              </div>
+              <p className="relative mt-6 text-lg font-medium leading-snug">{s.t}</p>
+              <p className="relative mt-2 text-sm leading-relaxed text-ink/55 transition group-hover:text-ink/70">{s.d}</p>
             </li>
           ))}
-          <li className="card flex flex-col justify-between border-sage/25 bg-sage/[0.06]">
+          <li className="flex flex-col justify-between rounded-3xl border border-sage/25 bg-gradient-to-br from-sage/[0.12] to-sage/[0.02] p-7 transition duration-300 ease-out hover:-translate-y-2 hover:border-sage/50 hover:shadow-[0_24px_60px_-20px_rgba(143,207,180,.35)]">
             <p className="font-display text-2xl leading-snug">Não sabe por onde começar?</p>
             <p className="mt-2 text-sm text-ink/60">Conte o que você ou sua família está buscando e o Guilherme indica o melhor caminho.</p>
             {wa
