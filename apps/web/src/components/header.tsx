@@ -10,6 +10,8 @@ export function Header() {
       <Link href="/" className="font-display text-xl font-semibold">O Músico Terapeuta</Link>
       <nav className="flex items-center gap-5 text-sm">
         <Link href="/#planos" className="hidden sm:inline hover:text-sage">Planos</Link>
+        <Link href="/#sobre" className="hidden md:inline hover:text-sage">Sobre</Link>
+        <Link href="/#atendimentos" className="hidden md:inline hover:text-sage">Atendimentos</Link>
         <Link href="/aulas" className="hover:text-sage">Aulas</Link>
         {user ? (
           <>

@@ -28,4 +28,8 @@ body { @apply bg-sand text-ink antialiased; }
 @keyframes fadeup { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
 @keyframes glow { 0%,100% { opacity: .45 } 50% { opacity: .8 } }
 .anim-fadeup { animation: fadeup .7s ease both; }
+/* Secoes surgem ao rolar (navegadores com scroll-driven animations; nos demais aparecem normais) */
+@supports (animation-timeline: view()) {
+  .reveal { animation: fadeup linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

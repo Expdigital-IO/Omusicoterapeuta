@@ -1,5 +1,10 @@
 const NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "");
 
+/** Link do WhatsApp com mensagem pronta, ou null se o numero nao foi configurado. */
+export function whatsappLink(text: string) {
+  return NUMBER ? `https://wa.me/${NUMBER}?text=${encodeURIComponent(text)}` : null;
+}
+
 export function WhatsAppButton() {
   if (!NUMBER) return null;
   const href = `https://wa.me/${NUMBER}?text=${encodeURIComponent("Olá! Vim pelo site O Músico Terapeuta e tenho uma dúvida.")}`;

@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { PlanPicker } from "@/components/plan-picker";
 import { RotatingWord } from "@/components/rotating-word";
 import { SoundWave } from "@/components/sound-wave";
+import { HomeSections } from "@/components/home-sections";
 import { getPlans } from "@/lib/server";
 
 
@@ -19,6 +20,7 @@ export default async function Home() {
   if (process.env.NEXT_PUBLIC_DEMO !== "1") await connection();
   const plans = await getPlans();
   return (
+    <>
     <section className="relative -mt-24 flex min-h-[100svh] flex-col justify-center pt-28 pb-16">
       {/* atmosfera */}
       <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden">
@@ -70,5 +72,7 @@ export default async function Home() {
         </div>
       </div>
     </section>
+    <HomeSections />
+    </>
   );
 }
