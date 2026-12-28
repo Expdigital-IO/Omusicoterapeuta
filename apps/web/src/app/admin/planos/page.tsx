@@ -27,7 +27,7 @@ export default function Plans() {
 
   return (
     <>
-      <PageTitle title="Planos e preços" sub="O que aparece na página de vendas" />
+      <PageTitle title="Planos das aulas" sub="Assinaturas que aparecem na página de vendas" />
       <div className="mb-6"><Notice>Mudar o preço vale só para novas assinaturas. Quem já assina continua pagando o valor que autorizou no banco (o Pix Automático tem valor fixo).</Notice></div>
       {msg && <div className="mb-4"><Notice tone="ok">{msg}</Notice></div>}
       <div className="grid gap-6 xl:grid-cols-3">

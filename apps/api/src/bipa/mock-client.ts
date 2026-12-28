@@ -16,8 +16,10 @@ export class MockBipaClient implements BipaClient {
   /** chamado a cada evento gerado (o app injeta para processar como se fosse webhook) */
   onEvent?: (e: BipaEvent) => void | Promise<void>;
 
+  constructor(private readonly clock: () => Date = () => new Date()) {}
+
   private async emit(type: string, data: Record<string, unknown>) {
-    const e: BipaEvent = { id: randomUUID(), type, created_at: new Date().toISOString(), data };
+    const e: BipaEvent = { id: randomUUID(), type, created_at: this.clock().toISOString(), data };
     this.events.push(e);
     await this.onEvent?.(e);
   }
@@ -33,12 +35,12 @@ export class MockBipaClient implements BipaClient {
       starts_on: input.starts_on,
       status: "AWAITING_PAYER",
       journey: input.qr_code.immediate_amount_brl_min_units ? "QR_CODE_AND_PAYMENT" : "QR_CODE",
-      created_at: new Date().toISOString(),
+      created_at: this.clock().toISOString(),
       qr_code: {
         debtor_tax_id: "***",
         debtor_name: input.qr_code.debtor_name,
         brcode: fakeBrcode(id),
-        expires_at: new Date(Date.now() + 7 * 864e5).toISOString(),
+        expires_at: new Date(this.clock().getTime() + 7 * 864e5).toISOString(),
         immediate_amount: input.qr_code.immediate_amount_brl_min_units
           ? { min_units: input.qr_code.immediate_amount_brl_min_units, decimal_scale: 2 }
           : undefined,
@@ -59,8 +61,8 @@ export class MockBipaClient implements BipaClient {
     if (!r) throw new Error(`mock: recorrencia ${id} nao existe`);
     if (!["REFUSED", "FAILED", "EXPIRED", "CANCELLED"].includes(r.rec.status)) {
       r.rec.status = "CANCELLED";
-      r.rec.cancel_requested_at = new Date().toISOString();
-      r.rec.cancelled = { by: "BUSINESS", at: new Date().toISOString() };
+      r.rec.cancel_requested_at = this.clock().toISOString();
+      r.rec.cancelled = { by: "BUSINESS", at: this.clock().toISOString() };
       await this.emit("PIX_RECURRENCE_CANCELLED", { pix_recurrence_id: id });
     }
     return structuredClone(r.rec);
@@ -73,8 +75,8 @@ export class MockBipaClient implements BipaClient {
       reference: input.reference,
       description: input.description,
       amount: { min_units: input.amount_brl_min_units, decimal_scale: 2 },
-      created_at: new Date().toISOString(),
-      expires_at: new Date(Date.now() + (input.expires_in_seconds ?? 86400) * 1000).toISOString(),
+      created_at: this.clock().toISOString(),
+      expires_at: new Date(this.clock().getTime() + (input.expires_in_seconds ?? 86400) * 1000).toISOString(),
       brcode: fakeBrcode(id),
     };
     this.charges.set(id, c);
@@ -89,7 +91,7 @@ export class MockBipaClient implements BipaClient {
   async cancelPixCharge(id: string) {
     const c = this.charges.get(id);
     if (!c) throw new Error(`mock: cobranca ${id} nao existe`);
-    c.canceled = { canceled_at: new Date().toISOString() };
+    c.canceled = { canceled_at: this.clock().toISOString() };
     return structuredClone(c);
   }
   async listEvents(createdAfter: string) {
@@ -108,7 +110,7 @@ export class MockBipaClient implements BipaClient {
   async simulateAuthorize(id: string) {
     const r = this.mustGet(id);
     r.rec.status = "ACTIVE";
-    r.rec.activated_at = new Date().toISOString();
+    r.rec.activated_at = this.clock().toISOString();
     await this.emit("PIX_RECURRENCE_ACTIVE", {
       pix_recurrence_id: id,
       ...(r.rec.qr_code?.immediate_amount ? { amount: { asset: "BRL", ...r.rec.qr_code.immediate_amount } } : {}),
@@ -127,7 +129,7 @@ export class MockBipaClient implements BipaClient {
       amount: r.rec.amount,
       due_on: due,
       status: outcome,
-      ...(outcome === "SETTLED" ? { settled_at: new Date().toISOString(), end_to_end_id: `E${Date.now()}` } : {}),
+      ...(outcome === "SETTLED" ? { settled_at: this.clock().toISOString(), end_to_end_id: `E${Date.now()}` } : {}),
     };
     r.charges.push(ch);
     await this.emit(`PIX_RECURRENCE_CHARGE_${outcome}`, {
@@ -140,14 +142,14 @@ export class MockBipaClient implements BipaClient {
   async simulatePayerCancel(id: string) {
     const r = this.mustGet(id);
     r.rec.status = "CANCELLED";
-    r.rec.cancelled = { by: "PAYER", at: new Date().toISOString() };
+    r.rec.cancelled = { by: "PAYER", at: this.clock().toISOString() };
     await this.emit("PIX_RECURRENCE_CANCELLED", { pix_recurrence_id: id });
   }
   async simulatePixChargePaid(id: string) {
     const c = this.charges.get(id);
     if (!c) throw new Error(`mock: cobranca ${id} nao existe`);
     c.payment_id = randomUUID();
-    c.paid = { paid_at: new Date().toISOString(), end_to_end_id: `E${Date.now()}` };
+    c.paid = { paid_at: this.clock().toISOString(), end_to_end_id: `E${Date.now()}` };
     await this.emit("PIX_CHARGE_PAID", { pix_charge_id: id, payment_id: c.payment_id, amount: { asset: "BRL", ...c.amount } });
   }
 

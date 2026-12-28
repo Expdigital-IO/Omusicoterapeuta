@@ -15,7 +15,7 @@ export function PlanPicker({ plans }: { plans: Plan[] }) {
 
   return (
     <div className="relative">
-      <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-sage/20 blur-3xl" style={{ animation: "glow 6s ease-in-out infinite" }} />
+      <div aria-hidden className="absolute -inset-x-4 -inset-y-6 -z-10 sm:-inset-6 rounded-[3rem] bg-sage/20 blur-3xl" style={{ animation: "glow 6s ease-in-out infinite" }} />
       <div className="rounded-[2rem] border border-ink/10 bg-surface/80 p-6 backdrop-blur-xl sm:p-8">
         <div role="tablist" aria-label="Escolha o plano" className="relative grid grid-cols-3 rounded-full bg-sand p-1 text-sm">
           <span

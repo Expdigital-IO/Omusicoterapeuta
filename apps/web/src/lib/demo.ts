@@ -2,6 +2,7 @@
 // e pagamento simulado. Usado so para o link de teste estatico (GitHub Pages).
 // Nada aqui vai para o build de producao normal.
 import fixtures from "./demo-fixtures.json";
+import type { AdminProduct, PublicProduct } from "./products";
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const FX = fixtures as Json;
@@ -21,6 +22,8 @@ type State = {
   lessons: Json[];
   students: Record<string, Json>;
   bipa: Json;
+  products: AdminProduct[];
+  leads: Json[];
 };
 
 function fresh(): State {
@@ -30,6 +33,8 @@ function fresh(): State {
     lessons: structuredClone(FX["/admin/lessons"].lessons),
     students: {},
     bipa: structuredClone(FX["/admin/integrations/bipa"].bipa),
+    products: structuredClone(FX["/admin/products"].products),
+    leads: structuredClone(FX["/admin/leads"].leads),
   };
 }
 function load(): State {
@@ -116,17 +121,23 @@ function adminSubAction(s: State, subId: string, action: string, body: Json) {
     set("ACTIVE");
     const start = x.currentPeriodEnd ?? today();
     x.currentPeriodEnd = addMonths(start, MONTHS[x.interval] ?? 1);
-    d.payments.unshift({ id: uid(), kind: "RECURRENCE", status: "PAID", amountCents: x.priceCents, dueOn: start, paidAt: new Date().toISOString(), endToEndId: "E" + uid().replace(/-/g, "").slice(0, 31).toUpperCase() });
+    d.payments.unshift({ id: uid(), kind: "RECURRENCE_CHARGE", status: "PAID", amountCents: x.priceCents, dueOn: start, paidAt: new Date().toISOString(), endToEndId: "E" + uid().replace(/-/g, "").slice(0, 31).toUpperCase() });
   }
   if (action === "charge-failed") {
     set("PAST_DUE");
-    d.payments.unshift({ id: uid(), kind: "RECURRENCE", status: "FAILED", amountCents: x.priceCents, dueOn: today(), paidAt: null, endToEndId: null });
+    d.payments.unshift({ id: uid(), kind: "RECURRENCE_CHARGE", status: "FAILED", amountCents: x.priceCents, dueOn: today(), paidAt: null, endToEndId: null });
   }
   s.students[owner] = d;
   save(s);
   return { ok: true };
 }
 
+// Igual a API: valor escondido nunca chega na pagina publica
+const publicProducts = (list: AdminProduct[]): PublicProduct[] => list.filter((x) => x.active).sort((a, b) => a.sortOrder - b.sortOrder).map((x) => ({
+  slug: x.slug, service: x.service, name: x.name, format: x.format,
+  options: x.options.map((o) => ({ kind: o.kind, sessions: o.sessions, ...(o.showPrice && o.priceCents !== null ? { priceCents: o.priceCents, unit: o.unit } : { priceCents: null, unit: null }) })),
+}));
+export function demoProducts() { return publicProducts(FX["/admin/products"].products); }
 export function demoPlans() { return FX["/plans"].plans as Json[]; }
 export function demoLessonSlugs() { return (FX["/admin/lessons"].lessons as Json[]).map((l) => l.slug as string); }
 export function demoStudentIds() { return ["demo-aluno", ...Object.keys(FX).filter((k) => k.startsWith("/admin/students/")).map((k) => k.slice(16))]; }
@@ -200,6 +211,13 @@ export async function demoApi(path: string, method: string, body: Json | undefin
   }
   if (p === "/demo/approve") { if (s.sub?.status === "PENDING") approve(s); return subView(s); }
 
+  if (p === "/products") return { products: publicProducts(s.products) };
+  if (p === "/leads") {
+    s.leads.unshift({ id: uid(), name: body?.name, phone: String(body?.phone ?? "").replace(/\D/g, ""), email: body?.email || null, service: body?.service,
+      product: s.products.find((x) => x.slug === body?.product)?.name ?? null, message: body?.message ?? "", status: "NEW", note: "", createdAt: new Date().toISOString() });
+    save(s); return { ok: true };
+  }
+
   // --- Conta ---
   if (p === "/account/profile") { const u = needUser(); Object.assign(u, { name: body?.name ?? u.name, phone: body?.phone ?? u.phone }); save(s); return { user: u }; }
   if (p === "/account/password/change") { needUser(); return { ok: true }; }
@@ -209,7 +227,7 @@ export async function demoApi(path: string, method: string, body: Json | undefin
 
   // --- Admin ---
   if (p.startsWith("/admin")) needAdmin();
-  if (p === "/admin/dashboard") return { ...FX["/admin/dashboard"], bipaMode: s.bipa.mode, billingMode: s.bipa.billingMode };
+  if (p === "/admin/dashboard") return { ...FX["/admin/dashboard"], newLeads: s.leads.filter((l) => l.status === "NEW").length, bipaMode: s.bipa.mode, billingMode: s.bipa.billingMode };
   if (p === "/admin/events") return FX["/admin/events"];
   if (p === "/admin/finance/summary") {
     const months = Number(qs.get("months") ?? 12);
@@ -235,6 +253,26 @@ export async function demoApi(path: string, method: string, body: Json | undefin
   if ((m = p.match(/^\/admin\/students\/([^/]+)$/))) return studentDetail(s, m[1]);
   if ((m = p.match(/^\/admin\/subscriptions\/([^/]+)\/(sync|cancel|extend)$/))) return adminSubAction(s, m[1], m[2], body ?? {});
   if ((m = p.match(/^\/admin\/mock\/([^/]+)\/([a-z-]+)$/))) return adminSubAction(s, m[1], m[2], {});
+  if (p === "/admin/leads") return { leads: s.leads };
+  if ((m = p.match(/^\/admin\/leads\/([^/]+)$/))) {
+    const i = s.leads.findIndex((x) => x.id === m![1]);
+    if (i < 0) fail(404, "not_found", "Contato não encontrado");
+    if (method === "DELETE") { s.leads.splice(i, 1); save(s); return { ok: true }; }
+    Object.assign(s.leads[i], body); save(s); return { lead: s.leads[i] };
+  }
+  if (p === "/admin/products" && method === "GET") return { products: s.products };
+  if (p === "/admin/products" && method === "POST") {
+    const id = uid();
+    const options = (body?.options ?? []).map((o: Json) => ({ priceCents: null, unit: null, sessions: null, showPrice: false, ...o }));
+    const x = { ...body, id, slug: `demo-${id.slice(0, 8)}`, options } as AdminProduct;
+    s.products.push(x); save(s); return { product: x };
+  }
+  if ((m = p.match(/^\/admin\/products\/([^/]+)$/))) {
+    const i = s.products.findIndex((x) => x.id === m![1]);
+    if (i < 0) fail(404, "not_found", "Produto não encontrado");
+    if (method === "DELETE") { s.products.splice(i, 1); save(s); return { ok: true }; }
+    Object.assign(s.products[i], body); save(s); return { product: s.products[i] };
+  }
   if (p === "/admin/plans") return { plans: s.plans };
   if ((m = p.match(/^\/admin\/plans\/([^/]+)$/)) && method === "PUT") {
     const pl = s.plans.find((x) => x.id === m![1]) ?? fail(404, "not_found", "Plano não encontrado");
@@ -256,7 +294,7 @@ export async function demoApi(path: string, method: string, body: Json | undefin
     if (method === "DELETE") { s.bipa = structuredClone(FX["/admin/integrations/bipa"].bipa); save(s); return { bipa: s.bipa }; }
     if (body?.apiKey) {
       if (!String(body.apiKey).startsWith("bipa_bk_")) fail(400, "invalid_key", "A chave da Bipa começa com bipa_bk_");
-      s.bipa.apiKeyMasked = `${String(body.apiKey).slice(0, 13)}••••${String(body.apiKey).slice(-4)}`; s.bipa.apiKeySource = "settings";
+      s.bipa.apiKeyMasked = `${String(body.apiKey).slice(0, 13)}••••${String(body.apiKey).slice(-4)}`; s.bipa.apiKeySource = "admin";
     }
     if (body?.accountId !== undefined) s.bipa.accountId = body.accountId;
     if (body?.billingMode) s.bipa.billingMode = body.billingMode;

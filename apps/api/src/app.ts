@@ -25,6 +25,8 @@ import { subscriptionRoutes } from "./routes/subscriptions.js";
 import { webhookRoutes } from "./routes/webhooks.js";
 import { lessonRoutes } from "./routes/lessons.js";
 import { adminRoutes } from "./routes/admin.js";
+import { adminProductRoutes, productRoutes } from "./routes/products.js";
+import { adminLeadRoutes, leadRoutes } from "./routes/leads.js";
 
 export interface AppDeps {
   env: Env;
@@ -111,7 +113,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     await api.register(subscriptionRoutes, { prefix: "/subscriptions" });
     await api.register(lessonRoutes, { prefix: "/lessons" });
     await api.register(accountRoutes, { prefix: "/account" });
+    await api.register(productRoutes, { prefix: "/products" });
+    await api.register(leadRoutes, { prefix: "/leads" });
     await api.register(adminRoutes, { prefix: "/admin" });
+    await api.register(adminProductRoutes, { prefix: "/admin/products" });
+    await api.register(adminLeadRoutes, { prefix: "/admin/leads" });
     await api.register(financeRoutes, { prefix: "/admin/finance" });
     await api.register(integrationRoutes, { prefix: "/admin/integrations" });
   }, { prefix: "/api" });

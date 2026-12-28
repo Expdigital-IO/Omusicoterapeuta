@@ -15,6 +15,13 @@
       "when": 1797704722395,
       "tag": "0001_admin_finance_lgpd",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798492941915,
+      "tag": "0002_produtos_e_contatos",
+      "breakpoints": true
     }
   ]
 }

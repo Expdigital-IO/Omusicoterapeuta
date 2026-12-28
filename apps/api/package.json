@@ -12,6 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env src/db/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env src/seed.ts",
+    "products:import": "tsx --env-file-if-exists=.env src/scripts/import-products.ts",
     "bipa:setup-webhook": "tsx --env-file-if-exists=.env src/scripts/setup-webhook.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

@@ -8,7 +8,9 @@ const NAV = [
   { href: "/admin", label: "Visão geral", icon: "M3 12h4l3-8 4 16 3-8h4" },
   { href: "/admin/financeiro", label: "Financeiro", icon: "M4 19V5m0 14h16M8 15v-4m4 4V8m4 7v-6" },
   { href: "/admin/alunos", label: "Alunos", icon: "M16 19v-1a4 4 0 0 0-8 0v1m4-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6" },
-  { href: "/admin/planos", label: "Planos e preços", icon: "M4 7h16M4 12h16M4 17h10" },
+  { href: "/admin/contatos", label: "Contatos", icon: "M4 5.5h16v10H11l-4.5 4v-4H4z" },
+  { href: "/admin/produtos", label: "Produtos", icon: "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" },
+  { href: "/admin/planos", label: "Planos das aulas", icon: "M4 7h16M4 12h16M4 17h10" },
   { href: "/admin/aulas", label: "Aulas", icon: "M5 4v16l14-8z" },
   { href: "/admin/integracoes", label: "Integrações · Bipa", icon: "M9 7H7a5 5 0 0 0 0 10h2m6-10h2a5 5 0 0 1 0 10h-2M8 12h8" },
   { href: "/admin/eventos", label: "Eventos", icon: "M12 8v4l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18" },
@@ -87,6 +89,13 @@ export const PAY_STATUS: Record<string, { label: string; cls: string }> = {
   EXPIRED: { label: "Expirado", cls: "bg-ink/10 text-ink/60" },
 };
 export const PAY_KIND: Record<string, string> = { FIRST_PIX: "1º pagamento", RECURRENCE_CHARGE: "Renovação automática", PIX_CHARGE: "Cobrança Pix" };
+
+export const LEAD_STATUS: Record<string, { label: string; cls: string }> = {
+  NEW: { label: "Novo", cls: "bg-sky-500/15 text-sky-300" },
+  IN_PROGRESS: { label: "Em conversa", cls: "bg-amber-500/15 text-amber-300" },
+  WON: { label: "Fechado", cls: "bg-emerald-500/15 text-emerald-300" },
+  LOST: { label: "Não seguiu", cls: "bg-ink/10 text-ink/60" },
+};
 
 export function Badge({ map, value }: { map: Record<string, { label: string; cls: string }>; value: string }) {
   const m = map[value];

@@ -2,17 +2,19 @@ import { Legal } from "@/components/legal";
 export const metadata = { title: "Política de privacidade" };
 export default function Privacy() {
   return (
-    <Legal title="Política de privacidade" updated="19/12/2026">
+    <Legal title="Política de privacidade" updated="28/12/2026">
       <p>Esta política explica como [RAZÃO SOCIAL] (controladora), CNPJ [00.000.000/0000-00], trata seus dados pessoais conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
       <h2>Dados que coletamos</h2>
       <ul>
         <li><b>Cadastro:</b> nome, e-mail, CPF, WhatsApp e senha (guardada com criptografia irreversível).</li>
         <li><b>Pagamento:</b> plano, valores, datas e identificadores das transações Pix. Não recebemos dados da sua conta bancária além do que a Bipa informa.</li>
+        <li><b>Pedido de atendimento:</b> nome, WhatsApp, e-mail (se você informar), serviço de interesse e mensagem.</li>
         <li><b>Uso:</b> registros de acesso e, se você aceitar, cookies de análise e anúncios (Google Analytics e Meta).</li>
       </ul>
       <h2>Para que usamos</h2>
       <ul>
         <li>Executar o contrato: criar sua conta, cobrar a assinatura e liberar o acesso (base legal: execução de contrato).</li>
+        <li>Responder ao seu pedido de atendimento (consentimento). Você pode pedir para apagarmos esse contato quando quiser.</li>
         <li>Emitir comprovantes e cumprir obrigações fiscais (obrigação legal).</li>
         <li>Enviar avisos sobre a assinatura (execução de contrato) e novidades, só se você aceitar (consentimento).</li>
         <li>Melhorar o site e medir anúncios (legítimo interesse ou consentimento, conforme o caso).</li>

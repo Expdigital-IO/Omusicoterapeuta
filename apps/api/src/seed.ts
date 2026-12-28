@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { createDb } from "./db/client.js";
 import { lessons, plans, users } from "./db/schema.js";
+import { seedProducts } from "./services/products.js";
 
 // PRECOS PROVISORIOS: confirmar com o Guilherme e ajustar em /admin ou aqui.
 const { db, close } = createDb(process.env.DATABASE_URL ?? "postgres://omt:omt@localhost:5432/omt");
@@ -29,6 +30,8 @@ await db.insert(lessons).values([
   { slug: "respiracao-e-ritmo", title: "Respiração e ritmo", module: "Fundamentos", sortOrder: 1, published: true,
     summary: "Exercício guiado de regulação com pulsação.", body: "Conteúdo de exemplo." },
 ]).onConflictDoNothing();
+
+await seedProducts(db);
 
 const email = process.env.ADMIN_EMAIL;
 const password = process.env.ADMIN_PASSWORD;

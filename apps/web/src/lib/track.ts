@@ -5,10 +5,10 @@ declare global {
 }
 
 const GA_NAMES: Record<string, string> = {
-  CompleteRegistration: "sign_up", InitiateCheckout: "begin_checkout", Purchase: "purchase", Subscribe: "purchase",
+  CompleteRegistration: "sign_up", InitiateCheckout: "begin_checkout", Purchase: "purchase", Lead: "generate_lead", Subscribe: "purchase",
 };
 
-export function track(event: "CompleteRegistration" | "InitiateCheckout" | "Purchase", params: Params = {}) {
+export function track(event: "CompleteRegistration" | "InitiateCheckout" | "Purchase" | "Lead", params: Params = {}) {
   if (typeof window === "undefined") return;
   try {
     window.fbq?.("track", event, params);

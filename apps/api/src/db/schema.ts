@@ -17,6 +17,15 @@ export const paymentStatusEnum = pgEnum("payment_status", [
   "PENDING", "SCHEDULED", "PAID", "FAILED", "CANCELED", "EXPIRED",
 ]);
 
+export const optionKindEnum = pgEnum("product_option_kind", [
+  "INTAKE", // anamnese
+  "TRIAL", // aula/sessao experimental
+  "SINGLE", // avulsa
+  "MONTHLY", "QUARTERLY", "SEMIANNUAL", // contratos
+]);
+export const priceUnitEnum = pgEnum("price_unit", ["PER_SESSION", "PER_HOUR", "PER_PERSON", "PER_GROUP"]);
+export const leadStatusEnum = pgEnum("lead_status", ["NEW", "IN_PROGRESS", "WON", "LOST"]);
+
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
@@ -123,6 +132,50 @@ export const lessons = pgTable("lessons", {
   ...timestamps,
 });
 
+// Produtos = atendimentos do Guilherme (musicoterapia, coro, supervisao...). Os planos de aula online ficam em `plans`.
+export const products = pgTable("products", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  // chave do servico (ver domain/products.ts)
+  service: text("service").notNull(),
+  name: text("name").notNull(),
+  // ex.: "Individual, na sua casa"
+  format: text("format").notNull().default(""),
+  active: boolean("active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  ...timestamps,
+});
+
+export const productOptions = pgTable("product_options", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+  kind: optionKindEnum("kind").notNull(),
+  // nulo = valor ainda nao cadastrado
+  priceCents: integer("price_cents"),
+  unit: priceUnitEnum("unit"),
+  // quantas sessoes o contrato inclui (nulo = nao definido)
+  sessions: integer("sessions"),
+  // falso = o site mostra "Solicitar proposta" e a API publica nao devolve o valor
+  showPrice: boolean("show_price").notNull().default(false),
+}, (t) => [uniqueIndex("product_options_kind_uq").on(t.productId, t.kind)]);
+
+// Pedidos de atendimento feitos pelo site (nao sao alunos: ainda nao tem conta)
+export const leads = pgTable("leads", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+  email: text("email"),
+  service: text("service").notNull(),
+  // nome do produto escolhido no site, copiado na hora do pedido
+  product: text("product"),
+  message: text("message").notNull().default(""),
+  status: leadStatusEnum("status").notNull().default("NEW"),
+  // anotacao interna do Guilherme
+  note: text("note").notNull().default(""),
+  consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
+  ...timestamps,
+}, (t) => [index("leads_status_idx").on(t.status, t.createdAt)]);
+
 // E-mails ja enviados (chave unica = nunca manda o mesmo aviso 2 vezes)
 export const notifications = pgTable("notifications", {
   key: text("key").primaryKey(),
@@ -160,5 +213,8 @@ export type User = typeof users.$inferSelect;
 export type Plan = typeof plans.$inferSelect;
 export type Subscription = typeof subscriptions.$inferSelect;
 export type Payment = typeof payments.$inferSelect;
+export type Product = typeof products.$inferSelect;
+export type ProductOption = typeof productOptions.$inferSelect;
+export type Lead = typeof leads.$inferSelect;
 export type Lesson = typeof lessons.$inferSelect;
 export type PlanInterval = (typeof intervalEnum.enumValues)[number];

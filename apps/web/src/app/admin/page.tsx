@@ -38,6 +38,12 @@ export default function Overview() {
           </Notice>
         </div>
       )}
+      {dash.newLeads > 0 && (
+        <Link href="/admin/contatos" className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-sage/30 bg-sage/10 p-4 text-sm hover:border-sage/60">
+          <span><b className="font-medium">{dash.newLeads} {dash.newLeads === 1 ? "pedido de atendimento novo" : "pedidos de atendimento novos"}</b> esperando resposta</span>
+          <span className="flex-none text-sage">Ver contatos →</span>
+        </Link>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Receita recorrente mensal" value={brl(fin.mrrCents)} hint={`${fin.activeCount} assinaturas ativas`} />
         <Stat label="Recebido este mês" value={brl(fin.currentMonthCents)}

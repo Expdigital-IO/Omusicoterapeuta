@@ -12,3 +12,4 @@ infra/data/
 # build de demonstracao
 apps/web/out/
 apps/web/public/demo/
+*.tsbuildinfo

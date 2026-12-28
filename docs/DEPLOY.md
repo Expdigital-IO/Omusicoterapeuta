@@ -26,6 +26,13 @@ docker compose logs -f api worker
 O Caddy emite o certificado HTTPS sozinho assim que o DNS apontar para a VPS.
 O serviço `migrate` aplica as migrações e cria planos/admin a cada deploy (idempotente).
 
+### Valores dos atendimentos
+O repositório é público, então o arquivo com os honorários fica fora dele. Copie-o para a VPS (ex.: `/root/honorarios.json`) e rode uma vez, dentro de `infra`:
+```bash
+docker compose run --rm -v /root/honorarios.json:/tmp/honorarios.json:ro api node dist/scripts/import-products.js /tmp/honorarios.json
+```
+Depois apague o arquivo da VPS. O que aparece no site continua sendo decidido em `/admin/produtos`.
+
 ## 4. Atualizar
 ```bash
 git pull && cd infra && docker compose up -d --build

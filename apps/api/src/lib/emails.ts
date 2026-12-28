@@ -56,6 +56,13 @@ export const templates = {
       "Se quiser voltar, é só escolher um plano de novo. Vai ser um prazer ter você de volta.",
     ].filter(Boolean), { label: "Ver planos", href: `${appUrl}/#planos` }),
 
+  newLead: (appUrl: string, lead: { name: string; phone: string; email: string | null; service: string; message: string }) =>
+    make(appUrl, `Novo pedido de atendimento: ${lead.name.replace(/[\r\n]+/g, " ")}`, "Novo pedido de atendimento", [
+      `<b>${esc(lead.name)}</b> quer saber sobre <b>${esc(lead.service)}</b>.`,
+      `WhatsApp: ${esc(lead.phone)}${lead.email ? ` · E-mail: ${esc(lead.email)}` : ""}`,
+      ...(lead.message ? [`Mensagem: ${esc(lead.message)}`] : []),
+    ], { label: "Ver no painel", href: `${appUrl}/admin/contatos` }),
+
   passwordReset: (appUrl: string, name: string, link: string) =>
     make(appUrl, "Redefinir sua senha", "Redefinir senha", [
       `Olá, ${esc(first(name))}. Recebemos um pedido para redefinir a senha da sua conta.`,

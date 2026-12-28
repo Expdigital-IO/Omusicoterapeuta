@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
-import { lessons, payments, plans, subscriptions, users, webhookEvents } from "../db/schema.js";
+import { leads, lessons, payments, plans, subscriptions, users, webhookEvents } from "../db/schema.js";
 import { INTERVAL_MONTHS } from "../domain/billing.js";
 import { requireAdmin } from "../lib/auth.js";
 import { AppError } from "../lib/errors.js";
@@ -43,7 +43,9 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     const [rev] = await db.select({ total: sql<number>`coalesce(sum(${payments.amountCents}),0)::int` }).from(payments)
       .where(and(eq(payments.status, "PAID"), gte(payments.paidAt, since)));
     const [pendingEvents] = await db.select({ n: sql<number>`count(*)::int` }).from(webhookEvents).where(sql`${webhookEvents.processedAt} is null`);
+    const [newLeads] = await db.select({ n: sql<number>`count(*)::int` }).from(leads).where(eq(leads.status, "NEW"));
     return {
+      newLeads: newLeads?.n ?? 0,
       active: count("ACTIVE"), pastDue: count("PAST_DUE"), pending: count("PENDING"), canceled: count("CANCELED"),
       mrrCents: Math.round(mrrCents), revenueLast30dCents: rev?.total ?? 0, unprocessedEvents: pendingEvents?.n ?? 0,
       bipaMode: app.deps.config.bipa().mode, billingMode: app.deps.config.bipa().billingMode,

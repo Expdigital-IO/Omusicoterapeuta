@@ -16,7 +16,7 @@ export async function setup(overrides: Record<string, string> = {}, now?: () => 
   const env = loadEnv({
     NODE_ENV: "test", JWT_SECRET: "x".repeat(40), BIPA_MODE: "mock", BIPA_WEBHOOK_SECRET: "bipa_whsec_test", ...overrides,
   });
-  const bipa = new MockBipaClient();
+  const bipa = new MockBipaClient(now);
   const mailer = new MemoryMailer(false);
   const app = await buildApp({ env, db, bipa, now, mailer });
   bipa.onEvent = async (e) => { if (await app.deps.billing.recordEvent(e, "webhook")) await app.deps.billing.processEvent(e.id); };
