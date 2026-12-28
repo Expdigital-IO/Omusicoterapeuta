@@ -14,7 +14,11 @@ const MONTHS: Record<string, number> = { MONTHLY: 1, QUARTERLY: 3, ANNUAL: 12 };
 // Tempo ate o "banco" confirmar o Pix no checkout simulado.
 const AUTO_APPROVE_MS = 9000;
 
+/** Muda quando os produtos padrao mudam, para a demo aberta antes mostrar os novos. */
+const CATALOG = 2;
+
 type State = {
+  catalog: number;
   user: null | { id: string; name: string; email: string; phone?: string | null; role: "STUDENT" | "ADMIN" };
   sub: null | Json;
   payments: Json[];
@@ -28,7 +32,7 @@ type State = {
 
 function fresh(): State {
   return {
-    user: null, sub: null, payments: [],
+    catalog: CATALOG, user: null, sub: null, payments: [],
     plans: structuredClone(FX["/admin/plans"].plans),
     lessons: structuredClone(FX["/admin/lessons"].lessons),
     students: {},
@@ -38,7 +42,7 @@ function fresh(): State {
   };
 }
 function load(): State {
-  try { const s = localStorage.getItem(KEY); if (s) return { ...fresh(), ...JSON.parse(s) }; } catch { /* sem storage */ }
+  try { const s = localStorage.getItem(KEY); if (s) { const f = fresh(), old = JSON.parse(s); return { ...f, ...old, ...(old.catalog !== CATALOG && { catalog: CATALOG, products: f.products }) }; } } catch { /* sem storage */ }
   return fresh();
 }
 const save = (s: State) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } };

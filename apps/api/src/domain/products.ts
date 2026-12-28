@@ -20,9 +20,12 @@ export const PRICE_UNITS: [PriceUnit, ...PriceUnit[]] = ["PER_SESSION", "PER_HOU
 
 type Seed = {
   slug: string; service: ServiceKey; name: string; format: string;
-  options: { kind: OptionKind; unit?: PriceUnit; priceCents?: number; showPrice?: boolean }[];
+  options: { kind: OptionKind; unit?: PriceUnit; priceCents?: number; sessions?: number; showPrice?: boolean }[];
 };
-const contract = [{ kind: "MONTHLY" }, { kind: "QUARTERLY" }, { kind: "SEMIANNUAL" }] as const;
+/** Todo contrato tem 4 sessoes por mes. */
+const contract = (unit?: PriceUnit): Seed["options"] => [
+  { kind: "MONTHLY", sessions: 4, unit }, { kind: "QUARTERLY", sessions: 12, unit }, { kind: "SEMIANNUAL", sessions: 24, unit },
+];
 
 /**
  * Estrutura inicial dos atendimentos. O repositorio e publico: aqui so entram os valores que aparecem no site.
@@ -30,19 +33,19 @@ const contract = [{ kind: "MONTHLY" }, { kind: "QUARTERLY" }, { kind: "SEMIANNUA
  */
 export const DEFAULT_PRODUCTS: Seed[] = [
   { slug: "musicoterapia-individual", service: "musicoterapia", name: "Musicoterapia individual", format: "Sessão individual domiciliar",
-    options: [{ kind: "INTAKE", priceCents: 10000, showPrice: true }, ...contract] },
-  { slug: "musicoterapia-grupo", service: "musicoterapia", name: "Musicoterapia em grupo", format: "A partir de 4 participantes",
-    options: [{ kind: "SINGLE" }, ...contract] },
+    options: [{ kind: "INTAKE", priceCents: 10000, showPrice: true }, ...contract()] },
+  { slug: "musicoterapia-grupo", service: "musicoterapia", name: "Musicoterapia em grupo", format: "A partir de 4 participantes · valor por sessão para o grupo",
+    options: [{ kind: "SINGLE", unit: "PER_SESSION" }, ...contract("PER_GROUP")] },
   { slug: "iniciacao-musical-individual", service: "iniciacao-musical", name: "Iniciação musical individual", format: "Aula individual domiciliar",
-    options: [{ kind: "TRIAL", priceCents: 8000, showPrice: true }, ...contract] },
-  { slug: "iniciacao-musical-grupo", service: "iniciacao-musical", name: "Iniciação musical em grupo", format: "A partir de 4 participantes",
-    options: [{ kind: "TRIAL", priceCents: 4000, showPrice: true }, ...contract] },
-  { slug: "coro-terapeutico-organizacional", service: "coro-terapeutico", name: "Coro terapêutico organizacional", format: "Para empresas e instituições",
-    options: [...contract] },
+    options: [{ kind: "TRIAL", priceCents: 8000, showPrice: true }, ...contract()] },
+  { slug: "iniciacao-musical-grupo", service: "iniciacao-musical", name: "Iniciação musical em grupo", format: "A partir de 4 participantes · valor por pessoa",
+    options: [{ kind: "TRIAL", unit: "PER_PERSON", priceCents: 4000, showPrice: true }, ...contract("PER_PERSON")] },
+  { slug: "coro-terapeutico-organizacional", service: "coro-terapeutico", name: "Coro terapêutico organizacional", format: "Para empresas e instituições · valor por sessão para o grupo",
+    options: contract("PER_GROUP") },
   { slug: "supervisao-virtual", service: "supervisao", name: "Supervisão clínica virtual", format: "Online",
-    options: [{ kind: "SINGLE", unit: "PER_HOUR" }, ...contract] },
+    options: [{ kind: "SINGLE", unit: "PER_HOUR" }, ...contract()] },
   { slug: "supervisao-presencial", service: "supervisao", name: "Supervisão clínica presencial", format: "Presencial",
-    options: [{ kind: "SINGLE", unit: "PER_HOUR" }, ...contract] },
+    options: [{ kind: "SINGLE", unit: "PER_HOUR" }, ...contract()] },
   { slug: "consultoria", service: "consultoria", name: "Consultoria", format: "Setores público e privado",
-    options: [{ kind: "SINGLE", unit: "PER_HOUR" }, ...contract] },
+    options: [{ kind: "SINGLE", unit: "PER_HOUR" }, ...contract()] },
 ];

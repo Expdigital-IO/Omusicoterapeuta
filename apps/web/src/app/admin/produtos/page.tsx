@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Notice, PageTitle } from "@/components/admin/shell";
-import { api, DEMO } from "@/lib/api";
-import { CONTRACT_MONTHS, contractDiscount, OPTION_KINDS, OPTION_LABEL, parsePrice, UNIT_LABEL, type AdminProduct, type OptionKind, type PriceUnit } from "@/lib/products";
+import { api, brl, DEMO } from "@/lib/api";
+import { CONTRACT_MONTHS, CONTRACT_SESSIONS, contractDiscount, contractPerSession, OPTION_KINDS, OPTION_LABEL, parsePrice, UNIT_LABEL, type AdminProduct, type OptionKind, type PriceUnit } from "@/lib/products";
 import { SERVICES } from "@/lib/services";
 
 type Row = { kind: OptionKind; price: string; unit: PriceUnit | ""; sessions: string; showPrice: boolean };
@@ -23,7 +23,7 @@ export default function Products() {
     try {
       await api("/admin/products", { method: "POST", json: {
         service, name: `${title} (novo)`, active: false, sortOrder: Math.max(0, ...(products ?? []).map((p) => p.sortOrder)) + 1,
-        options: [{ kind: "SINGLE" }, { kind: "MONTHLY" }],
+        options: [{ kind: "SINGLE" }, { kind: "MONTHLY", sessions: 4 }],
       } });
       await load();
     } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível criar"); }
@@ -68,7 +68,7 @@ function ProductForm({ product: p, onChange }: { product: AdminProduct; onChange
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const change = (kind: OptionKind, c: Partial<Row>) => { setMsg(null); setRows((r) => r.map((x) => (x.kind === kind ? { ...x, ...c } : x))); };
-  const parsed = rows.map((r) => ({ kind: r.kind, priceCents: parsePrice(r.price) }));
+  const parsed = rows.map((r) => ({ kind: r.kind, priceCents: parsePrice(r.price), sessions: Number(r.sessions) || null }));
   const free = OPTION_KINDS.filter((k) => !rows.some((r) => r.kind === k));
 
   async function save(e: React.FormEvent) {
@@ -101,10 +101,12 @@ function ProductForm({ product: p, onChange }: { product: AdminProduct; onChange
       <ul className="mt-5 divide-y divide-ink/10 border-y border-ink/10">
         {rows.map((r) => {
           const off = contractDiscount(parsed, r.kind);
+          const per = contractPerSession(parsed, r.kind);
           const label = OPTION_LABEL[r.kind];
           return (
             <li key={r.kind} className="grid grid-cols-2 items-end gap-3 py-4 lg:grid-cols-[7.5rem_minmax(0,1fr)_minmax(0,1fr)_5.5rem_auto_auto] lg:items-center">
-              <p className="col-span-2 font-medium lg:col-span-1">{label}{off !== null && <span className="ml-2 text-xs font-normal text-ink/60 lg:ml-0 lg:block">{off > 0 ? `${off}% de desconto` : off < 0 ? `${-off}% mais caro` : "sem desconto"}</span>}</p>
+              <p className="col-span-2 font-medium lg:col-span-1">{label}{off !== null && <span className="ml-2 text-xs font-normal text-ink/60 lg:ml-0 lg:block">{off > 0 ? `${off}% de desconto` : off < 0 ? `${-off}% mais caro` : "sem desconto"}</span>}
+                {per && <span className={`ml-2 text-xs font-normal lg:ml-0 lg:block ${per.aboveSingle ? "text-clay" : "text-ink/60"}`}>{brl(per.cents)} por sessão{per.aboveSingle && ", acima da avulsa"}</span>}</p>
               <label><span className="mb-1 block text-xs text-ink/60">Valor (R$)</span><input className="input !py-2.5" inputMode="decimal" value={r.price} placeholder="não cadastrado" aria-label={`Valor de ${label}`}
                 onChange={(e) => change(r.kind, { price: e.target.value, ...(e.target.value.trim() ? {} : { showPrice: false }) })} /></label>
               <label><span className="mb-1 block text-xs text-ink/60">Cobrado</span>
@@ -123,7 +125,7 @@ function ProductForm({ product: p, onChange }: { product: AdminProduct; onChange
         <div className="mt-4 flex flex-wrap items-center gap-2 text-ink/60">
           <span>Adicionar:</span>
           {free.map((k) => <button key={k} type="button" className="min-h-9 rounded-full border border-ink/15 px-3 hover:border-sage/50 hover:text-ink"
-            onClick={() => setRows((r) => [...r, { kind: k, price: "", unit: "" as const, sessions: "", showPrice: false }].sort((a, b) => OPTION_KINDS.indexOf(a.kind) - OPTION_KINDS.indexOf(b.kind)))}>{OPTION_LABEL[k]}</button>)}
+            onClick={() => setRows((r) => [...r, { kind: k, price: "", unit: "" as const, sessions: CONTRACT_SESSIONS[k]?.toString() ?? "", showPrice: false }].sort((a, b) => OPTION_KINDS.indexOf(a.kind) - OPTION_KINDS.indexOf(b.kind)))}>{OPTION_LABEL[k]}</button>)}
         </div>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">

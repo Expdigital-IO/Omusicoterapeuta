@@ -16,6 +16,13 @@ describe("produtos (atendimentos)", () => {
     expect(all).toHaveLength(8);
     expect(all.find((p) => p.slug === "consultoria")!.name).toBe("Nome novo");
     expect(all[0]!.options.map((o) => o.kind)).toEqual(["INTAKE", "MONTHLY", "QUARTERLY", "SEMIANNUAL"]);
+    for (const p of all) {
+      const sessions = p.options.filter((o) => ["MONTHLY", "QUARTERLY", "SEMIANNUAL"].includes(o.kind)).map((o) => o.sessions);
+      expect(sessions, p.slug).toEqual([4, 12, 24]);
+    }
+    const units = (slug: string) => all.find((p) => p.slug === slug)!.options.map((o) => o.unit);
+    expect(units("musicoterapia-grupo")).toEqual(["PER_SESSION", "PER_GROUP", "PER_GROUP", "PER_GROUP"]);
+    expect(units("iniciacao-musical-grupo")).toEqual(Array(4).fill("PER_PERSON"));
   });
 
   it("API publica nunca devolve valor escondido nem produto desativado", async () => {

@@ -40,6 +40,8 @@ Com `BIPA_MODE=mock` nenhum dinheiro é movimentado: o admin tem botões para si
 São separados dos planos de assinatura das aulas. Cada produto tem modalidades (anamnese, experimental, avulsa,
 mensal, trimestral, semestral) e cada modalidade tem o seu botão "Preço no site". Com o botão desligado, o site mostra
 "Solicitar proposta" e a API pública não devolve o valor.
+Todo contrato conta 4 sessões por mês (4, 12 e 24). O painel calcula o valor por sessão e avisa quando o contrato sai
+mais caro que a sessão avulsa.
 
 O seed cadastra os 8 produtos só com os preços que são públicos. **Os demais valores nunca entram neste repositório**:
 preencha em `/admin/produtos` ou importe de um arquivo que fica fora dele:
