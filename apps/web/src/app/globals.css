@@ -27,6 +27,9 @@ body { @apply bg-sand text-ink antialiased; overflow-x: clip; }
 @keyframes wave { 0%,100% { transform: scaleY(.25) } 50% { transform: scaleY(1) } }
 @keyframes fadeup { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
 @keyframes glow { 0%,100% { opacity: .45 } 50% { opacity: .8 } }
+/* Zoom bem lento das fotos do carrossel */
+@keyframes drift { from { transform: scale(1) } to { transform: scale(1.06) } }
+.portrait-drift { animation: drift 9s ease-out both; }
 .anim-fadeup { animation: fadeup .7s ease both; }
 /* Secoes surgem ao rolar (navegadores com scroll-driven animations; nos demais aparecem normais) */
 @supports (animation-timeline: view()) {
