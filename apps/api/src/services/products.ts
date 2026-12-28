@@ -16,7 +16,7 @@ export async function listProducts(db: DB, onlyActive = false): Promise<ProductW
   return rows.map((p) => ({ ...p, options: opts.filter((o) => o.productId === p.id).sort(byKind) }));
 }
 
-/** O que o site pode ver: valor escondido nunca sai da API, so vira "Solicitar proposta". */
+/** O que o site pode ver: valor escondido nunca sai da API, so vira "Falar com o Guilherme". */
 export function publicProduct(p: ProductWithOptions) {
   return {
     slug: p.slug, service: p.service, name: p.name, format: p.format,

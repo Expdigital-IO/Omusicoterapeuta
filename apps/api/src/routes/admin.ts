@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
-import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import { leads, lessons, payments, plans, subscriptions, users, webhookEvents } from "../db/schema.js";
+import { leads, lessons, orders, payments, plans, subscriptions, users, webhookEvents } from "../db/schema.js";
 import { INTERVAL_MONTHS } from "../domain/billing.js";
 import { requireAdmin } from "../lib/auth.js";
 import { AppError } from "../lib/errors.js";
@@ -44,10 +44,14 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
       .where(and(eq(payments.status, "PAID"), gte(payments.paidAt, since)));
     const [pendingEvents] = await db.select({ n: sql<number>`count(*)::int` }).from(webhookEvents).where(sql`${webhookEvents.processedAt} is null`);
     const [newLeads] = await db.select({ n: sql<number>`count(*)::int` }).from(leads).where(eq(leads.status, "NEW"));
+    const [ord] = await db.select({
+      total: sql<number>`coalesce(sum(${orders.amountCents}) filter (where ${gte(orders.paidAt, since)}),0)::int`,
+      toSchedule: sql<number>`count(*) filter (where ${isNull(orders.scheduledAt)})::int`,
+    }).from(orders).where(eq(orders.status, "PAID"));
     return {
-      newLeads: newLeads?.n ?? 0,
+      newLeads: newLeads?.n ?? 0, ordersToSchedule: ord?.toSchedule ?? 0,
       active: count("ACTIVE"), pastDue: count("PAST_DUE"), pending: count("PENDING"), canceled: count("CANCELED"),
-      mrrCents: Math.round(mrrCents), revenueLast30dCents: rev?.total ?? 0, unprocessedEvents: pendingEvents?.n ?? 0,
+      mrrCents: Math.round(mrrCents), revenueLast30dCents: (rev?.total ?? 0) + (ord?.total ?? 0), unprocessedEvents: pendingEvents?.n ?? 0,
       bipaMode: app.deps.config.bipa().mode, billingMode: app.deps.config.bipa().billingMode,
     };
   });

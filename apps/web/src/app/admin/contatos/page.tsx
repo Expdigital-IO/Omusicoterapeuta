@@ -33,7 +33,7 @@ export default function Leads() {
 
   return (
     <>
-      <PageTitle title="Contatos" sub="Quem pediu atendimento pelo site" />
+      <PageTitle title="Contatos" sub="Quem quer conversar antes de contratar, e empresas" />
       {error && <div className="mb-4"><Notice tone="error">{error}</Notice></div>}
       <div className="mb-5 flex flex-wrap gap-2 text-sm">
         <Chip on={!filter} onClick={() => setFilter("")}>Todos ({rows?.length ?? 0})</Chip>
@@ -43,7 +43,7 @@ export default function Leads() {
       <ul className="space-y-4">
         {list.map((l) => {
           const first = l.name.split(" ")[0];
-          const wa = `https://wa.me/${l.phone.length <= 11 ? `55${l.phone}` : l.phone}?text=${encodeURIComponent(`Olá, ${first}! Aqui é o Guilherme Camargo. Recebi seu pedido pelo site sobre ${l.product ?? serviceTitle(l.service)}.`)}`;
+          const wa = `https://wa.me/${l.phone.length <= 11 ? `55${l.phone}` : l.phone}?text=${encodeURIComponent(`Olá, ${first}! Aqui é o Guilherme Camargo. Recebi sua mensagem pelo site sobre ${l.product ?? serviceTitle(l.service)}.`)}`;
           return (
             <li key={l.id} className="card grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
               <div className="min-w-0">
@@ -70,7 +70,7 @@ export default function Leads() {
           );
         })}
       </ul>
-      {rows && !list.length && <p className="card py-12 text-center text-ink/60">{rows.length ? "Nenhum contato nesta situação." : "Nenhum pedido ainda. Eles chegam pelo formulário da página Atendimentos."}</p>}
+      {rows && !list.length && <p className="card py-12 text-center text-ink/60">{rows.length ? "Nenhum contato nesta situação." : "Nenhum contato ainda. Eles chegam pelo formulário da página Atendimentos."}</p>}
     </>
   );
 }

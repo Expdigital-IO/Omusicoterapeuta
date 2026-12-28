@@ -12,6 +12,7 @@ import type { Env } from "../env.js";
 import { AppError } from "../lib/errors.js";
 import { templates } from "../lib/emails.js";
 import type { Notifier } from "./notifier.js";
+import type { OrderService } from "./orders.js";
 
 type Logger = { info: (o: unknown, m?: string) => void; warn: (o: unknown, m?: string) => void; error: (o: unknown, m?: string) => void };
 
@@ -23,6 +24,8 @@ export class BillingService {
     private readonly log: Logger = console as unknown as Logger,
     private readonly now: () => Date = () => new Date(),
     private readonly notifier?: Notifier,
+    /** compras de atendimento: usam a mesma cobranca Pix da Bipa */
+    private readonly orders?: OrderService,
   ) {}
 
   /** Avisos por e-mail quando o status muda. Nunca lanca erro. */
@@ -295,7 +298,7 @@ export class BillingService {
           this.log.error({ event: ev.id, data: ev.data }, "ATENCAO: Pix recebido sem autorizacao. Devolver ao aluno ou pedir nova autorizacao.");
         }
       } else if (ev.type.startsWith("PIX_CHARGE_") && d.pix_charge_id) {
-        await this.syncPixCharge(d.pix_charge_id);
+        if (!(await this.orders?.sync(d.pix_charge_id))) await this.syncPixCharge(d.pix_charge_id);
       }
       // WEBHOOK_TEST e tipos desconhecidos: so registra
       await this.db.update(webhookEvents).set({ processedAt: this.now(), attempts: sql`${webhookEvents.attempts} + 1`, lastError: null })

@@ -12,6 +12,7 @@ import type { Env } from "./env.js";
 import { AppError } from "./lib/errors.js";
 import { BillingService } from "./services/billing.js";
 import { Notifier } from "./services/notifier.js";
+import { OrderService } from "./services/orders.js";
 import { RuntimeConfig } from "./services/runtime-config.js";
 import { MemoryMailer, ResendMailer, type Mailer } from "./lib/mailer.js";
 import { SwitchableBipaClient } from "./bipa/switchable.js";
@@ -27,6 +28,7 @@ import { lessonRoutes } from "./routes/lessons.js";
 import { adminRoutes } from "./routes/admin.js";
 import { adminProductRoutes, productRoutes } from "./routes/products.js";
 import { adminLeadRoutes, leadRoutes } from "./routes/leads.js";
+import { adminOrderRoutes, orderRoutes } from "./routes/orders.js";
 
 export interface AppDeps {
   env: Env;
@@ -39,7 +41,7 @@ export interface AppDeps {
 
 declare module "fastify" {
   interface FastifyInstance {
-    deps: AppDeps & { billing: BillingService; notifier: Notifier; config: RuntimeConfig; mockBipa: () => MockBipaClient | null };
+    deps: AppDeps & { billing: BillingService; orders: OrderService; notifier: Notifier; config: RuntimeConfig; mockBipa: () => MockBipaClient | null };
   }
 }
 
@@ -48,12 +50,12 @@ export function createMailer(env: Env): Mailer {
 }
 
 /** Monta o objeto de cobranca com leitura "ao vivo" da configuracao (admin pode trocar o modo sem reiniciar). */
-export function makeBilling(deps: { db: DB; bipa: BipaClient; env: Env; config: RuntimeConfig; notifier?: Notifier; now?: () => Date }, log?: unknown) {
+export function makeBilling(deps: { db: DB; bipa: BipaClient; env: Env; config: RuntimeConfig; notifier?: Notifier; now?: () => Date; orders?: OrderService }, log?: unknown) {
   const live = {
     get BILLING_MODE() { return deps.config.bipa().billingMode; },
     get GRACE_DAYS() { return deps.env.GRACE_DAYS; },
   };
-  return new BillingService(deps.db, deps.bipa, live, log as never, deps.now, deps.notifier);
+  return new BillingService(deps.db, deps.bipa, live, log as never, deps.now, deps.notifier, deps.orders);
 }
 declare module "@fastify/jwt" {
   interface FastifyJWT {
@@ -73,11 +75,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const config = deps.config ?? (await new RuntimeConfig(deps.db, deps.env).load());
   if (deps.bipa instanceof SwitchableBipaClient) deps.bipa.configure(config.bipa());
   const notifier = new Notifier(deps.db, deps.mailer ?? createMailer(deps.env), deps.env.APP_URL, app.log);
-  const billing = makeBilling({ ...deps, config, notifier }, app.log);
+  const orders = new OrderService(deps.db, deps.bipa, notifier, app.log, deps.now);
+  const billing = makeBilling({ ...deps, config, notifier, orders }, app.log);
   const mockBipa = () =>
     deps.bipa instanceof SwitchableBipaClient ? (deps.bipa.mode === "mock" ? deps.bipa.mock : null)
       : deps.bipa instanceof MockBipaClient ? deps.bipa : null;
-  app.decorate("deps", { ...deps, billing, notifier, config, mockBipa });
+  app.decorate("deps", { ...deps, billing, orders, notifier, config, mockBipa });
 
   await app.register(helmet, { contentSecurityPolicy: false });
   await app.register(cors, { origin: [deps.env.APP_URL], credentials: true });
@@ -115,9 +118,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     await api.register(accountRoutes, { prefix: "/account" });
     await api.register(productRoutes, { prefix: "/products" });
     await api.register(leadRoutes, { prefix: "/leads" });
+    await api.register(orderRoutes, { prefix: "/orders" });
     await api.register(adminRoutes, { prefix: "/admin" });
     await api.register(adminProductRoutes, { prefix: "/admin/products" });
     await api.register(adminLeadRoutes, { prefix: "/admin/leads" });
+    await api.register(adminOrderRoutes, { prefix: "/admin/orders" });
     await api.register(financeRoutes, { prefix: "/admin/finance" });
     await api.register(integrationRoutes, { prefix: "/admin/integrations" });
   }, { prefix: "/api" });

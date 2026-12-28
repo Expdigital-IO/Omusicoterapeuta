@@ -8,8 +8,8 @@ import { whatsappLink } from "@/components/whatsapp";
 
 // Cards da pagina principal. `key` abre o servico certo em /atendimentos.
 const services = [
-  { key: "musicoterapia", t: "Musicoterapia individual e em grupo", d: "A música e o som a serviço da sua saúde, com técnicas próprias da musicoterapia, na sua casa.", cta: "Ver opções" },
-  { key: "iniciacao-musical", t: "Musicalização infantil e iniciação musical", d: "Os primeiros passos na linguagem musical, da primeira infância à terceira idade, de forma lúdica e personalizada.", cta: "Ver opções" },
+  { key: "musicoterapia", t: "Musicoterapia individual e em grupo", d: "A música e o som a serviço da sua saúde, com técnicas próprias da musicoterapia, na sua casa.", cta: "Contratar online" },
+  { key: "iniciacao-musical", t: "Musicalização infantil e iniciação musical", d: "Os primeiros passos na linguagem musical, da primeira infância à terceira idade, de forma lúdica e personalizada.", cta: "Contratar online" },
   { key: "coro-terapeutico", t: "Coro terapêutico", d: "Canto coral para promover autoexpressão, consciência e identidade em grupo, também em empresas e instituições.", cta: "Falar com o Guilherme" },
   { key: "aba", t: "Musicoterapia orientada a ABA", d: "Musicoterapia alinhada à Análise do Comportamento Aplicada, para o público neurodivergente.", cta: "Falar com o Guilherme" },
   { key: "supervisao", t: "Supervisão e consultoria", d: "Orientação para musicoterapeutas em casos clínicos e aconselhamento em projetos do setor público e do privado.", cta: "Ver opções" },

@@ -5,10 +5,11 @@ Planos **mensal, trimestral e anual**, área do aluno com aulas, catálogo de **
 
 **O que tem**
 - Página de vendas em seção única (tema escuro) com seletor de plano e checkout Pix com QR que atualiza sozinho
-- Página `/atendimentos`: serviços do Guilherme, formatos de contratação e pedido de atendimento pelo site
+- Página `/atendimentos` no mesmo desenho do seletor de planos: escolha do serviço, compra por Pix em `/comprar/<produto>` (sem criar conta)
+  e conversa com o Guilherme para o que não tem preço no site (coro para empresas, consultoria)
 - Área do aluno: aulas, assinatura, pagamentos, dados, senha, baixar/excluir dados (LGPD)
 - Painel `/admin`: visão geral, **financeiro** (MRR, receita por mês, previsão, inadimplência, CSV), alunos,
-  **contatos** (pedidos de atendimento), **produtos** (atendimentos, com preço visível ou não no site), planos das aulas, aulas, **integração Bipa** (chave, teste, webhook, produção/simulação) e eventos
+  **pedidos** (atendimentos pagos, para agendar), **contatos**, **produtos** (atendimentos, à venda ou não no site), planos das aulas, aulas, **integração Bipa** (chave, teste, webhook, produção/simulação) e eventos
 - E-mails automáticos (boas-vindas, pagamento confirmado, renovação, falha, cancelamento, recuperar senha)
 - Meta Pixel + GA4 com banner de consentimento, botão de WhatsApp, termos e privacidade
 
@@ -38,12 +39,14 @@ Com `BIPA_MODE=mock` nenhum dinheiro é movimentado: o admin tem botões para si
 ## Produtos (atendimentos)
 
 São separados dos planos de assinatura das aulas. Cada produto tem modalidades (anamnese, experimental, avulsa,
-mensal, trimestral, semestral) e cada modalidade tem o seu botão "Preço no site". Com o botão desligado, o site mostra
-"Solicitar proposta" e a API pública não devolve o valor.
+mensal, trimestral, semestral) e cada modalidade tem o seu botão "À venda no site". Ligado, o preço aparece e a
+pessoa paga por Pix na hora: uma cobrança só, sem renovação, com o valor sempre lido do banco. Desligado, o site mostra
+"Fale com o Guilherme" e a API pública não devolve o valor nem aceita a compra.
 Todo contrato conta 4 sessões por mês (4, 12 e 24). O painel calcula o valor por sessão e avisa quando o contrato sai
 mais caro que a sessão avulsa.
 
-O seed cadastra os 8 produtos só com os preços que são públicos. **Os demais valores nunca entram neste repositório**:
+O seed cadastra os 8 produtos com os preços que são públicos. **Os valores do coro para empresas e da consultoria nunca
+entram neste repositório**:
 preencha em `/admin/produtos` ou importe de um arquivo que fica fora dele:
 
 ```bash
@@ -53,7 +56,7 @@ npm run products:import -w apps/api -- /caminho/honorarios.json   # {"slug-do-pr
 ## Testes
 
 ```bash
-npm test   # 42 testes: webhook (vetor oficial da Bipa), datas, ciclo da assinatura, e-mails, senha, LGPD, financeiro, integração, produtos, contatos
+npm test   # 49 testes: webhook (vetor oficial da Bipa), datas, ciclo da assinatura, e-mails, senha, LGPD, financeiro, integração, produtos, compra de atendimento, contatos
 ```
 
 ## Documentação

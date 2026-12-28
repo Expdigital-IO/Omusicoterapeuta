@@ -2,20 +2,21 @@
 // e pagamento simulado. Usado so para o link de teste estatico (GitHub Pages).
 // Nada aqui vai para o build de producao normal.
 import fixtures from "./demo-fixtures.json";
-import type { AdminProduct, PublicProduct } from "./products";
+import { OPTION_LABEL, type AdminProduct, type OptionKind, type PublicProduct } from "./products";
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const FX = fixtures as Json;
 const KEY = "omt_demo_v1";
 const today = () => new Date().toISOString().slice(0, 10);
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`);
+const fakeBrcode = (id: string) => `00020101021226900014br.gov.bcb.pix2568demo.omusicoterapeuta/${id.slice(0, 8)}5204000053039865802BR5925O MUSICO TERAPEUTA DEMO6009SAO PAULO62070503***6304DEMO`;
 const addMonths = (iso: string, m: number) => { const d = new Date(`${iso}T12:00:00`); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10); };
 const MONTHS: Record<string, number> = { MONTHLY: 1, QUARTERLY: 3, ANNUAL: 12 };
 // Tempo ate o "banco" confirmar o Pix no checkout simulado.
 const AUTO_APPROVE_MS = 9000;
 
 /** Muda quando os produtos padrao mudam, para a demo aberta antes mostrar os novos. */
-const CATALOG = 2;
+const CATALOG = 3;
 
 type State = {
   catalog: number;
@@ -28,6 +29,7 @@ type State = {
   bipa: Json;
   products: AdminProduct[];
   leads: Json[];
+  orders: Json[];
 };
 
 function fresh(): State {
@@ -39,6 +41,7 @@ function fresh(): State {
     bipa: structuredClone(FX["/admin/integrations/bipa"].bipa),
     products: structuredClone(FX["/admin/products"].products),
     leads: structuredClone(FX["/admin/leads"].leads),
+    orders: structuredClone(FX["/admin/orders"].orders),
   };
 }
 function load(): State {
@@ -78,6 +81,25 @@ function approve(s: State) {
   s.payments.push({ id: uid(), kind: "FIRST_PIX", status: "PAID", amountCents: sub.priceCents, dueOn: start, paidAt: new Date().toISOString(), brcode: null, expiresAt: null });
   save(s);
 }
+
+// Compra de atendimento: mesmo comportamento da API (o preco vem do catalogo e o Pix "cai" sozinho depois de alguns segundos)
+const publicOrder = ({ name: _n, phone: _p, email: _e, message: _m, note: _o, createdMs: _c, ...o }: Json) => o;
+function payOrder(s: State, o: Json) { o.status = "PAID"; o.paidAt = new Date().toISOString(); o.brcode = null; save(s); }
+function createOrder(s: State, body: Json) {
+  const product = publicProducts(s.products).find((x) => x.slug === body.product) ?? fail(404, "product_not_found", "Atendimento não encontrado");
+  const option = product.options.find((x) => x.kind === body.kind);
+  if (!option || option.priceCents === null) return fail(409, "not_for_sale", "Este atendimento não está à venda pelo site. Fale com o Guilherme.");
+  const quantity = option.unit === "PER_PERSON" ? Number(body.quantity ?? 1) : 1, id = uid();
+  const o = { id, code: `AT-${id.slice(0, 8).toUpperCase()}`, service: product.service, productName: product.name, kind: option.kind, unit: option.unit, sessions: option.sessions,
+    quantity, amountCents: option.priceCents * quantity, name: body.name, phone: String(body.phone ?? "").replace(/\D/g, ""), email: body.email, message: body.message ?? "", note: "",
+    status: "PENDING", paidAt: null, scheduledAt: null, brcode: fakeBrcode(id), expiresAt: new Date(Date.now() + 864e5).toISOString(), createdAt: new Date().toISOString(), createdMs: Date.now() };
+  s.orders.unshift(o); save(s);
+  return { order: publicOrder(o) };
+}
+const paidOrders = (s: State) => s.orders.filter((o) => o.status === "PAID");
+const orderPayment = (o: Json) => ({ id: o.id, kind: "ORDER", status: o.status, amountCents: o.amountCents, dueOn: null, paidAt: o.paidAt, createdAt: o.createdAt, periodStart: null, periodEnd: null,
+  endToEndId: null, bipaId: "demo", student: { id: null, name: o.name, email: o.email },
+  plan: `${o.productName}, ${OPTION_LABEL[o.kind as OptionKind].toLowerCase()}${o.quantity > 1 ? ` (${o.quantity} pessoas)` : ""}` });
 
 function studentRow(s: State) {
   if (!s.user || s.user.role !== "STUDENT") return null;
@@ -200,7 +222,7 @@ export async function demoApi(path: string, method: string, body: Json | undefin
       const id = uid();
       s.sub = { id, status: "PENDING", billingMode: s.bipa.billingMode ?? "pix_automatico", interval: plan.interval, priceCents: plan.priceCents,
         plan: { slug: plan.slug, name: plan.name }, startsOn: addMonths(today(), MONTHS[plan.interval] ?? 1), currentPeriodEnd: null, canceledAt: null,
-        checkout: { brcode: `00020101021226900014br.gov.bcb.pix2568demo.omusicoterapeuta/${id.slice(0, 8)}5204000053039865802BR5925O MUSICO TERAPEUTA DEMO6009SAO PAULO62070503***6304DEMO`, expiresAt: new Date(Date.now() + 7 * 864e5).toISOString() },
+        checkout: { brcode: fakeBrcode(id), expiresAt: new Date(Date.now() + 7 * 864e5).toISOString() },
         createdMs: Date.now() };
       s.payments = [];
       save(s);
@@ -213,9 +235,16 @@ export async function demoApi(path: string, method: string, body: Json | undefin
     if (s.sub) { s.sub.status = "CANCELED"; s.sub.canceledAt = new Date().toISOString(); save(s); }
     return subView(s);
   }
+  if (p === "/demo/approve" && body?.order) { const o = s.orders.find((x) => x.id === body.order); if (o?.status === "PENDING") payOrder(s, o); return { ok: true }; }
   if (p === "/demo/approve") { if (s.sub?.status === "PENDING") approve(s); return subView(s); }
 
   if (p === "/products") return { products: publicProducts(s.products) };
+  if (p === "/orders") return createOrder(s, body ?? {});
+  if ((m = p.match(/^\/orders\/([^/]+)$/))) {
+    const o = s.orders.find((x) => x.id === m![1]) ?? fail(404, "not_found", "Pedido não encontrado");
+    if (o.status === "PENDING" && Date.now() - o.createdMs > AUTO_APPROVE_MS) payOrder(s, o);
+    return { order: publicOrder(o) };
+  }
   if (p === "/leads") {
     s.leads.unshift({ id: uid(), name: body?.name, phone: String(body?.phone ?? "").replace(/\D/g, ""), email: body?.email || null, service: body?.service,
       product: s.products.find((x) => x.slug === body?.product)?.name ?? null, message: body?.message ?? "", status: "NEW", note: "", createdAt: new Date().toISOString() });
@@ -231,14 +260,19 @@ export async function demoApi(path: string, method: string, body: Json | undefin
 
   // --- Admin ---
   if (p.startsWith("/admin")) needAdmin();
-  if (p === "/admin/dashboard") return { ...FX["/admin/dashboard"], newLeads: s.leads.filter((l) => l.status === "NEW").length, bipaMode: s.bipa.mode, billingMode: s.bipa.billingMode };
+  if (p === "/admin/dashboard") return { ...FX["/admin/dashboard"], newLeads: s.leads.filter((l) => l.status === "NEW").length, ordersToSchedule: paidOrders(s).filter((o) => !o.scheduledAt).length, bipaMode: s.bipa.mode, billingMode: s.bipa.billingMode };
   if (p === "/admin/events") return FX["/admin/events"];
   if (p === "/admin/finance/summary") {
     const months = Number(qs.get("months") ?? 12);
-    return FX[`/admin/finance/summary?months=${[6, 12, 24].includes(months) ? months : 12}`];
+    const f = structuredClone(FX[`/admin/finance/summary?months=${[6, 12, 24].includes(months) ? months : 12}`]);
+    const paid = paidOrders(s), cents = paid.reduce((a, o) => a + o.amountCents, 0), last = f.series.at(-1);
+    last.totalCents += cents; last.count += paid.length; f.currentMonthCents += cents;
+    f.growthPercent = Math.round((f.currentMonthCents / f.previousMonthCents - 1) * 100);
+    return { ...f, today: today(), orders: { monthCents: cents, monthCount: paid.length } };
   }
   if (p === "/admin/finance/payments") {
-    let rows = FX["/admin/finance/payments?limit=500"].payments as Json[];
+    let rows = [...s.orders.map(orderPayment), ...(FX["/admin/finance/payments?limit=500"].payments as Json[])]
+      .sort((a, b) => (b.paidAt ?? b.createdAt).localeCompare(a.paidAt ?? a.createdAt));
     const st = qs.get("status"), from = qs.get("from"), to = qs.get("to");
     if (st) rows = rows.filter((r) => r.status === st);
     if (from) rows = rows.filter((r) => (r.paidAt ?? r.createdAt).slice(0, 10) >= from);
@@ -257,6 +291,19 @@ export async function demoApi(path: string, method: string, body: Json | undefin
   if ((m = p.match(/^\/admin\/students\/([^/]+)$/))) return studentDetail(s, m[1]);
   if ((m = p.match(/^\/admin\/subscriptions\/([^/]+)\/(sync|cancel|extend)$/))) return adminSubAction(s, m[1], m[2], body ?? {});
   if ((m = p.match(/^\/admin\/mock\/([^/]+)\/([a-z-]+)$/))) return adminSubAction(s, m[1], m[2], {});
+  if (p === "/admin/orders") return { orders: s.orders, canSimulate: true };
+  if ((m = p.match(/^\/admin\/orders\/([^/]+)(\/simulate-paid)?$/))) {
+    const o = s.orders.find((x) => x.id === m![1]) ?? fail(404, "not_found", "Pedido não encontrado");
+    if (m[2]) payOrder(s, o);
+    else if (method === "DELETE") {
+      if (o.status === "PAID") Object.assign(o, { name: "Dados removidos", phone: "", email: "", message: "", note: "" });
+      else s.orders = s.orders.filter((x) => x !== o);
+    } else {
+      if (body?.note !== undefined) o.note = body.note;
+      if (body?.scheduled !== undefined) o.scheduledAt = body.scheduled ? new Date().toISOString() : null;
+    }
+    save(s); return { order: o };
+  }
   if (p === "/admin/leads") return { leads: s.leads };
   if ((m = p.match(/^\/admin\/leads\/([^/]+)$/))) {
     const i = s.leads.findIndex((x) => x.id === m![1]);

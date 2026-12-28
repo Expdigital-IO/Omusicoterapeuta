@@ -31,7 +31,7 @@ export default function FinancePage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Receita recorrente mensal (MRR)" value={brl(fin.mrrCents)} hint={`Anualizada: ${brl(fin.arrCents)}`} />
-        <Stat label="Recebido este mês" value={brl(fin.currentMonthCents)} hint={`Mês anterior: ${brl(fin.previousMonthCents)}`} />
+        <Stat label="Recebido este mês" value={brl(fin.currentMonthCents)} hint={fin.orders.monthCount ? `${brl(fin.orders.monthCents)} de atendimentos` : `Mês anterior: ${brl(fin.previousMonthCents)}`} />
         <Stat label="Previsão 30 / 90 dias" value={brl(fin.forecast30Cents)} hint={`90 dias: ${brl(fin.forecast90Cents)}`} />
         <Stat label="Ticket médio" value={brl(fin.averageTicketCents)} hint={`no período de ${months} meses`} />
       </div>
@@ -89,12 +89,12 @@ export default function FinancePage() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="text-ink/45"><tr><th className="py-2 font-normal">Data</th><th className="font-normal">Aluno</th><th className="font-normal">Plano</th><th className="font-normal">Tipo</th><th className="font-normal">Status</th><th className="text-right font-normal">Valor</th></tr></thead>
+            <thead className="text-ink/45"><tr><th className="py-2 font-normal">Data</th><th className="font-normal">Cliente</th><th className="font-normal">Plano ou atendimento</th><th className="font-normal">Tipo</th><th className="font-normal">Status</th><th className="text-right font-normal">Valor</th></tr></thead>
             <tbody>
               {pays.map((p) => (
                 <tr key={p.id} className="border-t border-ink/5">
                   <td className="py-2.5">{fmtDate(p.paidAt ?? p.dueOn ?? p.createdAt)}</td>
-                  <td><Link className="hover:text-sage" href={`/admin/alunos/${p.student.id}`}>{p.student.name}</Link></td>
+                  <td><Link className="hover:text-sage" href={p.student.id ? `/admin/alunos/${p.student.id}` : "/admin/pedidos"}>{p.student.name}</Link></td>
                   <td className="text-ink/70">{p.plan}</td>
                   <td className="text-ink/70">{PAY_KIND[p.kind] ?? p.kind}</td>
                   <td><Badge map={PAY_STATUS} value={p.status} /></td>

@@ -5,6 +5,7 @@ import { createDb } from "./db/client.js";
 import { kv } from "./db/schema.js";
 import { loadEnv } from "./env.js";
 import { Notifier } from "./services/notifier.js";
+import { OrderService } from "./services/orders.js";
 import { RuntimeConfig } from "./services/runtime-config.js";
 
 /**
@@ -20,7 +21,8 @@ const config = await new RuntimeConfig(db, env).load();
 const bipa = new SwitchableBipaClient();
 bipa.configure(config.bipa());
 const notifier = new Notifier(db, createMailer(env), env.APP_URL);
-const billing = makeBilling({ db, bipa, env, config, notifier });
+const orders = new OrderService(db, bipa, notifier);
+const billing = makeBilling({ db, bipa, env, config, notifier, orders });
 const log = (msg: string, extra: unknown = "") => console.log(new Date().toISOString(), msg, extra);
 
 async function pollBipaEvents() {
@@ -59,7 +61,10 @@ const timers = [
     bipa.configure((await config.load()).bipa());
     if (before !== bipa.mode) log(`Bipa agora em modo ${bipa.mode}`);
   }),
-  every(30_000, "eventos", async () => { await billing.processPendingEvents(); if (bipa.mode === "live") await billing.refreshPendingCheckouts(); }),
+  every(30_000, "eventos", async () => { 
+    await billing.processPendingEvents();
+    if (bipa.mode === "live") { await billing.refreshPendingCheckouts(); await orders.refreshPending(); }
+  }),
   every(5 * 60_000, "polling bipa", pollBipaEvents),
   every(6 * 3600_000, "reconciliacao", async () => { if (bipa.mode === "live") await billing.reconcileAll(); }),
 ];

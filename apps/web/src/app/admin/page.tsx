@@ -38,9 +38,15 @@ export default function Overview() {
           </Notice>
         </div>
       )}
+      {dash.ordersToSchedule > 0 && (
+        <Link href="/admin/pedidos" className="mb-4 flex items-center justify-between gap-4 rounded-2xl border border-sage/50 bg-sage/15 p-4 text-sm hover:border-sage">
+          <span><b className="font-medium">{dash.ordersToSchedule} {dash.ordersToSchedule === 1 ? "atendimento pago" : "atendimentos pagos"}</b> esperando você marcar o horário</span>
+          <span className="flex-none text-sage">Ver pedidos →</span>
+        </Link>
+      )}
       {dash.newLeads > 0 && (
         <Link href="/admin/contatos" className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-sage/30 bg-sage/10 p-4 text-sm hover:border-sage/60">
-          <span><b className="font-medium">{dash.newLeads} {dash.newLeads === 1 ? "pedido de atendimento novo" : "pedidos de atendimento novos"}</b> esperando resposta</span>
+          <span><b className="font-medium">{dash.newLeads} {dash.newLeads === 1 ? "contato novo" : "contatos novos"}</b> esperando resposta</span>
           <span className="flex-none text-sage">Ver contatos →</span>
         </Link>
       )}
@@ -62,7 +68,7 @@ export default function Overview() {
           <ul className="divide-y divide-ink/5 text-sm">
             {pays.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
-                <div className="min-w-0"><Link href={`/admin/alunos/${p.student.id}`} className="block truncate hover:text-sage">{p.student.name}</Link><p className="text-xs text-ink/45">{PAY_KIND[p.kind]} · {fmtDate(p.paidAt ?? p.createdAt)}</p></div>
+                <div className="min-w-0"><Link href={p.student.id ? `/admin/alunos/${p.student.id}` : "/admin/pedidos"} className="block truncate hover:text-sage">{p.student.name}</Link><p className="text-xs text-ink/45">{PAY_KIND[p.kind]} · {fmtDate(p.paidAt ?? p.createdAt)}</p></div>
                 <div className="text-right"><p>{brl(p.amountCents)}</p><Badge map={PAY_STATUS} value={p.status} /></div>
               </li>
             ))}

@@ -34,8 +34,8 @@ export default function Products() {
     <>
       <PageTitle title="Produtos" sub="Atendimentos do Guilherme, separados dos planos de aula online" />
       <div className="mb-6 space-y-3">
-        <Notice>Preço desligado aparece no site como “Solicitar proposta” e o valor não sai do painel.</Notice>
-        {DEMO && <Notice>Este link é público, então os valores dos contratos ficaram de fora da demonstração. Os números que você digitar aqui ficam só no seu navegador.</Notice>}
+        <Notice>Com “À venda no site” ligado, o preço aparece e a pessoa paga por Pix na hora. Desligado, o site leva para “Fale com o Guilherme” e o valor não sai do painel.</Notice>
+        {DEMO && <Notice>Este link é público, então os valores do coro para empresas e da consultoria ficaram de fora da demonstração. Os números que você digitar aqui ficam só no seu navegador.</Notice>}
         {missing > 0 && !DEMO && <Notice tone="warn">{missing === 1 ? "1 produto ainda tem" : `${missing} produtos ainda têm`} modalidade sem valor cadastrado.</Notice>}
         {error && <Notice tone="error">{error}</Notice>}
       </div>
@@ -51,7 +51,7 @@ export default function Products() {
               </div>
               {list.length
                 ? <div className="space-y-4">{list.map((p) => <ProductForm key={p.id} product={p} onChange={load} />)}</div>
-                : <p className="rounded-2xl border border-dashed border-ink/15 p-5 text-sm text-ink/60">Nenhum produto. No site, este serviço mostra só o botão “Pedir atendimento”.</p>}
+                : <p className="rounded-2xl border border-dashed border-ink/15 p-5 text-sm text-ink/60">Nenhum produto. No site, este serviço leva para “Fale com o Guilherme”.</p>}
             </section>
           );
         })}
@@ -115,7 +115,7 @@ function ProductForm({ product: p, onChange }: { product: AdminProduct; onChange
                   {Object.entries(UNIT_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select></label>
               <label><span className="mb-1 block text-xs text-ink/60">Sessões</span><input className="input !py-2.5" type="number" min={1} max={500} value={r.sessions} onChange={(e) => change(r.kind, { sessions: e.target.value })} aria-label={`Sessões em ${label}`} /></label>
-              <Switch on={r.showPrice} disabled={!r.price.trim()} label="Preço no site" onChange={(v) => change(r.kind, { showPrice: v })} />
+              <Switch on={r.showPrice} disabled={!r.price.trim()} label="À venda no site" onChange={(v) => change(r.kind, { showPrice: v })} />
               <button type="button" className="col-span-2 min-h-11 justify-self-start px-2 text-ink/55 hover:text-red-300 lg:col-span-1" aria-label={`Remover ${label}`} onClick={() => { setMsg(null); setRows((x) => x.filter((y) => y.kind !== r.kind)); }}>Remover</button>
             </li>
           );

@@ -155,7 +155,7 @@ export const productOptions = pgTable("product_options", {
   unit: priceUnitEnum("unit"),
   // quantas sessoes o contrato inclui (nulo = nao definido)
   sessions: integer("sessions"),
-  // falso = o site mostra "Solicitar proposta" e a API publica nao devolve o valor
+  // verdadeiro = preco visivel e compra online; falso = o site mostra "Falar com o Guilherme" e a API publica nao devolve o valor
   showPrice: boolean("show_price").notNull().default(false),
 }, (t) => [uniqueIndex("product_options_kind_uq").on(t.productId, t.kind)]);
 
@@ -175,6 +175,37 @@ export const leads = pgTable("leads", {
   consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
   ...timestamps,
 }, (t) => [index("leads_status_idx").on(t.status, t.createdAt)]);
+
+// Compra online de um atendimento (Pix unico, sem conta no site). Nome, precos e sessoes ficam congelados no pedido.
+export const orders = pgTable("orders", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  // codigo curto que o cliente ve e que vai para a Bipa em `reference`
+  code: text("code").notNull().unique(),
+  productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
+  service: text("service").notNull(),
+  productName: text("product_name").notNull(),
+  kind: optionKindEnum("kind").notNull(),
+  unit: priceUnitEnum("unit"),
+  sessions: integer("sessions"),
+  // quantas pessoas (so nos produtos cobrados por pessoa)
+  quantity: integer("quantity").notNull().default(1),
+  amountCents: integer("amount_cents").notNull(),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+  email: text("email").notNull(),
+  message: text("message").notNull().default(""),
+  status: paymentStatusEnum("status").notNull().default("PENDING"),
+  bipaId: text("bipa_id").unique(),
+  brcode: text("brcode"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  endToEndId: text("end_to_end_id"),
+  // quando o Guilherme marcou no painel que ja combinou os horarios
+  scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+  note: text("note").notNull().default(""),
+  consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
+  ...timestamps,
+}, (t) => [index("orders_status_idx").on(t.status, t.createdAt)]);
 
 // E-mails ja enviados (chave unica = nunca manda o mesmo aviso 2 vezes)
 export const notifications = pgTable("notifications", {
@@ -216,5 +247,6 @@ export type Payment = typeof payments.$inferSelect;
 export type Product = typeof products.$inferSelect;
 export type ProductOption = typeof productOptions.$inferSelect;
 export type Lead = typeof leads.$inferSelect;
+export type Order = typeof orders.$inferSelect;
 export type Lesson = typeof lessons.$inferSelect;
 export type PlanInterval = (typeof intervalEnum.enumValues)[number];

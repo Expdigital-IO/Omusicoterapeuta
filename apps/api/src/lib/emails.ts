@@ -63,6 +63,20 @@ export const templates = {
       ...(lead.message ? [`Mensagem: ${esc(lead.message)}`] : []),
     ], { label: "Ver no painel", href: `${appUrl}/admin/contatos` }),
 
+  orderPaid: (appUrl: string, o: { name: string; code: string; title: string; amountCents: number }) =>
+    make(appUrl, "Pagamento confirmado: seu atendimento está garantido", `Tudo certo, ${esc(first(o.name))}!`, [
+      `Recebemos ${brl(o.amountCents)} por <b>${esc(o.title)}</b>. O código do seu pedido é <b>${esc(o.code)}</b>.`,
+      "O Guilherme vai chamar você no WhatsApp para combinar o dia e o horário.",
+    ]),
+
+  newOrder: (appUrl: string, o: { name: string; phone: string; email: string; code: string; title: string; amountCents: number; message: string }) =>
+    make(appUrl, `Atendimento pago: ${o.name.replace(/[\r\n]+/g, " ")}`, "Você vendeu um atendimento", [
+      `<b>${esc(o.name)}</b> pagou ${brl(o.amountCents)} por <b>${esc(o.title)}</b> (pedido ${esc(o.code)}).`,
+      `WhatsApp: ${esc(o.phone)} · E-mail: ${esc(o.email)}`,
+      ...(o.message ? [`Mensagem: ${esc(o.message)}`] : []),
+      "Agora é só chamar para combinar o dia e o horário.",
+    ], { label: "Ver no painel", href: `${appUrl}/admin/pedidos` }),
+
   passwordReset: (appUrl: string, name: string, link: string) =>
     make(appUrl, "Redefinir sua senha", "Redefinir senha", [
       `Olá, ${esc(first(name))}. Recebemos um pedido para redefinir a senha da sua conta.`,

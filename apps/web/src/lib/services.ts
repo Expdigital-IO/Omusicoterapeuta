@@ -1,8 +1,7 @@
 // Servicos do Guilherme: textos enviados por ele em 28/12/2026, com a escrita revisada.
-// Usado na home, em /atendimentos, no formulario e no painel. As chaves precisam bater com LEAD_SERVICES da API.
+// Usado em /atendimentos, no formulario e no painel. As chaves precisam bater com LEAD_SERVICES da API.
 export type Service = {
   key: string;
-  group: "pessoas" | "instituicoes";
   title: string;
   tag: string;
   short: string;
@@ -13,7 +12,6 @@ export type Service = {
 export const SERVICES: Service[] = [
   {
     key: "musicoterapia",
-    group: "pessoas",
     title: "Musicoterapia",
     tag: "Domiciliar, individual ou em grupo",
     short: "A música e o som a serviço da sua saúde, com técnicas próprias da musicoterapia, na sua casa.",
@@ -25,7 +23,6 @@ export const SERVICES: Service[] = [
   },
   {
     key: "iniciacao-musical",
-    group: "pessoas",
     title: "Iniciação musical",
     tag: "Da primeira infância à terceira idade",
     short: "Os primeiros passos na linguagem musical, de forma lúdica, acessível e personalizada.",
@@ -37,7 +34,6 @@ export const SERVICES: Service[] = [
   },
   {
     key: "aba",
-    group: "pessoas",
     title: "Musicoterapia orientada a ABA",
     tag: "Autismo e neurodivergência",
     short: "Musicoterapia alinhada à Análise do Comportamento Aplicada, para o público neurodivergente.",
@@ -48,7 +44,6 @@ export const SERVICES: Service[] = [
   },
   {
     key: "coro-terapeutico",
-    group: "instituicoes",
     title: "Coro terapêutico",
     tag: "Grupos, empresas e instituições",
     short: "Canto coral para promover autoexpressão, consciência e identidade em grupo.",
@@ -60,7 +55,6 @@ export const SERVICES: Service[] = [
   },
   {
     key: "supervisao",
-    group: "instituicoes",
     title: "Supervisão em Musicoterapia",
     tag: "Para profissionais",
     short: "Acompanhamento e orientação em casos clínicos e na prática profissional.",
@@ -68,7 +62,6 @@ export const SERVICES: Service[] = [
   },
   {
     key: "consultoria",
-    group: "instituicoes",
     title: "Consultoria",
     tag: "Setores público e privado",
     short: "Aconselhamento em ações, projetos e intervenções pontuais, no setor público e no privado.",
@@ -83,13 +76,6 @@ export const CHOIR_AT_WORK = [
   { t: "Equipes mais unidas", d: "Fortalece a coesão entre as equipes." },
   { t: "Espaço de expressão", d: "Cada pessoa do grupo encontra a própria voz." },
   { t: "Valores e missão", d: "Alinha o que a instituição acredita de forma leve e orgânica." },
-];
-
-export const EDUCATION = [
-  { level: "Graduação", title: "Bacharel em Musicoterapia", place: "Universidade Federal de Goiás (UFG)" },
-  { level: "Pós-graduação", title: "Análise do Comportamento Aplicada ao Transtorno do Espectro Autista", place: "FACUVALE" },
-  { level: "Mestrado em andamento", title: "Música: Neurociência da Música e Musicoterapia", place: "Universidade Federal de Goiás (UFG)" },
-  { level: "Formação complementar", title: "Brinquedista e organização de brinquedotecas", place: "ABBri" },
 ];
 
 /** Nome do servico para o painel. */

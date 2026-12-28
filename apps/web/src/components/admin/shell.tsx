@@ -8,6 +8,7 @@ const NAV = [
   { href: "/admin", label: "Visão geral", icon: "M3 12h4l3-8 4 16 3-8h4" },
   { href: "/admin/financeiro", label: "Financeiro", icon: "M4 19V5m0 14h16M8 15v-4m4 4V8m4 7v-6" },
   { href: "/admin/alunos", label: "Alunos", icon: "M16 19v-1a4 4 0 0 0-8 0v1m4-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6" },
+  { href: "/admin/pedidos", label: "Pedidos", icon: "M6 8h12l-1 12H7zM9 8V7a3 3 0 0 1 6 0v1" },
   { href: "/admin/contatos", label: "Contatos", icon: "M4 5.5h16v10H11l-4.5 4v-4H4z" },
   { href: "/admin/produtos", label: "Produtos", icon: "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" },
   { href: "/admin/planos", label: "Planos das aulas", icon: "M4 7h16M4 12h16M4 17h10" },
@@ -32,8 +33,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <AdminCtx.Provider value={user}>
-      <div className="grid gap-8 py-8 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-6 lg:self-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 py-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
           <p className="mb-4 hidden text-xs uppercase tracking-widest text-ink/40 lg:block">Painel de controle</p>
           <nav className="-mx-5 flex gap-1 overflow-x-auto px-5 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
             {NAV.map((n) => {
@@ -88,7 +89,17 @@ export const PAY_STATUS: Record<string, { label: string; cls: string }> = {
   CANCELED: { label: "Cancelado", cls: "bg-ink/10 text-ink/60" },
   EXPIRED: { label: "Expirado", cls: "bg-ink/10 text-ink/60" },
 };
-export const PAY_KIND: Record<string, string> = { FIRST_PIX: "1º pagamento", RECURRENCE_CHARGE: "Renovação automática", PIX_CHARGE: "Cobrança Pix" };
+export const PAY_KIND: Record<string, string> = { FIRST_PIX: "1º pagamento", RECURRENCE_CHARGE: "Renovação automática", PIX_CHARGE: "Cobrança Pix", ORDER: "Atendimento" };
+
+export const ORDER_STATUS: typeof PAY_STATUS = {
+  TO_SCHEDULE: { label: "A agendar", cls: "bg-amber-500/15 text-amber-300" },
+  SCHEDULED: { label: "Agendado", cls: "bg-emerald-500/15 text-emerald-300" },
+  PENDING: { label: "Aguardando Pix", cls: "bg-sky-500/15 text-sky-300" },
+  CANCELED: { label: "Cancelado", cls: "bg-ink/10 text-ink/60" },
+  EXPIRED: { label: "Pix vencido", cls: "bg-ink/10 text-ink/60" },
+};
+/** Pedido pago ainda precisa de dia e horario: no painel isso vale mais que "pago". */
+export const orderStatus = (o: { status: string; scheduledAt: string | null }) => (o.status === "PAID" ? (o.scheduledAt ? "SCHEDULED" : "TO_SCHEDULE") : o.status);
 
 export const LEAD_STATUS: Record<string, { label: string; cls: string }> = {
   NEW: { label: "Novo", cls: "bg-sky-500/15 text-sky-300" },

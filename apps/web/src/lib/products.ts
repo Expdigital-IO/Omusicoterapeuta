@@ -1,8 +1,6 @@
-import { brl } from "./api";
-
 export type OptionKind = "INTAKE" | "TRIAL" | "SINGLE" | "MONTHLY" | "QUARTERLY" | "SEMIANNUAL";
 export type PriceUnit = "PER_SESSION" | "PER_HOUR" | "PER_PERSON" | "PER_GROUP";
-/** Produto como o site recebe: valor escondido chega como null ("Solicitar proposta"). */
+/** Produto como o site recebe: valor escondido chega como null (sem compra online, "Falar com o Guilherme"). */
 export type PublicProduct = {
   slug: string; service: string; name: string; format: string;
   options: { kind: OptionKind; sessions: number | null; priceCents: number | null; unit: PriceUnit | null }[];
@@ -11,7 +9,7 @@ export type ProductOption = { kind: OptionKind; priceCents: number | null; unit:
 export type AdminProduct = { id: string; slug: string; service: string; name: string; format: string; active: boolean; sortOrder: number; options: ProductOption[] };
 
 export const OPTION_LABEL: Record<OptionKind, string> = {
-  INTAKE: "Anamnese", TRIAL: "Aula experimental", SINGLE: "Avulsa", MONTHLY: "Mensal", QUARTERLY: "Trimestral", SEMIANNUAL: "Semestral",
+  INTAKE: "Anamnese", TRIAL: "Aula experimental", SINGLE: "Sessão avulsa", MONTHLY: "Mensal", QUARTERLY: "Trimestral", SEMIANNUAL: "Semestral",
 };
 export const OPTION_KINDS = Object.keys(OPTION_LABEL) as OptionKind[];
 export const UNIT_LABEL: Record<PriceUnit, string> = {
@@ -22,7 +20,15 @@ export const CONTRACT_MONTHS: Partial<Record<OptionKind, number>> = { MONTHLY: 1
 /** Sessoes de cada contrato: 4 por mes. */
 export const CONTRACT_SESSIONS: Partial<Record<OptionKind, number>> = { MONTHLY: 4, QUARTERLY: 12, SEMIANNUAL: 24 };
 
-export const priceLabel = (o: { priceCents: number; unit: PriceUnit | null }) => `${brl(o.priceCents)}${o.unit ? ` ${UNIT_LABEL[o.unit]}` : ""}`;
+export const CONTRACT_PER: Partial<Record<OptionKind, string>> = { MONTHLY: "por 1 mês", QUARTERLY: "por 3 meses", SEMIANNUAL: "por 6 meses" };
+
+/** ["Musicoterapia individual", "Musicoterapia em grupo"] -> ["Individual", "Em grupo"] */
+export function shortNames(names: string[]): string[] {
+  const words = names.map((n) => n.split(" "));
+  let i = 0;
+  while (names.length > 1 && words.every((w) => i < w.length - 1 && w[i] === words[0][i])) i++;
+  return words.map((w) => { const s = w.slice(i).join(" "); return s[0].toUpperCase() + s.slice(1); });
+}
 
 /** Desconto do contrato em relacao a pagar o mensal o mesmo numero de meses. */
 export function contractDiscount(options: { kind: OptionKind; priceCents: number | null }[], kind: OptionKind): number | null {

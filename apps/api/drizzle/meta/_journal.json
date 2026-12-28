@@ -22,6 +22,13 @@
       "when": 1798492941915,
       "tag": "0002_produtos_e_contatos",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798495038659,
+      "tag": "0003_pedidos_de_atendimento",
+      "breakpoints": true
     }
   ]
 }
