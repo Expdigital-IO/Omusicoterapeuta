@@ -15,12 +15,15 @@ export default function Terms() {
         <li>No Pix Automático, você paga o primeiro ciclo ao autorizar e os seguintes são debitados no vencimento, pelo valor autorizado no seu banco.</li>
         <li>O acesso é liberado após a confirmação do pagamento. Se uma renovação não for paga, o acesso continua por até 5 dias e depois é suspenso até a regularização.</li>
         <li>Mudanças de preço valem apenas para novas assinaturas e novos pedidos.</li>
-        <li>Atendimentos são pagos por Pix, de uma vez, pelo contrato escolhido (mensal, trimestral ou semestral) ou pela sessão, <b>sem renovação automática</b>. O dia e o horário são combinados pelo WhatsApp depois do pagamento.</li>
+        <li><b>Atendimento mensal:</b> renova automaticamente todo mês pelo Pix Automático, pelo mesmo valor, até você cancelar. O primeiro mês é pago na contratação, e a data da próxima cobrança aparece antes do pagamento. Um valor novo exige uma nova autorização sua. Se uma renovação não for paga, as sessões do novo mês dependem do acerto desse pagamento.</li>
+        <li><b>Atendimento trimestral, semestral, avulso, anamnese e aula experimental:</b> um Pix único, sem renovação automática.</li>
+        <li>O dia e o horário dos atendimentos são combinados pelo WhatsApp depois do pagamento.</li>
       </ul>
       <h2>4. Cancelamento e arrependimento</h2>
       <ul>
-        <li>Você pode cancelar a qualquer momento em “Minha conta” ou no app do seu banco. Não há multa nem fidelidade.</li>
-        <li>Após o cancelamento, nenhuma nova cobrança é feita e o acesso continua até o fim do período já pago.</li>
+        <li>Você pode cancelar a qualquer momento, sem multa nem fidelidade: a assinatura das aulas em “Minha conta”, o atendimento mensal pelo link enviado no e-mail da compra (ou em “Meu contrato mensal”, no rodapé do site), e os dois também no app do seu banco.</li>
+        <li>Cancele até as 22h do dia anterior ao vencimento. Depois disso, o banco ainda pode debitar a cobrança do dia seguinte. Se acontecer, fale com a gente.</li>
+        <li>Após o cancelamento, nenhuma nova cobrança é criada, e o acesso às aulas ou as sessões do mês já pago continuam valendo.</li>
         <li>Direito de arrependimento (art. 49 do Código de Defesa do Consumidor): na primeira contratação da assinatura e em cada compra de atendimento pelo site, você pode desistir em até 7 dias e receber o valor integral de volta. Peça pelos nossos canais de atendimento.</li>
       </ul>
       <h2>5. Propriedade intelectual</h2>

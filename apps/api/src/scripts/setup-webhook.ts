@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { SwitchableBipaClient } from "../bipa/switchable.js";
 import { createDb } from "../db/client.js";
 import { loadEnv } from "../env.js";
+import { uuidv7 } from "../lib/uuid.js";
 import { BIPA_KEYS, RuntimeConfig } from "../services/runtime-config.js";
 
 /**
@@ -16,8 +16,8 @@ const config = await new RuntimeConfig(db, env).load();
 const bipa = new SwitchableBipaClient();
 bipa.configure(config.bipa());
 if (bipa.mode !== "live") throw new Error("Configure a chave e a conta da Bipa (modo producao) antes");
-const ep = await bipa.createWebhookEndpoint(url, randomUUID());
+const ep = await bipa.createWebhookEndpoint(url, uuidv7());
 await config.set({ [BIPA_KEYS.webhookSecret]: ep.secret, [BIPA_KEYS.webhookEndpointId]: ep.webhook_endpoint_id });
-const t = await bipa.sendTestEvent(ep.webhook_endpoint_id, randomUUID());
+const t = await bipa.sendTestEvent(ep.webhook_endpoint_id, uuidv7());
 console.log(`Webhook ${ep.webhook_endpoint_id} criado para ${url}. Segredo salvo. Evento de teste: ${t.event_id}`);
 await close();

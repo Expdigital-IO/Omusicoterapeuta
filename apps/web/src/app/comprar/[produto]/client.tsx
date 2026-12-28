@@ -3,13 +3,15 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { PixQr } from "@/components/pix-qr";
-import { api, brl, DEMO } from "@/lib/api";
-import { CONTRACT_PER, OPTION_LABEL, UNIT_LABEL, type OptionKind, type PriceUnit, type PublicProduct } from "@/lib/products";
+import { api, brl, DEMO, fmtDate } from "@/lib/api";
+import { contractToken } from "@/lib/contract";
+import { addMonths, CONTRACT_PER, OPTION_LABEL, todayBrasilia, UNIT_LABEL, type OptionKind, type PriceUnit, type PublicProduct } from "@/lib/products";
 import { track, trackOnce } from "@/lib/track";
 
 type Order = {
   id: string; code: string; service: string; productName: string; kind: OptionKind; unit: PriceUnit | null; sessions: number | null;
   quantity: number; amountCents: number; status: string; brcode: string | null; expiresAt: string | null;
+  autoRenew: boolean; renewalStatus: string | null; nextChargeOn: string | null; paidUntil: string | null;
 };
 
 export default function BuyPage() {
@@ -55,12 +57,14 @@ function OrderForm({ product, option: o }: { product: PublicProduct; option: Pub
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     if (f.phone.replace(/\D/g, "").length < 10) { setError("Confira o WhatsApp: ele precisa ter o DDD."); return; }
+    if (o.renews && ![11, 14].includes(f.taxId.replace(/\D/g, "").length)) { setError("Confira o CPF (11 números) ou o CNPJ (14 números)."); return; }
     setBusy(true);
     setError(null);
     try {
-      const { order } = await api<{ order: Order }>("/orders", { method: "POST", json: {
-        product: product.slug, kind: o.kind, quantity, name: f.name, phone: f.phone, email: f.email, message: f.message, consent: f.consent === "on",
+      const { order, manageToken } = await api<{ order: Order; manageToken: string | null }>("/orders", { method: "POST", json: {
+        product: product.slug, kind: o.kind, quantity, name: f.name, phone: f.phone, email: f.email, message: f.message, consent: f.consent === "on", ...(o.renews && { taxId: f.taxId }),
       } });
+      if (manageToken) contractToken.save(manageToken);
       track("InitiateCheckout", { value: order.amountCents / 100, currency: "BRL", content_name: product.name });
       // O pedido fica no endereco: recarregar a pagina ou voltar depois mostra o mesmo Pix.
       window.history.replaceState(null, "", `?pedido=${order.id}`);
@@ -71,15 +75,16 @@ function OrderForm({ product, option: o }: { product: PublicProduct; option: Pub
     }
   }
 
+  const price = brl(o.priceCents * quantity);
   const step = (n: number) => setQuantity((q) => Math.min(50, Math.max(1, q + n)));
   return (
     <div className="mx-auto max-w-md py-12 sm:py-16">
       <form onSubmit={onSubmit} className="card space-y-5 sm:!p-8">
         <div className="text-center">
           <p className="text-sm uppercase tracking-widest text-sage">{product.name}</p>
-          <h1 className="mt-2 font-display text-4xl">{brl(o.priceCents * quantity)}</h1>
+          <h1 className="mt-2 font-display text-4xl">{price}{o.renews && <span className="text-lg text-ink/50"> por mês</span>}</h1>
           <p className="mt-2 text-sm text-ink/60">
-            {[OPTION_LABEL[o.kind], o.sessions && `${o.sessions} sessões`, CONTRACT_PER[o.kind] && "pagamento único", o.unit && !perPerson && UNIT_LABEL[o.unit]].filter(Boolean).join(" · ")}
+            {[OPTION_LABEL[o.kind], o.sessions && `${o.sessions} sessões`, o.renews ? "renova todo mês" : CONTRACT_PER[o.kind] && "pagamento único", o.unit && !perPerson && UNIT_LABEL[o.unit]].filter(Boolean).join(" · ")}
           </p>
         </div>
         {perPerson && (
@@ -92,7 +97,15 @@ function OrderForm({ product, option: o }: { product: PublicProduct; option: Pub
             </div>
           </div>
         )}
-        <div><label className="label" htmlFor="name">Seu nome</label><input className="input" id="name" name="name" required minLength={2} maxLength={140} autoComplete="name" /></div>
+        {o.renews && <RenewalTerms price={price} nextOn={addMonths(todayBrasilia(), 1)} />}
+        <div><label className="label" htmlFor="name">{o.renews ? "Nome de quem vai pagar" : "Seu nome"}</label><input className="input" id="name" name="name" required minLength={2} maxLength={140} autoComplete="name" /></div>
+        {o.renews && (
+          <div>
+            <label className="label" htmlFor="taxId">CPF ou CNPJ de quem vai pagar</label>
+            <input className="input" id="taxId" name="taxId" required inputMode="numeric" maxLength={18} placeholder="000.000.000-00" />
+            <p className="mt-1 text-xs text-ink/50">O banco exige para o Pix Automático. Pague com uma conta deste mesmo titular.</p>
+          </div>
+        )}
         <div>
           <label className="label" htmlFor="phone">WhatsApp</label>
           <input className="input" id="phone" name="phone" required type="tel" inputMode="tel" maxLength={20} placeholder="(62) 99999-9999" autoComplete="tel" />
@@ -105,19 +118,34 @@ function OrderForm({ product, option: o }: { product: PublicProduct; option: Pub
         </div>
         <label className="flex gap-3 text-sm text-ink/70">
           <input type="checkbox" name="consent" required className="mt-1" />
-          <span>Li e aceito os <Link href="/termos" target="_blank" className="text-sage underline">termos de uso</Link> e a <Link href="/privacidade" target="_blank" className="text-sage underline">política de privacidade</Link>.</span>
+          <span>{o.renews && <>Concordo com a <b className="font-medium text-ink">renovação mensal de {price}</b> até eu cancelar. </>}Li e aceito os <Link href="/termos" target="_blank" className="text-sage underline">termos de uso</Link> e a <Link href="/privacidade" target="_blank" className="text-sage underline">política de privacidade</Link>.</span>
         </label>
         {error && <p role="alert" className="rounded-xl bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
-        <button className="btn-primary w-full text-base" disabled={busy}>{busy ? "Gerando seu Pix..." : `Pagar ${brl(o.priceCents * quantity)} com Pix`}</button>
-        <p className="text-center text-xs text-ink/45">Pix pela Bipa · sem renovação automática</p>
+        <button className="btn-primary w-full text-base" disabled={busy}>{busy ? "Gerando seu Pix..." : `Pagar ${price} com Pix`}</button>
+        <p className="text-center text-xs text-ink/45">Pix pela Bipa · {o.renews ? "renova todo mês, cancele quando quiser" : "sem renovação automática"}</p>
       </form>
       <p className="mt-6 text-center text-sm"><Link href={`/atendimentos?servico=${product.service}`} className="text-ink/60 underline underline-offset-4 hover:text-ink">Voltar aos atendimentos</Link></p>
     </div>
   );
 }
 
+/** A renovacao aparece antes de qualquer dado e do botao de pagar: quanto, quando e como sair. */
+function RenewalTerms({ price, nextOn }: { price: string; nextOn: string }) {
+  return (
+    <section aria-label="Condições da renovação" className="rounded-2xl border border-sage/40 bg-sage/10 p-4 text-sm">
+      <p className="font-medium">Este contrato renova todo mês</p>
+      <dl className="mt-3 space-y-1.5">
+        <Line t="Hoje" d={price} />
+        <Line t={`A partir de ${fmtDate(nextOn)}`} d={`${price} por mês`} />
+      </dl>
+      <p className="mt-3 text-ink/70">O valor é debitado sozinho pelo Pix Automático, que você autoriza no app do seu banco ao pagar. Cancele quando quiser, sem multa, pelo link que vai no seu e-mail ou no próprio banco.</p>
+    </section>
+  );
+}
+
 function Payment({ order: o, slug, onPaid }: { order: Order; slug: string; onPaid: () => Promise<unknown> }) {
   if (o.status === "PAID") {
+    const renewing = o.renewalStatus === "ACTIVE" || o.renewalStatus === "PAST_DUE";
     trackOnce(`order:${o.id}`, "Purchase", { value: o.amountCents / 100, currency: "BRL", content_name: o.productName });
     return (
       <Box>
@@ -130,8 +158,13 @@ function Payment({ order: o, slug, onPaid }: { order: Order; slug: string; onPai
           <Line t="Atendimento" d={`${o.productName}, ${OPTION_LABEL[o.kind].toLowerCase()}`} />
           {o.quantity > 1 && <Line t="Pessoas" d={String(o.quantity)} />}
           <Line t="Valor pago" d={brl(o.amountCents)} />
+          {renewing && <Line t="Próxima cobrança" d={`${fmtDate(o.nextChargeOn)}, ${brl(o.amountCents)}`} />}
           <Line t="Pedido" d={o.code} />
         </dl>
+        {renewing && (contractToken.isFor(o.id)
+          ? <Link href="/contrato" className="btn-ghost mt-6 w-full text-sm">Ver ou cancelar a renovação</Link>
+          : <p className="mt-6 text-sm text-ink/60">Para ver ou cancelar a renovação, use o link do e-mail da compra ou <Link href="/contrato" className="text-sage underline">peça um novo</Link>.</p>)}
+        {o.autoRenew && !renewing && <p className="mt-6 text-sm text-ink/60">{o.renewalStatus === "CANCELED" ? "A renovação está cancelada" : "A renovação automática não ficou ativa"}. O mês pago vale até {fmtDate(o.paidUntil)}, e nada mais será cobrado.</p>}
         {DEMO && <p className="mt-6 rounded-xl bg-sage/10 p-3 text-sm text-ink/75">Demonstração: nada foi cobrado. A venda aparece no painel do Guilherme, em Pedidos, só neste navegador.</p>}
       </Box>
     );
@@ -142,12 +175,14 @@ function Payment({ order: o, slug, onPaid }: { order: Order; slug: string; onPai
   return (
     <Box>
       <p className="text-sm uppercase tracking-widest text-sage">{o.productName}</p>
-      <h1 className="mt-2 font-display text-4xl">{brl(o.amountCents)}</h1>
+      <h1 className="mt-2 font-display text-4xl">{brl(o.amountCents)}{o.autoRenew && <span className="text-lg text-ink/50"> por mês</span>}</h1>
       <p className="mt-2 text-sm text-ink/60">{[OPTION_LABEL[o.kind], o.sessions && `${o.sessions} sessões`, o.quantity > 1 && `${o.quantity} pessoas`].filter(Boolean).join(" · ")}</p>
-      <div className="mt-8">{o.brcode && <PixQr brcode={o.brcode} />}</div>
+      <div className="mt-8">{o.brcode ? <PixQr brcode={o.brcode} /> : <p className="animate-pulse py-24">Preparando o QR Code no banco...</p>}</div>
       <ol className="mt-8 space-y-2 text-left text-sm text-ink/70">
         <li>1. Abra o app do seu banco e escolha <b>Pix › Ler QR Code</b> (ou copia e cola).</li>
-        <li>2. Confira o valor e pague. É uma cobrança só, sem renovação.</li>
+        {o.autoRenew
+          ? <li>2. Confira os dados, <b>pague o primeiro mês e autorize o Pix Automático</b>. A próxima cobrança, de {brl(o.amountCents)}, é em <b>{fmtDate(o.nextChargeOn)}</b>.</li>
+          : <li>2. Confira o valor e pague. É uma cobrança só, sem renovação.</li>}
         <li>3. O Guilherme chama você no WhatsApp para marcar.</li>
       </ol>
       {DEMO && <button className="btn-ghost mt-6 w-full" onClick={() => void api("/demo/approve", { method: "POST", json: { order: o.id } }).then(onPaid)}>Simular pagamento (demo)</button>}

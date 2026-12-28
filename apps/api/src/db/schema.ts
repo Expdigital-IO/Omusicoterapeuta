@@ -176,7 +176,8 @@ export const leads = pgTable("leads", {
   ...timestamps,
 }, (t) => [index("leads_status_idx").on(t.status, t.createdAt)]);
 
-// Compra online de um atendimento (Pix unico, sem conta no site). Nome, precos e sessoes ficam congelados no pedido.
+// Compra online de um atendimento, sem conta no site. Nome, precos e sessoes ficam congelados no pedido.
+// O mensal renova sozinho pelo Pix Automatico (autoRenew); os demais sao um Pix unico.
 export const orders = pgTable("orders", {
   id: uuid("id").primaryKey().defaultRandom(),
   // codigo curto que o cliente ve e que vai para a Bipa em `reference`
@@ -194,18 +195,41 @@ export const orders = pgTable("orders", {
   phone: text("phone").notNull(),
   email: text("email").notNull(),
   message: text("message").notNull().default(""),
+  // situacao do primeiro (ou unico) Pix
   status: paymentStatusEnum("status").notNull().default("PENDING"),
   bipaId: text("bipa_id").unique(),
   brcode: text("brcode"),
   expiresAt: timestamp("expires_at", { withTimezone: true }),
   paidAt: timestamp("paid_at", { withTimezone: true }),
   endToEndId: text("end_to_end_id"),
+  // renovacao mensal; tudo nulo nos pedidos de Pix unico
+  autoRenew: boolean("auto_renew").notNull().default(false),
+  bipaRecurrenceId: text("bipa_recurrence_id").unique(),
+  renewalStatus: subscriptionStatusEnum("renewal_status"),
+  // ate quando o mes esta pago, e quando a Bipa cobra de novo
+  paidUntil: date("paid_until"),
+  nextChargeOn: date("next_charge_on"),
+  canceledAt: timestamp("canceled_at", { withTimezone: true }),
+  canceledBy: text("canceled_by").$type<"CLIENT" | "ADMIN" | "PAYER_BANK" | "BUSINESS">(),
   // quando o Guilherme marcou no painel que ja combinou os horarios
   scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
   note: text("note").notNull().default(""),
   consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
   ...timestamps,
-}, (t) => [index("orders_status_idx").on(t.status, t.createdAt)]);
+}, (t) => [index("orders_status_idx").on(t.status, t.createdAt), index("orders_renewal_idx").on(t.renewalStatus)]);
+
+// Cobrancas automaticas de um atendimento mensal (do 2o mes em diante; o 1o esta no pedido)
+export const orderRenewals = pgTable("order_renewals", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  bipaId: text("bipa_id").notNull().unique(),
+  amountCents: integer("amount_cents").notNull(),
+  status: paymentStatusEnum("status").notNull().default("PENDING"),
+  dueOn: date("due_on").notNull(),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  endToEndId: text("end_to_end_id"),
+  ...timestamps,
+}, (t) => [index("order_renewals_order_idx").on(t.orderId, t.dueOn)]);
 
 // E-mails ja enviados (chave unica = nunca manda o mesmo aviso 2 vezes)
 export const notifications = pgTable("notifications", {
@@ -248,5 +272,6 @@ export type Product = typeof products.$inferSelect;
 export type ProductOption = typeof productOptions.$inferSelect;
 export type Lead = typeof leads.$inferSelect;
 export type Order = typeof orders.$inferSelect;
+export type OrderRenewal = typeof orderRenewals.$inferSelect;
 export type Lesson = typeof lessons.$inferSelect;
 export type PlanInterval = (typeof intervalEnum.enumValues)[number];

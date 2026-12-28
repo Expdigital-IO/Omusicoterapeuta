@@ -115,7 +115,7 @@ function Buy({ products, product, kind, onProduct, onKind, onTalk }: {
   const checks = [
     option.sessions ? `${option.sessions} ${option.sessions === 1 ? "sessão" : "sessões"}${CONTRACT_MONTHS[option.kind]! > 1 ? ", 4 por mês" : ""}` : OPTION_LABEL[option.kind],
     "Dia e horário combinados pelo WhatsApp",
-    "Pagamento único, sem renovação automática",
+    option.renews ? "Renova todo mês pelo Pix Automático. Cancele quando quiser, sem multa" : "Pagamento único, sem renovação automática",
   ];
 
   return (
@@ -149,7 +149,7 @@ function Buy({ products, product, kind, onProduct, onKind, onTalk }: {
         {product.format && <p className="mt-1 text-sm text-ink/55">{product.format}</p>}
         <p className="mt-6 flex flex-wrap items-baseline gap-x-2">
           <span className="font-display text-5xl tracking-tight sm:text-6xl">{brl(option.priceCents)}</span>
-          <span className="text-ink/50">{[CONTRACT_PER[option.kind], unit].filter(Boolean).join(", ")}</span>
+          <span className="text-ink/50">{[option.renews ? "por mês" : CONTRACT_PER[option.kind], unit].filter(Boolean).join(", ")}</span>
         </p>
         <p className="mt-2 min-h-5 text-sm text-sage">{[per && `${brl(per.cents)} por sessão`, off !== null && off > 0 && `você economiza ${off}%`].filter(Boolean).join(" · ")}</p>
         <ul className="mt-6 space-y-3 text-sm">

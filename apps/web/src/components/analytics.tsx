@@ -1,5 +1,6 @@
 "use client";
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BASE } from "@/lib/api";
 
@@ -13,7 +14,9 @@ export function Analytics() {
   useEffect(() => {
     try { setConsent((localStorage.getItem(KEY) as "yes" | "no" | null) ?? null); } catch { setConsent(null); }
   }, []);
-  if (!PIXEL && !GA) return null;
+  // O endereco de /contrato pode trazer o codigo que cancela a renovacao: ele nunca vai para terceiros.
+  const path = usePathname();
+  if ((!PIXEL && !GA) || path.startsWith("/contrato")) return null;
   const choose = (v: "yes" | "no") => { try { localStorage.setItem(KEY, v); } catch { /* */ } setConsent(v); };
 
   return (

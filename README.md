@@ -56,7 +56,7 @@ npm run products:import -w apps/api -- /caminho/honorarios.json   # {"slug-do-pr
 ## Testes
 
 ```bash
-npm test   # 49 testes: webhook (vetor oficial da Bipa), datas, ciclo da assinatura, e-mails, senha, LGPD, financeiro, integração, produtos, compra de atendimento, contatos
+npm test   # 63 testes: webhook (vetor oficial da Bipa), datas, ciclo da assinatura, renovação dos atendimentos, e-mails, senha, LGPD, financeiro, integração, produtos, compra de atendimento, contatos
 ```
 
 ## Documentação

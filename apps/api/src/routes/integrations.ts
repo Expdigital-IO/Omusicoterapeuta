@@ -1,5 +1,4 @@
 import type { FastifyPluginAsync } from "fastify";
-import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { BipaApiError } from "../bipa/types.js";
 import { SwitchableBipaClient } from "../bipa/switchable.js";
@@ -7,6 +6,7 @@ import { HttpBipaClient } from "../bipa/http-client.js";
 import { requireAdmin } from "../lib/auth.js";
 import { maskSecret } from "../lib/crypto.js";
 import { AppError } from "../lib/errors.js";
+import { uuidv7 } from "../lib/uuid.js";
 import { BIPA_KEYS } from "../services/runtime-config.js";
 
 /**
@@ -98,9 +98,9 @@ export const integrationRoutes: FastifyPluginAsync = async (app) => {
     if (!url.startsWith("https://")) throw new AppError(400, "webhook_needs_https", "O webhook exige o site no ar com HTTPS (APP_URL https://...)");
     const client = new HttpBipaClient({ baseUrl: b.baseUrl, apiKey: b.apiKey, accountId: b.accountId });
     try {
-      const ep = await client.createWebhookEndpoint(url, randomUUID());
+      const ep = await client.createWebhookEndpoint(url, uuidv7());
       await config.set({ [BIPA_KEYS.webhookSecret]: ep.secret, [BIPA_KEYS.webhookEndpointId]: ep.webhook_endpoint_id }, req.user.sub);
-      await client.sendTestEvent(ep.webhook_endpoint_id, randomUUID()).catch(() => undefined);
+      await client.sendTestEvent(ep.webhook_endpoint_id, uuidv7()).catch(() => undefined);
     } catch (err) {
       if (err instanceof BipaApiError) {
         const msg = ({ webhook_url_not_public: "O domínio ainda não aponta para um IP público", webhook_endpoint_limit_reached: "A conta já tem 5 webhooks. Desative um no painel da Bipa", permission_denied: "Falta a permissão webhooks:manage na chave" } as Record<string, string>)[err.code] ?? err.message;

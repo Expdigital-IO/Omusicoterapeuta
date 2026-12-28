@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import { leads, lessons, orders, payments, plans, subscriptions, users, webhookEvents } from "../db/schema.js";
+import { leads, lessons, orderRenewals, orders, payments, plans, subscriptions, users, webhookEvents } from "../db/schema.js";
 import { INTERVAL_MONTHS } from "../domain/billing.js";
 import { requireAdmin } from "../lib/auth.js";
 import { AppError } from "../lib/errors.js";
@@ -37,11 +37,14 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     const live = await db.select({ status: subscriptions.status, interval: subscriptions.interval, priceCents: subscriptions.priceCents })
       .from(subscriptions);
     const count = (s: string) => live.filter((x) => x.status === s).length;
+    const monthly = await db.select({ status: orders.renewalStatus, cents: orders.amountCents }).from(orders).where(inArray(orders.renewalStatus, ["ACTIVE", "PAST_DUE"]));
     const mrrCents = live.filter((x) => x.status === "ACTIVE" || x.status === "PAST_DUE")
-      .reduce((acc, x) => acc + x.priceCents / INTERVAL_MONTHS[x.interval], 0);
+      .reduce((acc, x) => acc + x.priceCents / INTERVAL_MONTHS[x.interval], 0) + monthly.reduce((acc, o) => acc + o.cents, 0);
     const since = new Date(Date.now() - 30 * 864e5);
     const [rev] = await db.select({ total: sql<number>`coalesce(sum(${payments.amountCents}),0)::int` }).from(payments)
       .where(and(eq(payments.status, "PAID"), gte(payments.paidAt, since)));
+    const [renewed] = await db.select({ total: sql<number>`coalesce(sum(${orderRenewals.amountCents}),0)::int` }).from(orderRenewals)
+      .where(and(eq(orderRenewals.status, "PAID"), gte(orderRenewals.paidAt, since)));
     const [pendingEvents] = await db.select({ n: sql<number>`count(*)::int` }).from(webhookEvents).where(sql`${webhookEvents.processedAt} is null`);
     const [newLeads] = await db.select({ n: sql<number>`count(*)::int` }).from(leads).where(eq(leads.status, "NEW"));
     const [ord] = await db.select({
@@ -50,8 +53,9 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     }).from(orders).where(eq(orders.status, "PAID"));
     return {
       newLeads: newLeads?.n ?? 0, ordersToSchedule: ord?.toSchedule ?? 0,
+      monthlyActive: monthly.length, monthlyPastDue: monthly.filter((o) => o.status === "PAST_DUE").length,
       active: count("ACTIVE"), pastDue: count("PAST_DUE"), pending: count("PENDING"), canceled: count("CANCELED"),
-      mrrCents: Math.round(mrrCents), revenueLast30dCents: (rev?.total ?? 0) + (ord?.total ?? 0), unprocessedEvents: pendingEvents?.n ?? 0,
+      mrrCents: Math.round(mrrCents), revenueLast30dCents: (rev?.total ?? 0) + (ord?.total ?? 0) + (renewed?.total ?? 0), unprocessedEvents: pendingEvents?.n ?? 0,
       bipaMode: app.deps.config.bipa().mode, billingMode: app.deps.config.bipa().billingMode,
     };
   });

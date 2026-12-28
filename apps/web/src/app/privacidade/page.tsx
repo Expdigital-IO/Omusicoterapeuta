@@ -8,7 +8,7 @@ export default function Privacy() {
       <ul>
         <li><b>Cadastro:</b> nome, e-mail, CPF, WhatsApp e senha (guardada com criptografia irreversível).</li>
         <li><b>Pagamento:</b> plano, valores, datas e identificadores das transações Pix. Não recebemos dados da sua conta bancária além do que a Bipa informa.</li>
-        <li><b>Compra de atendimento:</b> nome, WhatsApp, e-mail, atendimento escolhido e recado.</li>
+        <li><b>Compra de atendimento:</b> nome, WhatsApp, e-mail, atendimento escolhido e recado. No contrato mensal, também o CPF de quem paga: ele vai direto para a Bipa e não fica guardado no nosso sistema.</li>
         <li><b>Mensagem ao Guilherme:</b> nome, WhatsApp, serviço de interesse e mensagem.</li>
         <li><b>Uso:</b> registros de acesso e, se você aceitar, cookies de análise e anúncios (Google Analytics e Meta).</li>
       </ul>
@@ -17,12 +17,12 @@ export default function Privacy() {
         <li>Executar o contrato: criar sua conta, cobrar a assinatura ou o atendimento, liberar o acesso e combinar os horários (base legal: execução de contrato).</li>
         <li>Responder à sua mensagem (consentimento). Você pode pedir para apagarmos esse contato quando quiser.</li>
         <li>Emitir comprovantes e cumprir obrigações fiscais (obrigação legal).</li>
-        <li>Enviar avisos sobre a assinatura (execução de contrato) e novidades, só se você aceitar (consentimento).</li>
+        <li>Enviar avisos sobre a assinatura e o atendimento mensal (execução de contrato) e novidades, só se você aceitar (consentimento).</li>
         <li>Melhorar o site e medir anúncios (legítimo interesse ou consentimento, conforme o caso).</li>
       </ul>
       <h2>Com quem compartilhamos</h2>
       <ul>
-        <li><b>Bipa</b> (instituição de pagamento): nome e, na assinatura, CPF, para gerar o Pix e a autorização do Pix Automático.</li>
+        <li><b>Bipa</b> (instituição de pagamento): nome e, na assinatura e no atendimento mensal, CPF, para gerar o Pix e a autorização do Pix Automático.</li>
         <li><b>Provedor de e-mail</b> (ex.: Resend): seu e-mail, para os avisos.</li>
         <li><b>Hospedagem</b> (Hostinger) e plataforma de vídeo, como operadores.</li>
         <li>Google e Meta, apenas dados de navegação, se você permitir.</li>

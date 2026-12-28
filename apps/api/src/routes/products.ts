@@ -32,7 +32,7 @@ function checkOptions(options: z.infer<typeof optionSchema>[]) {
 const slugify = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export const productRoutes: FastifyPluginAsync = async (app) => {
-  app.get("/", async () => ({ products: (await listProducts(app.deps.db, true)).map(publicProduct) }));
+  app.get("/", async () => ({ products: (await listProducts(app.deps.db, true)).map((p) => publicProduct(p, app.deps.config.bipa().billingMode)) }));
 };
 
 export const adminProductRoutes: FastifyPluginAsync = async (app) => {

@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { addMonths } from "../domain/dates.js";
-import type {
-  BipaClient, BipaEvent, CreatePixChargeInput, CreatePixRecurrenceInput, PixCharge, PixRecurrence, PixRecurrenceCharge,
+import { addDays, addMonths, todayBrasilia } from "../domain/dates.js";
+import { UUID_V7 } from "../lib/uuid.js";
+import {
+  BipaApiError, type BipaClient, type BipaEvent, type CreatePixChargeInput, type CreatePixRecurrenceInput,
+  type PixCharge, type PixRecurrence, type PixRecurrenceCharge,
 } from "./types.js";
 
 /**
@@ -16,7 +18,21 @@ export class MockBipaClient implements BipaClient {
   /** chamado a cada evento gerado (o app injeta para processar como se fosse webhook) */
   onEvent?: (e: BipaEvent) => void | Promise<void>;
 
+  private readonly keys = new Map<string, { body: string; id: string }>();
+
   constructor(private readonly clock: () => Date = () => new Date()) {}
+
+  /** Mesmas regras de entrada da API real, para o erro aparecer no teste e nao na primeira venda. */
+  private check(ok: boolean, param: string, status = 400, code = "invalid_request") {
+    if (!ok) throw new BipaApiError(status, code, `mock: ${param} invalido`, param);
+  }
+  /** Mesma chave e mesmo pedido: devolve o que ja foi criado. */
+  private replay(key: string, input: unknown): string | null {
+    this.check(UUID_V7.test(key), "idempotency_key");
+    const seen = this.keys.get(key);
+    if (seen) this.check(seen.body === JSON.stringify(input), "idempotency_key", 409, "idempotency_key_reused");
+    return seen?.id ?? null;
+  }
 
   private async emit(type: string, data: Record<string, unknown>) {
     const e: BipaEvent = { id: randomUUID(), type, created_at: this.clock().toISOString(), data };
@@ -25,7 +41,15 @@ export class MockBipaClient implements BipaClient {
   }
 
   async createPixRecurrence(input: CreatePixRecurrenceInput) {
+    const seen = this.replay(input.idempotency_key, input);
+    if (seen) return structuredClone(this.mustGet(seen).rec);
+    this.check(/^[A-Za-z0-9._/-]{1,35}$/.test(input.reference), "reference");
+    this.check(!input.description || input.description.length <= 35, "description");
+    this.check(/^(\d{11}|\d{14})$/.test(input.qr_code.debtor_tax_id), "qr_code.debtor_tax_id");
+    this.check(input.starts_on >= addDays(todayBrasilia(this.clock()), 3), "starts_on");
+    this.check(Number(input.amount_brl_min_units) > 0 && Number(input.amount_brl_min_units) <= 1_500_000, "amount_brl_min_units", 422, "amount_out_of_range");
     const id = randomUUID();
+    this.keys.set(input.idempotency_key, { body: JSON.stringify(input), id });
     const rec: PixRecurrence = {
       pix_recurrence_id: id,
       reference: input.reference,
@@ -62,14 +86,19 @@ export class MockBipaClient implements BipaClient {
     if (!["REFUSED", "FAILED", "EXPIRED", "CANCELLED"].includes(r.rec.status)) {
       r.rec.status = "CANCELLED";
       r.rec.cancel_requested_at = this.clock().toISOString();
-      r.rec.cancelled = { by: "BUSINESS", at: this.clock().toISOString() };
+      r.rec.cancelled = { by: "BUSINESS", cancelled_at: this.clock().toISOString() };
       await this.emit("PIX_RECURRENCE_CANCELLED", { pix_recurrence_id: id });
     }
     return structuredClone(r.rec);
   }
 
   async createPixCharge(input: CreatePixChargeInput) {
+    const seen = this.replay(input.idempotency_key, input);
+    if (seen) return structuredClone(this.charges.get(seen)!);
+    this.check(!input.description || input.description.length <= 80, "description");
+    this.check(![...this.charges.values()].some((c) => c.reference && c.reference === input.reference), "reference", 409, "reference_in_use");
     const id = randomUUID();
+    this.keys.set(input.idempotency_key, { body: JSON.stringify(input), id });
     const c: PixCharge = {
       pix_charge_id: id,
       reference: input.reference,
@@ -87,7 +116,7 @@ export class MockBipaClient implements BipaClient {
     if (!c) throw new Error(`mock: cobranca ${id} nao existe`);
     return structuredClone(c);
   }
-  async sendPixCharge() {}
+  async sendPixCharge(_id: string, _to: { email?: string; sms_phone?: string }, idempotencyKey: string) { this.replay(idempotencyKey, null); }
   async cancelPixCharge(id: string) {
     const c = this.charges.get(id);
     if (!c) throw new Error(`mock: cobranca ${id} nao existe`);
@@ -111,6 +140,7 @@ export class MockBipaClient implements BipaClient {
     const r = this.mustGet(id);
     r.rec.status = "ACTIVE";
     r.rec.activated_at = this.clock().toISOString();
+    if (r.rec.qr_code) r.rec.qr_code.immediate_pix_credited_at = this.clock().toISOString();
     await this.emit("PIX_RECURRENCE_ACTIVE", {
       pix_recurrence_id: id,
       ...(r.rec.qr_code?.immediate_amount ? { amount: { asset: "BRL", ...r.rec.qr_code.immediate_amount } } : {}),
@@ -119,6 +149,13 @@ export class MockBipaClient implements BipaClient {
   async simulateRefuse(id: string) {
     this.mustGet(id).rec.status = "REFUSED";
     await this.emit("PIX_RECURRENCE_REFUSED", { pix_recurrence_id: id });
+  }
+  /** O 1o Pix caiu, mas a recorrencia terminou sem a autorizacao (ex.: pago por outro CPF). */
+  async simulatePaidWithoutAuthorization(id: string) {
+    const r = this.mustGet(id);
+    r.rec.status = "EXPIRED";
+    r.rec.qr_code!.immediate_pix_credited_at = this.clock().toISOString();
+    await this.emit("PIX_RECURRENCE_PAID_WITHOUT_AUTHORIZATION", { pix_recurrence_id: id, amount: { asset: "BRL", ...r.rec.amount } });
   }
   /** Gera a proxima cobranca do ciclo e a liquida (SETTLED) ou falha (FAILED). */
   async simulateCharge(id: string, outcome: "SETTLED" | "FAILED" | "DENIED" | "MISSED", dueOn?: string) {
@@ -142,7 +179,7 @@ export class MockBipaClient implements BipaClient {
   async simulatePayerCancel(id: string) {
     const r = this.mustGet(id);
     r.rec.status = "CANCELLED";
-    r.rec.cancelled = { by: "PAYER", at: this.clock().toISOString() };
+    r.rec.cancelled = { by: "PAYER", cancelled_at: this.clock().toISOString() };
     await this.emit("PIX_RECURRENCE_CANCELLED", { pix_recurrence_id: id });
   }
   async simulatePixChargePaid(id: string) {

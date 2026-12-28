@@ -63,11 +63,11 @@ describe("produtos (atendimentos)", () => {
     expect((await put([{ kind: "SINGLE" }, { kind: "SINGLE" }])).json().error.code).toBe("duplicated_option");
     expect((await put([{ kind: "SINGLE", priceCents: 50000, unit: "PER_HOUR", showPrice: true }, { kind: "MONTHLY", priceCents: 66600, sessions: 4 }])).statusCode).toBe(200);
     expect((await get("consultoria")).options).toEqual([
-      { kind: "SINGLE", sessions: null, priceCents: 50000, unit: "PER_HOUR" },
-      { kind: "MONTHLY", sessions: 4, priceCents: null, unit: null },
+      { kind: "SINGLE", sessions: null, priceCents: 50000, unit: "PER_HOUR", renews: false },
+      { kind: "MONTHLY", sessions: 4, priceCents: null, unit: null, renews: false },
     ]);
     await put([{ kind: "SINGLE", priceCents: 50000, unit: "PER_HOUR", showPrice: false }]);
-    expect((await get("consultoria")).options).toEqual([{ kind: "SINGLE", sessions: null, priceCents: null, unit: null }]);
+    expect((await get("consultoria")).options).toEqual([{ kind: "SINGLE", sessions: null, priceCents: null, unit: null, renews: false }]);
 
     const novo = await app.inject({ method: "POST", url: "/api/admin/products", headers, payload: { service: "aba", name: "Consultoria", options: [] } });
     expect(novo.json().product.slug).toBe("consultoria-2");

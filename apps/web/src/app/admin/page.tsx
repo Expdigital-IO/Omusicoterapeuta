@@ -38,6 +38,12 @@ export default function Overview() {
           </Notice>
         </div>
       )}
+      {dash.monthlyPastDue > 0 && (
+        <Link href="/admin/pedidos" className="mb-4 flex items-center justify-between gap-4 rounded-2xl border border-red-400/40 bg-red-500/10 p-4 text-sm hover:border-red-400/70">
+          <span><b className="font-medium">{dash.monthlyPastDue} {dash.monthlyPastDue === 1 ? "atendimento mensal" : "atendimentos mensais"}</b> com a renovação não paga</span>
+          <span className="flex-none text-red-300">Ver pedidos →</span>
+        </Link>
+      )}
       {dash.ordersToSchedule > 0 && (
         <Link href="/admin/pedidos" className="mb-4 flex items-center justify-between gap-4 rounded-2xl border border-sage/50 bg-sage/15 p-4 text-sm hover:border-sage">
           <span><b className="font-medium">{dash.ordersToSchedule} {dash.ordersToSchedule === 1 ? "atendimento pago" : "atendimentos pagos"}</b> esperando você marcar o horário</span>
@@ -51,12 +57,12 @@ export default function Overview() {
         </Link>
       )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Receita recorrente mensal" value={brl(fin.mrrCents)} hint={`${fin.activeCount} assinaturas ativas`} />
+        <Stat label="Receita recorrente mensal" value={brl(fin.mrrCents)} hint={`${fin.activeCount} ${fin.activeCount === 1 ? "pagamento recorrente" : "pagamentos recorrentes"}`} />
         <Stat label="Recebido este mês" value={brl(fin.currentMonthCents)}
           hint={fin.growthPercent === null ? "primeiro mês" : `${fin.growthPercent >= 0 ? "+" : ""}${fin.growthPercent}% vs mês anterior`}
           tone={fin.growthPercent === null ? undefined : fin.growthPercent >= 0 ? "good" : "bad"} />
         <Stat label="Previsto próximos 30 dias" value={brl(fin.forecast30Cents)} hint="renovações automáticas" />
-        <Stat label="Inadimplentes" value={dash.pastDue} hint={dash.pastDue ? `${brl(fin.pastDue.mrrAtRiskCents)}/mês em risco` : "tudo em dia"} tone={dash.pastDue ? "bad" : "good"} />
+        <Stat label="Inadimplentes" value={fin.pastDue.count} hint={fin.pastDue.count ? `${brl(fin.pastDue.mrrAtRiskCents)}/mês em risco` : "tudo em dia"} tone={fin.pastDue.count ? "bad" : "good"} />
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="card">

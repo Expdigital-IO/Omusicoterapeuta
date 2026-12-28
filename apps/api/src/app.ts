@@ -49,6 +49,13 @@ export function createMailer(env: Env): Mailer {
   return env.RESEND_API_KEY ? new ResendMailer(env.RESEND_API_KEY, env.EMAIL_FROM, env.EMAIL_REPLY_TO || undefined) : new MemoryMailer(env.NODE_ENV !== "test");
 }
 
+export function makeOrders(deps: { db: DB; bipa: BipaClient; env: Env; config: RuntimeConfig; notifier: Notifier; now?: () => Date }, log?: unknown) {
+  return new OrderService({
+    db: deps.db, bipa: deps.bipa, notifier: deps.notifier, now: deps.now, log: log as never,
+    secret: deps.env.JWT_SECRET, billingMode: () => deps.config.bipa().billingMode,
+  });
+}
+
 /** Monta o objeto de cobranca com leitura "ao vivo" da configuracao (admin pode trocar o modo sem reiniciar). */
 export function makeBilling(deps: { db: DB; bipa: BipaClient; env: Env; config: RuntimeConfig; notifier?: Notifier; now?: () => Date; orders?: OrderService }, log?: unknown) {
   const live = {
@@ -75,7 +82,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const config = deps.config ?? (await new RuntimeConfig(deps.db, deps.env).load());
   if (deps.bipa instanceof SwitchableBipaClient) deps.bipa.configure(config.bipa());
   const notifier = new Notifier(deps.db, deps.mailer ?? createMailer(deps.env), deps.env.APP_URL, app.log);
-  const orders = new OrderService(deps.db, deps.bipa, notifier, app.log, deps.now);
+  const orders = makeOrders({ ...deps, config, notifier }, app.log);
   const billing = makeBilling({ ...deps, config, notifier, orders }, app.log);
   const mockBipa = () =>
     deps.bipa instanceof SwitchableBipaClient ? (deps.bipa.mode === "mock" ? deps.bipa.mock : null)

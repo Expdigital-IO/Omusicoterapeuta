@@ -89,7 +89,7 @@ export const PAY_STATUS: Record<string, { label: string; cls: string }> = {
   CANCELED: { label: "Cancelado", cls: "bg-ink/10 text-ink/60" },
   EXPIRED: { label: "Expirado", cls: "bg-ink/10 text-ink/60" },
 };
-export const PAY_KIND: Record<string, string> = { FIRST_PIX: "1º pagamento", RECURRENCE_CHARGE: "Renovação automática", PIX_CHARGE: "Cobrança Pix", ORDER: "Atendimento" };
+export const PAY_KIND: Record<string, string> = { FIRST_PIX: "1º pagamento", RECURRENCE_CHARGE: "Renovação automática", PIX_CHARGE: "Cobrança Pix", ORDER: "Atendimento", ORDER_RENEWAL: "Renovação de atendimento" };
 
 export const ORDER_STATUS: typeof PAY_STATUS = {
   TO_SCHEDULE: { label: "A agendar", cls: "bg-amber-500/15 text-amber-300" },
@@ -97,6 +97,13 @@ export const ORDER_STATUS: typeof PAY_STATUS = {
   PENDING: { label: "Aguardando Pix", cls: "bg-sky-500/15 text-sky-300" },
   CANCELED: { label: "Cancelado", cls: "bg-ink/10 text-ink/60" },
   EXPIRED: { label: "Pix vencido", cls: "bg-ink/10 text-ink/60" },
+};
+/** Renovacao do atendimento mensal */
+export const RENEWAL_STATUS: typeof PAY_STATUS = {
+  ACTIVE: { label: "Renova todo mês", cls: "bg-sage/15 text-sage" },
+  PAST_DUE: { label: "Renovação não paga", cls: "bg-red-500/15 text-red-300" },
+  CANCELED: { label: "Renovação cancelada", cls: "bg-ink/10 text-ink/60" },
+  EXPIRED: { label: "Pago sem renovação", cls: "bg-amber-500/15 text-amber-300" },
 };
 /** Pedido pago ainda precisa de dia e horario: no painel isso vale mais que "pago". */
 export const orderStatus = (o: { status: string; scheduledAt: string | null }) => (o.status === "PAID" ? (o.scheduledAt ? "SCHEDULED" : "TO_SCHEDULE") : o.status);

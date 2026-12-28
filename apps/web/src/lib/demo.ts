@@ -2,21 +2,19 @@
 // e pagamento simulado. Usado so para o link de teste estatico (GitHub Pages).
 // Nada aqui vai para o build de producao normal.
 import fixtures from "./demo-fixtures.json";
-import { OPTION_LABEL, type AdminProduct, type OptionKind, type PublicProduct } from "./products";
+import { addMonths, OPTION_LABEL, todayBrasilia as today, type AdminProduct, type OptionKind, type PublicProduct } from "./products";
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const FX = fixtures as Json;
 const KEY = "omt_demo_v1";
-const today = () => new Date().toISOString().slice(0, 10);
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`);
 const fakeBrcode = (id: string) => `00020101021226900014br.gov.bcb.pix2568demo.omusicoterapeuta/${id.slice(0, 8)}5204000053039865802BR5925O MUSICO TERAPEUTA DEMO6009SAO PAULO62070503***6304DEMO`;
-const addMonths = (iso: string, m: number) => { const d = new Date(`${iso}T12:00:00`); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10); };
 const MONTHS: Record<string, number> = { MONTHLY: 1, QUARTERLY: 3, ANNUAL: 12 };
 // Tempo ate o "banco" confirmar o Pix no checkout simulado.
 const AUTO_APPROVE_MS = 9000;
 
 /** Muda quando os produtos padrao mudam, para a demo aberta antes mostrar os novos. */
-const CATALOG = 3;
+const CATALOG = 4;
 
 type State = {
   catalog: number;
@@ -45,7 +43,7 @@ function fresh(): State {
   };
 }
 function load(): State {
-  try { const s = localStorage.getItem(KEY); if (s) { const f = fresh(), old = JSON.parse(s); return { ...f, ...old, ...(old.catalog !== CATALOG && { catalog: CATALOG, products: f.products }) }; } } catch { /* sem storage */ }
+  try { const s = localStorage.getItem(KEY); if (s) { const f = fresh(), old = JSON.parse(s); return { ...f, ...old, ...(old.catalog !== CATALOG && { catalog: CATALOG, products: f.products, orders: f.orders }) }; } } catch { /* sem storage */ }
   return fresh();
 }
 const save = (s: State) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } };
@@ -83,23 +81,43 @@ function approve(s: State) {
 }
 
 // Compra de atendimento: mesmo comportamento da API (o preco vem do catalogo e o Pix "cai" sozinho depois de alguns segundos)
-const publicOrder = ({ name: _n, phone: _p, email: _e, message: _m, note: _o, createdMs: _c, ...o }: Json) => o;
-function payOrder(s: State, o: Json) { o.status = "PAID"; o.paidAt = new Date().toISOString(); o.brcode = null; save(s); }
+const publicOrder = ({ name: _n, phone: _p, email: _e, message: _m, note: _o, createdMs: _c, renewals: _r, canceledBy: _b, ...o }: Json) => o;
+function payOrder(s: State, o: Json) {
+  Object.assign(o, { status: "PAID", paidAt: new Date().toISOString(), brcode: null });
+  if (o.autoRenew) Object.assign(o, { renewalStatus: "ACTIVE", paidUntil: o.nextChargeOn });
+  save(s);
+}
+// Contrato mensal: o "banco" renova, falha ou cancela
+const monthlyLive = (o: Json) => o.renewalStatus === "ACTIVE" || o.renewalStatus === "PAST_DUE";
+function renewOrder(s: State, o: Json, paid: boolean) {
+  const dueOn = o.nextChargeOn, next = addMonths(dueOn, 1);
+  o.renewals = [{ id: uid(), status: paid ? "PAID" : "FAILED", amountCents: o.amountCents, dueOn, paidAt: paid ? new Date().toISOString() : null }, ...(o.renewals ?? [])];
+  Object.assign(o, { renewalStatus: paid ? "ACTIVE" : "PAST_DUE", nextChargeOn: next, ...(paid && { paidUntil: next }) });
+  save(s);
+}
+function cancelOrder(s: State, o: Json, by: string) {
+  if (monthlyLive(o)) Object.assign(o, { renewalStatus: "CANCELED", nextChargeOn: null, canceledAt: new Date().toISOString(), canceledBy: by });
+  save(s);
+}
+const contractView = (o: Json) => ({ order: publicOrder(o), renewals: o.renewals ?? [] });
 function createOrder(s: State, body: Json) {
-  const product = publicProducts(s.products).find((x) => x.slug === body.product) ?? fail(404, "product_not_found", "Atendimento não encontrado");
+  const product = publicProducts(s.products, s.bipa.billingMode).find((x) => x.slug === body.product) ?? fail(404, "product_not_found", "Atendimento não encontrado");
   const option = product.options.find((x) => x.kind === body.kind);
   if (!option || option.priceCents === null) return fail(409, "not_for_sale", "Este atendimento não está à venda pelo site. Fale com o Guilherme.");
   const quantity = option.unit === "PER_PERSON" ? Number(body.quantity ?? 1) : 1, id = uid();
+  if (option.renews && !body.taxId) return fail(400, "tax_id_required", "Informe o CPF ou CNPJ de quem vai pagar.");
   const o = { id, code: `AT-${id.slice(0, 8).toUpperCase()}`, service: product.service, productName: product.name, kind: option.kind, unit: option.unit, sessions: option.sessions,
     quantity, amountCents: option.priceCents * quantity, name: body.name, phone: String(body.phone ?? "").replace(/\D/g, ""), email: body.email, message: body.message ?? "", note: "",
-    status: "PENDING", paidAt: null, scheduledAt: null, brcode: fakeBrcode(id), expiresAt: new Date(Date.now() + 864e5).toISOString(), createdAt: new Date().toISOString(), createdMs: Date.now() };
+    status: "PENDING", paidAt: null, scheduledAt: null, brcode: fakeBrcode(id), expiresAt: new Date(Date.now() + 864e5).toISOString(), createdAt: new Date().toISOString(), createdMs: Date.now(),
+    autoRenew: option.renews, renewalStatus: option.renews ? "PENDING" : null, nextChargeOn: option.renews ? addMonths(today(), 1) : null, paidUntil: null, canceledAt: null, canceledBy: null, renewals: [] };
   s.orders.unshift(o); save(s);
-  return { order: publicOrder(o) };
+  return { order: publicOrder(o), manageToken: option.renews ? `${id}.demo` : null };
 }
 const paidOrders = (s: State) => s.orders.filter((o) => o.status === "PAID");
 const orderPayment = (o: Json) => ({ id: o.id, kind: "ORDER", status: o.status, amountCents: o.amountCents, dueOn: null, paidAt: o.paidAt, createdAt: o.createdAt, periodStart: null, periodEnd: null,
   endToEndId: null, bipaId: "demo", student: { id: null, name: o.name, email: o.email },
   plan: `${o.productName}, ${OPTION_LABEL[o.kind as OptionKind].toLowerCase()}${o.quantity > 1 ? ` (${o.quantity} pessoas)` : ""}` });
+const orderPayments = (o: Json) => [orderPayment(o), ...(o.renewals ?? []).map((r: Json) => ({ ...orderPayment(o), ...r, kind: "ORDER_RENEWAL", createdAt: r.paidAt ?? `${r.dueOn}T12:00:00.000Z`, periodStart: r.dueOn, periodEnd: addMonths(r.dueOn, 1) }))];
 
 function studentRow(s: State) {
   if (!s.user || s.user.role !== "STUDENT") return null;
@@ -159,9 +177,9 @@ function adminSubAction(s: State, subId: string, action: string, body: Json) {
 }
 
 // Igual a API: valor escondido nunca chega na pagina publica
-const publicProducts = (list: AdminProduct[]): PublicProduct[] => list.filter((x) => x.active).sort((a, b) => a.sortOrder - b.sortOrder).map((x) => ({
+const publicProducts = (list: AdminProduct[], mode = "pix_automatico"): PublicProduct[] => list.filter((x) => x.active).sort((a, b) => a.sortOrder - b.sortOrder).map((x) => ({
   slug: x.slug, service: x.service, name: x.name, format: x.format,
-  options: x.options.map((o) => ({ kind: o.kind, sessions: o.sessions, ...(o.showPrice && o.priceCents !== null ? { priceCents: o.priceCents, unit: o.unit } : { priceCents: null, unit: null }) })),
+  options: x.options.map((o) => ({ kind: o.kind, sessions: o.sessions, ...(o.showPrice && o.priceCents !== null ? { priceCents: o.priceCents, unit: o.unit, renews: o.kind === "MONTHLY" && mode === "pix_automatico" } : { priceCents: null, unit: null, renews: false }) })),
 }));
 export function demoProducts() { return publicProducts(FX["/admin/products"].products); }
 export function demoPlans() { return FX["/plans"].plans as Json[]; }
@@ -238,7 +256,13 @@ export async function demoApi(path: string, method: string, body: Json | undefin
   if (p === "/demo/approve" && body?.order) { const o = s.orders.find((x) => x.id === body.order); if (o?.status === "PENDING") payOrder(s, o); return { ok: true }; }
   if (p === "/demo/approve") { if (s.sub?.status === "PENDING") approve(s); return subView(s); }
 
-  if (p === "/products") return { products: publicProducts(s.products) };
+  if (p === "/products") return { products: publicProducts(s.products, s.bipa.billingMode) };
+  if (p === "/orders/manage/link") return { ok: true };
+  if (p === "/orders/manage" || p === "/orders/manage/cancel") {
+    const o = s.orders.find((x) => x.autoRenew && `${x.id}.demo` === body?.token) ?? fail(404, "invalid_link", "Este link não vale mais. Peça um novo com o e-mail da compra.");
+    if (p.endsWith("/cancel")) cancelOrder(s, o, "CLIENT");
+    return contractView(o);
+  }
   if (p === "/orders") return createOrder(s, body ?? {});
   if ((m = p.match(/^\/orders\/([^/]+)$/))) {
     const o = s.orders.find((x) => x.id === m![1]) ?? fail(404, "not_found", "Pedido não encontrado");
@@ -260,18 +284,24 @@ export async function demoApi(path: string, method: string, body: Json | undefin
 
   // --- Admin ---
   if (p.startsWith("/admin")) needAdmin();
-  if (p === "/admin/dashboard") return { ...FX["/admin/dashboard"], newLeads: s.leads.filter((l) => l.status === "NEW").length, ordersToSchedule: paidOrders(s).filter((o) => !o.scheduledAt).length, bipaMode: s.bipa.mode, billingMode: s.bipa.billingMode };
+  if (p === "/admin/dashboard") return { ...FX["/admin/dashboard"], newLeads: s.leads.filter((l) => l.status === "NEW").length, ordersToSchedule: paidOrders(s).filter((o) => !o.scheduledAt).length, monthlyActive: s.orders.filter(monthlyLive).length, monthlyPastDue: s.orders.filter((o) => o.renewalStatus === "PAST_DUE").length, bipaMode: s.bipa.mode, billingMode: s.bipa.billingMode };
   if (p === "/admin/events") return FX["/admin/events"];
   if (p === "/admin/finance/summary") {
     const months = Number(qs.get("months") ?? 12);
     const f = structuredClone(FX[`/admin/finance/summary?months=${[6, 12, 24].includes(months) ? months : 12}`]);
-    const paid = paidOrders(s), cents = paid.reduce((a, o) => a + o.amountCents, 0), last = f.series.at(-1);
+    const last = f.series.at(-1), monthly = s.orders.filter(monthlyLive), overdue = monthly.filter((o) => o.renewalStatus === "PAST_DUE");
+    const sum = (list: Json[]) => list.reduce((a, o) => a + o.amountCents, 0);
+    const paid = s.orders.flatMap(orderPayments).filter((x) => x.status === "PAID" && x.paidAt.slice(0, 7) >= last.month), cents = sum(paid);
+    f.mrrCents += sum(monthly); f.arrCents = f.mrrCents * 12; f.activeCount += monthly.length;
+    f.pastDue.count += overdue.length; f.pastDue.mrrAtRiskCents += sum(overdue);
+    if (monthly.length) f.byPlan.unshift({ plan: "Atendimentos mensais", interval: "MONTHLY", count: monthly.length, mrrCents: sum(monthly) });
+    for (const o of monthly) if (o.renewalStatus === "ACTIVE") [1, 2, 3].forEach((n) => { if (o.nextChargeOn <= addMonths(today(), n)) { if (n === 1) f.forecast30Cents += o.amountCents; f.forecast90Cents += o.amountCents; } });
     last.totalCents += cents; last.count += paid.length; f.currentMonthCents += cents;
     f.growthPercent = Math.round((f.currentMonthCents / f.previousMonthCents - 1) * 100);
     return { ...f, today: today(), orders: { monthCents: cents, monthCount: paid.length } };
   }
   if (p === "/admin/finance/payments") {
-    let rows = [...s.orders.map(orderPayment), ...(FX["/admin/finance/payments?limit=500"].payments as Json[])]
+    let rows = [...s.orders.flatMap(orderPayments), ...(FX["/admin/finance/payments?limit=500"].payments as Json[])]
       .sort((a, b) => (b.paidAt ?? b.createdAt).localeCompare(a.paidAt ?? a.createdAt));
     const st = qs.get("status"), from = qs.get("from"), to = qs.get("to");
     if (st) rows = rows.filter((r) => r.status === st);
@@ -291,10 +321,12 @@ export async function demoApi(path: string, method: string, body: Json | undefin
   if ((m = p.match(/^\/admin\/students\/([^/]+)$/))) return studentDetail(s, m[1]);
   if ((m = p.match(/^\/admin\/subscriptions\/([^/]+)\/(sync|cancel|extend)$/))) return adminSubAction(s, m[1], m[2], body ?? {});
   if ((m = p.match(/^\/admin\/mock\/([^/]+)\/([a-z-]+)$/))) return adminSubAction(s, m[1], m[2], {});
-  if (p === "/admin/orders") return { orders: s.orders, canSimulate: true };
-  if ((m = p.match(/^\/admin\/orders\/([^/]+)(\/simulate-paid)?$/))) {
+  if (p === "/admin/orders") return { orders: s.orders.map((o) => ({ ...o, manageUrl: o.autoRenew && typeof window !== "undefined" ? `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/contrato/#${o.id}.demo` : null })), canSimulate: true };
+  if ((m = p.match(/^\/admin\/orders\/([^/]+)(?:\/(cancel-renewal|simulate\/[a-z-]+))?$/))) {
     const o = s.orders.find((x) => x.id === m![1]) ?? fail(404, "not_found", "Pedido não encontrado");
-    if (m[2]) payOrder(s, o);
+    if (m[2] === "simulate/pay") payOrder(s, o);
+    else if (m[2] === "simulate/renew" || m[2] === "simulate/renew-failed") renewOrder(s, o, m[2] === "simulate/renew");
+    else if (m[2]) cancelOrder(s, o, m[2] === "cancel-renewal" ? "ADMIN" : "PAYER_BANK");
     else if (method === "DELETE") {
       if (o.status === "PAID") Object.assign(o, { name: "Dados removidos", phone: "", email: "", message: "", note: "" });
       else s.orders = s.orders.filter((x) => x !== o);

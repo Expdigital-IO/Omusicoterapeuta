@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { Notice, PageTitle } from "@/components/admin/shell";
 import { api, brl, DEMO } from "@/lib/api";
 import { CONTRACT_MONTHS, CONTRACT_SESSIONS, contractDiscount, contractPerSession, OPTION_KINDS, OPTION_LABEL, parsePrice, UNIT_LABEL, type AdminProduct, type OptionKind, type PriceUnit } from "@/lib/products";
@@ -132,7 +133,10 @@ function ProductForm({ product: p, onChange }: { product: AdminProduct; onChange
         <button className="btn-primary !py-2.5" disabled={busy}>{busy ? "Salvando..." : "Salvar"}</button>
         <Switch on={active} label="Aparece no site" onChange={(v) => { setMsg(null); setActive(v); }} />
         <span role="status" className={msg?.ok ? "text-sage" : "text-red-300"}>{msg?.text}</span>
-        <button type="button" className="ml-auto min-h-11 text-ink/55 hover:text-red-300" onClick={remove}>Excluir</button>
+        <span className="ml-auto flex items-center gap-5">
+          {p.active && <Link className="flex min-h-11 items-center text-sage hover:underline" href={`/atendimentos?servico=${p.service}`}>Ver no site</Link>}
+          <button type="button" className="min-h-11 text-ink/55 hover:text-red-300" onClick={remove}>Excluir</button>
+        </span>
       </div>
     </form>
   );

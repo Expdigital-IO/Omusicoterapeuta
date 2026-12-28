@@ -22,7 +22,7 @@ export interface PixRecurrence {
   journey?: "PUSH" | "QR_CODE" | "QR_CODE_AND_PAYMENT";
   activated_at?: string;
   cancel_requested_at?: string;
-  cancelled?: { by: "BUSINESS" | "PAYER" | string; at?: string };
+  cancelled?: { by: "BUSINESS" | "PAYER" | string; cancelled_at?: string };
   created_at?: string;
   qr_code?: {
     debtor_tax_id: string;
@@ -30,6 +30,9 @@ export interface PixRecurrence {
     brcode?: string;
     expires_at?: string;
     immediate_amount?: Money;
+    /** 1o Pix creditado. Com a recorrencia encerrada sem `activated_at`, a pessoa pagou sem autorizar a renovacao. */
+    immediate_pix_credited_at?: string;
+    immediate_pix_returned_at?: string;
   };
 }
 

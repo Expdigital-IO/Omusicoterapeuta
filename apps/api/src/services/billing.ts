@@ -1,5 +1,4 @@
 import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
-import { randomUUID } from "node:crypto";
 import { BipaApiError, type BipaClient, type BipaEvent } from "../bipa/types.js";
 import type { DB } from "../db/client.js";
 import { payments, plans, subscriptions, users, webhookEvents, type Plan, type Subscription, type User } from "../db/schema.js";
@@ -11,8 +10,13 @@ import { addDays, diffDays, maxDay, todayBrasilia } from "../domain/dates.js";
 import type { Env } from "../env.js";
 import { AppError } from "../lib/errors.js";
 import { templates } from "../lib/emails.js";
+import { stableUuidv7, uuidv7 } from "../lib/uuid.js";
 import type { Notifier } from "./notifier.js";
 import type { OrderService } from "./orders.js";
+
+/** O QR do 1o Pix vale um dia: a 2a cobranca ja esta marcada para um ciclo depois do pedido, entao pagar tarde encurtaria o ciclo. */
+const CHECKOUT_MS = 86_400_000;
+const CYCLE_DAYS_BEFORE = 5;
 
 type Logger = { info: (o: unknown, m?: string) => void; warn: (o: unknown, m?: string) => void; error: (o: unknown, m?: string) => void };
 
@@ -70,12 +74,12 @@ export class BillingService {
     if (live.some((s) => s.status !== "PENDING")) {
       throw new AppError(409, "already_subscribed", "Você já tem uma assinatura ativa. Cancele-a antes de trocar de plano.");
     }
-    const reusable = live.find((s) => s.planId === plan.id && s.brcode && (!s.brcodeExpiresAt || s.brcodeExpiresAt > this.now()));
+    const reusable = live.find((s) => s.planId === plan.id && (s.brcode || s.bipaRecurrenceId) && (!s.brcodeExpiresAt || s.brcodeExpiresAt > this.now()));
     if (reusable) return reusable;
     // checkout pendente de outro plano: abandona
     for (const s of live) await this.abandonPending(s);
 
-    const id = randomUUID();
+    const id = uuidv7();
     const mode = this.env.BILLING_MODE;
     const [sub] = await this.db.insert(subscriptions).values({
       id,
@@ -126,7 +130,7 @@ export class BillingService {
       bipaStatus: rec.status,
       startsOn,
       brcode: rec.qr_code?.brcode ?? null,
-      brcodeExpiresAt: rec.qr_code?.expires_at ? new Date(rec.qr_code.expires_at) : null,
+      brcodeExpiresAt: new Date(this.now().getTime() + CHECKOUT_MS),
     }).where(eq(subscriptions.id, sub.id)).returning();
     return updated!;
   }
@@ -135,12 +139,15 @@ export class BillingService {
   async createCycleCharge(sub: Subscription, user: User, periodStart: string, opts: { sendEmail: boolean }): Promise<Subscription> {
     const periodEnd = addInterval(periodStart, sub.interval);
     const label = INTERVAL_LABEL[sub.interval];
+    // Uma segunda cobranca do mesmo ciclo (a primeira venceu) precisa de chave e referencia novas.
+    const attempt = (await this.db.select({ id: payments.id }).from(payments)
+      .where(and(eq(payments.subscriptionId, sub.id), eq(payments.periodStart, periodStart)))).length;
     const charge = await this.bipa.createPixCharge({
-      idempotency_key: `${sub.id}:${periodStart}`,
+      idempotency_key: stableUuidv7(`${sub.id}:${periodStart}:${attempt}`, Date.parse(`${addDays(periodStart, -CYCLE_DAYS_BEFORE)}T00:00:00Z`)),
       amount_brl_min_units: centsToMinUnits(sub.priceCents),
       expires_in_seconds: opts.sendEmail ? 7 * 86400 : 86400,
       description: `Assinatura ${label} - O Musico Terapeuta`.slice(0, 80),
-      reference: `${sub.reference.slice(0, 24)}-${periodStart.replace(/-/g, "")}`,
+      reference: `${sub.reference.slice(0, 24)}-${periodStart.replace(/-/g, "")}${attempt ? `-${attempt + 1}` : ""}`,
       payer: { name: user.name.slice(0, 140), tax_id: user.taxId },
       contact_name: user.name.slice(0, 140),
       settle_asset: "BRL",
@@ -158,7 +165,7 @@ export class BillingService {
       expiresAt: new Date(charge.expires_at),
     }).onConflictDoNothing();
     if (opts.sendEmail) {
-      await this.bipa.sendPixCharge(charge.pix_charge_id, { email: user.email }, `${charge.pix_charge_id}:email`).catch((e) =>
+      await this.bipa.sendPixCharge(charge.pix_charge_id, { email: user.email }, uuidv7()).catch((e) =>
         this.log.warn({ err: String(e) }, "falha ao enviar cobranca por e-mail"));
     }
     const isFirst = sub.status === "PENDING";
@@ -238,7 +245,6 @@ export class BillingService {
       bipaStatus: rec.status,
       startsOn: rec.starts_on,
       brcode: rec.qr_code?.brcode ?? sub.brcode,
-      brcodeExpiresAt: rec.qr_code?.expires_at ? new Date(rec.qr_code.expires_at) : sub.brcodeExpiresAt,
       ...(rec.status === "CANCELLED" ? {
         canceledAt: sub.canceledAt ?? this.now(),
         canceledBy: sub.canceledBy ?? (rec.cancelled?.by === "PAYER" ? "PAYER_BANK" : "BUSINESS"),
@@ -293,9 +299,9 @@ export class BillingService {
     try {
       const d = ev.data as Record<string, string | undefined>;
       if (ev.type.startsWith("PIX_RECURRENCE_") && d.pix_recurrence_id) {
-        await this.syncRecurrence(d.pix_recurrence_id);
-        if (ev.type === "PIX_RECURRENCE_PAID_WITHOUT_AUTHORIZATION") {
-          this.log.error({ event: ev.id, data: ev.data }, "ATENCAO: Pix recebido sem autorizacao. Devolver ao aluno ou pedir nova autorizacao.");
+        if (!(await this.orders?.syncRenewal(d.pix_recurrence_id))) {
+          const sub = await this.syncRecurrence(d.pix_recurrence_id);
+          if (sub && ev.type === "PIX_RECURRENCE_PAID_WITHOUT_AUTHORIZATION") await this.warnPaidWithoutAuthorization(sub);
         }
       } else if (ev.type.startsWith("PIX_CHARGE_") && d.pix_charge_id) {
         if (!(await this.orders?.sync(d.pix_charge_id))) await this.syncPixCharge(d.pix_charge_id);
@@ -308,6 +314,14 @@ export class BillingService {
         .where(eq(webhookEvents.id, id));
       throw err;
     }
+  }
+
+  /** A API da Bipa nao devolve o Pix: alguem precisa resolver no painel dela. */
+  private async warnPaidWithoutAuthorization(sub: Subscription) {
+    this.log.error({ sub: sub.id }, "ATENCAO: Pix recebido sem autorizacao. Devolver ao aluno ou estender o acesso.");
+    const [u] = await this.db.select().from(users).where(eq(users.id, sub.userId));
+    const admins = await this.db.select({ email: users.email }).from(users).where(eq(users.role, "ADMIN"));
+    for (const a of admins) await this.notifier?.direct(a.email, templates.paidWithoutAuthorization(this.notifier.appUrl, u?.name ?? "Aluno", sub.priceCents, sub.userId));
   }
 
   async processPendingEvents(limit = 50): Promise<number> {
@@ -328,8 +342,10 @@ export class BillingService {
     const pending = await this.db.select().from(subscriptions).where(eq(subscriptions.status, "PENDING"));
     for (const s of pending) {
       try {
-        if (s.bipaRecurrenceId) await this.syncRecurrence(s.bipaRecurrenceId);
-        else {
+        if (s.bipaRecurrenceId) {
+          const after = await this.syncRecurrence(s.bipaRecurrenceId);
+          if (after?.status === "PENDING" && after.brcodeExpiresAt && after.brcodeExpiresAt < this.now()) await this.abandonPending(after);
+        } else {
           const ps = await this.db.select().from(payments).where(and(eq(payments.subscriptionId, s.id), eq(payments.status, "PENDING")));
           for (const p of ps) await this.syncPixCharge(p.bipaId);
         }
@@ -349,7 +365,7 @@ export class BillingService {
   }
 
   /** Modo pix_cobranca: gera a cobranca do proximo ciclo 5 dias antes e marca atrasos. */
-  async runPixChargeCycle(daysBefore = 5): Promise<void> {
+  async runPixChargeCycle(daysBefore = CYCLE_DAYS_BEFORE): Promise<void> {
     const today = this.today();
     const subs = await this.db.select().from(subscriptions).where(and(
       eq(subscriptions.billingMode, "pix_cobranca"), inArray(subscriptions.status, ["ACTIVE", "PAST_DUE"]),

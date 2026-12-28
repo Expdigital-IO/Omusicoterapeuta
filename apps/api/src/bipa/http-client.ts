@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import {
   BipaApiError, type BipaClient, type BipaEvent, type CreatePixChargeInput, type CreatePixRecurrenceInput,
   type PixCharge, type PixRecurrence, type PixRecurrenceCharge,
@@ -98,5 +97,4 @@ export class HttpBipaClient implements BipaClient {
   }
 }
 
-export const newIdempotencyKey = () => randomUUID();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

@@ -14,6 +14,9 @@ export const SERVICE_KEYS = Object.keys(SERVICES) as [ServiceKey, ...ServiceKey[
 
 export type OptionKind = ProductOption["kind"];
 export type PriceUnit = NonNullable<ProductOption["unit"]>;
+export type BillingMode = "pix_automatico" | "pix_cobranca";
+/** So o mensal renova sozinho, e so quando a conta da Bipa usa Pix Automatico (CNPJ com 6 meses ou mais). */
+export const renews = (kind: OptionKind, mode: BillingMode) => kind === "MONTHLY" && mode === "pix_automatico";
 /** Ordem de exibicao das modalidades. */
 export const OPTION_KINDS: [OptionKind, ...OptionKind[]] = ["INTAKE", "TRIAL", "SINGLE", "MONTHLY", "QUARTERLY", "SEMIANNUAL"];
 export const PRICE_UNITS: [PriceUnit, ...PriceUnit[]] = ["PER_SESSION", "PER_HOUR", "PER_PERSON", "PER_GROUP"];

@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import type { DB } from "../db/client.js";
 import { productOptions, products, type Product, type ProductOption } from "../db/schema.js";
-import { DEFAULT_PRODUCTS, OPTION_KINDS, type OptionKind, type PriceUnit } from "../domain/products.js";
+import { DEFAULT_PRODUCTS, OPTION_KINDS, renews, type BillingMode, type OptionKind, type PriceUnit } from "../domain/products.js";
 
 export type OptionInput = { kind: OptionKind; priceCents: number | null; unit: PriceUnit | null; sessions: number | null; showPrice: boolean };
 export type ProductWithOptions = Product & { options: ProductOption[] };
@@ -17,12 +17,12 @@ export async function listProducts(db: DB, onlyActive = false): Promise<ProductW
 }
 
 /** O que o site pode ver: valor escondido nunca sai da API, so vira "Falar com o Guilherme". */
-export function publicProduct(p: ProductWithOptions) {
+export function publicProduct(p: ProductWithOptions, mode: BillingMode) {
   return {
     slug: p.slug, service: p.service, name: p.name, format: p.format,
     options: p.options.map((o) => (o.showPrice && o.priceCents !== null
-      ? { kind: o.kind, sessions: o.sessions, priceCents: o.priceCents, unit: o.unit }
-      : { kind: o.kind, sessions: o.sessions, priceCents: null, unit: null })),
+      ? { kind: o.kind, sessions: o.sessions, priceCents: o.priceCents, unit: o.unit, renews: renews(o.kind, mode) }
+      : { kind: o.kind, sessions: o.sessions, priceCents: null, unit: null, renews: false })),
   };
 }
 

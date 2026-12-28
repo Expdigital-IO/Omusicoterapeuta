@@ -3,7 +3,8 @@ export type PriceUnit = "PER_SESSION" | "PER_HOUR" | "PER_PERSON" | "PER_GROUP";
 /** Produto como o site recebe: valor escondido chega como null (sem compra online, "Falar com o Guilherme"). */
 export type PublicProduct = {
   slug: string; service: string; name: string; format: string;
-  options: { kind: OptionKind; sessions: number | null; priceCents: number | null; unit: PriceUnit | null }[];
+  /** renews: cobra de novo todo mes, pelo Pix Automatico, ate a pessoa cancelar */
+  options: { kind: OptionKind; sessions: number | null; priceCents: number | null; unit: PriceUnit | null; renews: boolean }[];
 };
 export type ProductOption = { kind: OptionKind; priceCents: number | null; unit: PriceUnit | null; sessions: number | null; showPrice: boolean };
 export type AdminProduct = { id: string; slug: string; service: string; name: string; format: string; active: boolean; sortOrder: number; options: ProductOption[] };
@@ -21,6 +22,15 @@ export const CONTRACT_MONTHS: Partial<Record<OptionKind, number>> = { MONTHLY: 1
 export const CONTRACT_SESSIONS: Partial<Record<OptionKind, number>> = { MONTHLY: 4, QUARTERLY: 12, SEMIANNUAL: 24 };
 
 export const CONTRACT_PER: Partial<Record<OptionKind, string>> = { MONTHLY: "por 1 mês", QUARTERLY: "por 3 meses", SEMIANNUAL: "por 6 meses" };
+
+/** Hoje no fuso de Brasilia, que e o da Bipa. */
+export const todayBrasilia = () => new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
+/** Mesmo dia daqui a n meses, ou o ultimo dia do mes quando ele nao existe (regra da Bipa e da API). */
+export function addMonths(day: string, n: number): string {
+  const [y, m, d] = day.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
+}
 
 /** ["Musicoterapia individual", "Musicoterapia em grupo"] -> ["Individual", "Em grupo"] */
 export function shortNames(names: string[]): string[] {

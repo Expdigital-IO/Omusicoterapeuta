@@ -14,5 +14,5 @@ export function createBipaClient(env: Env): BipaClient {
 
 export * from "./types.js";
 export { MockBipaClient } from "./mock-client.js";
-export { HttpBipaClient, newIdempotencyKey } from "./http-client.js";
+export { HttpBipaClient } from "./http-client.js";
 export { verifyBipaSignature, signBipaPayload } from "./signature.js";

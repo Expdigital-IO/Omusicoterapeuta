@@ -48,7 +48,8 @@ export default function Integrations() {
               (e.currentTarget.elements.namedItem("apiKey") as HTMLInputElement).value = "";
             }}>
               <label className="block"><span className="label">ID da conta (business_account_id)</span>
-                <input className="input font-mono" name="accountId" defaultValue={b.accountId} placeholder="0192f4a8-3c1e-..." autoComplete="off" /></label>
+                <input className="input font-mono" name="accountId" defaultValue={b.accountId} placeholder="0192f4a8-3c1e-..." autoComplete="off" />
+                <span className="mt-1 block text-xs text-ink/45">Está no endereço da página Chaves da Bipa, depois de <code>organization=</code>.</span></label>
               <label className="block"><span className="label">Chave de API</span>
                 <input className="input font-mono" name="apiKey" type="password" autoComplete="new-password" placeholder={b.apiKeyMasked ?? "bipa_bk_prod_..."} />
                 <span className="mt-1 block text-xs text-ink/45">
@@ -57,8 +58,8 @@ export default function Integrations() {
               <fieldset>
                 <legend className="label">Forma de cobrança recorrente</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <Radio name="billingMode" value="pix_automatico" checked={b.billingMode === "pix_automatico"} title="Pix Automático" desc="Aluno autoriza uma vez; a Bipa debita todo ciclo. Recomendado." />
-                  <Radio name="billingMode" value="pix_cobranca" checked={b.billingMode === "pix_cobranca"} title="Pix por ciclo" desc="Um QR por e-mail a cada renovação. Use se o Pix Automático for recusado." />
+                  <Radio name="billingMode" value="pix_automatico" checked={b.billingMode === "pix_automatico"} title="Pix Automático" desc="O cliente autoriza uma vez e a Bipa debita todo ciclo: aulas e atendimentos mensais. Recomendado." />
+                  <Radio name="billingMode" value="pix_cobranca" checked={b.billingMode === "pix_cobranca"} title="Pix por ciclo" desc="Aulas: um QR por e-mail a cada renovação. Atendimento mensal: Pix único, sem renovar. Use se o Pix Automático for recusado." />
                 </div>
               </fieldset>
               <div className="flex flex-wrap gap-2">
@@ -86,7 +87,7 @@ export default function Integrations() {
 
           <section className="card text-sm">
             <h2 className="font-medium">Webhook</h2>
-            <p className="mt-1 text-ink/55">A Bipa avisa este endereço sempre que um aluno autoriza, paga ou cancela. Mesmo sem webhook, o sistema consulta a Bipa a cada 5 minutos.</p>
+            <p className="mt-1 text-ink/55">A Bipa avisa este endereço sempre que alguém autoriza, paga ou cancela. Mesmo sem webhook, o sistema consulta a Bipa a cada 5 minutos.</p>
             <p className="mt-3 break-all rounded-xl bg-sand px-3 py-2 font-mono text-xs">{b.webhook.url}</p>
             <p className="mt-3">{b.webhook.configured
               ? <span className="text-sage">✓ Configurado{b.webhook.endpointId && <span className="font-mono text-xs text-ink/40"> · {b.webhook.endpointId}</span>}</span>
@@ -102,11 +103,12 @@ export default function Integrations() {
           <section className="card">
             <h2 className="font-medium">Como gerar a chave na Bipa</h2>
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-ink/70">
-              <li>Entre no <b>Bipa Business</b> com um usuário que gerencia chaves.</li>
+              <li>Entre no <b>Bipa Business</b> com um usuário que gerencia chaves. Ele precisa ter uma <b>passkey</b> para confirmar.</li>
               <li>Vá em <b>Configurações › Desenvolvedores › Chaves</b> e crie uma <b>chave com escopo</b>.</li>
               <li>Marque só estas permissões:<span className="mt-1 flex flex-wrap gap-1">{b.requiredPermissions.map((p) => <code key={p} className="rounded bg-sand px-1.5 py-0.5 text-xs">{p}</code>)}</span></li>
               <li>Em “redes permitidas”, informe o IP da VPS. Assim, se a chave vazar, ninguém a usa de fora.</li>
-              <li>Copie a chave (ela aparece uma vez só) e o ID da conta, e cole aqui.</li>
+              <li>Escolha a validade (até 730 dias) e anote a data: quando a chave vence, as vendas param até você colar outra aqui.</li>
+              <li>Copie a chave, que aparece uma vez só. O <b>ID da conta</b> está no endereço dessa mesma página, depois de <code className="rounded bg-sand px-1.5 py-0.5 text-xs">organization=</code>. Cole os dois aqui e salve.</li>
               <li>Clique em <b>Testar conexão</b>, depois em <b>Configurar webhook</b>, e por último em <b>Ativar produção</b>.</li>
             </ol>
             <a className="mt-4 inline-block text-sage underline" href={b.docs} target="_blank" rel="noreferrer">Documentação da Bipa →</a>
@@ -116,7 +118,7 @@ export default function Integrations() {
             <ul className="mt-3 space-y-2 text-ink/70">
               <li>· A conta Bipa tem uma <b>chave Pix</b> cadastrada (sem ela não sai QR Code).</li>
               <li>· O CNPJ tem <b>mais de 6 meses</b> (regra do Banco Central para Pix Automático). Se não tiver, use “Pix por ciclo”.</li>
-              <li>· Faça uma assinatura real de teste com um plano de R$ 1,00 e cancele depois.</li>
+              <li>· Faça uma compra real de teste: crie um produto mensal de R$ 1,00 em Produtos, pague com o seu CPF, cancele pelo link do e-mail e tire o produto do ar.</li>
             </ul>
           </section>
           <section className="card">

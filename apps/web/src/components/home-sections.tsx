@@ -18,8 +18,8 @@ const services = [
 const faq = [
   { q: "Preciso saber tocar algum instrumento?", a: "Não. As práticas foram pensadas para quem nunca estudou música. Você só precisa de fones de ouvido e alguns minutos." },
   { q: "Como funciona o pagamento da assinatura?", a: "Nas aulas online, pelo Pix Automático: você autoriza uma vez no app do seu banco e a renovação acontece sozinha, sem cartão de crédito." },
-  { q: "Posso cancelar quando quiser?", a: "Sim, direto na sua conta, sem multa. Você continua com acesso até o fim do período que já pagou." },
-  { q: "Como contrato um atendimento?", a: "Escolha o serviço e o formato, pague por Pix e o Guilherme chama você no WhatsApp para combinar o dia e o horário. O pagamento é único, sem renovação automática." },
+  { q: "Posso cancelar quando quiser?", a: "Sim, sem multa. Nas aulas online, direto na sua conta. No atendimento mensal, pelo link que vai no e-mail da compra, sem precisar de conta. O que você já pagou continua valendo até o fim do período." },
+  { q: "Como contrato um atendimento?", a: "Escolha o serviço e o formato, pague por Pix e o Guilherme chama você no WhatsApp para combinar o dia e o horário. O contrato mensal renova sozinho pelo Pix Automático, até você cancelar. Trimestral, semestral e sessões avulsas são um Pix só, sem renovação." },
   { q: "Qual é a diferença entre musicoterapia e aula de música?", a: "Na musicoterapia, a música é o meio e a saúde é o objetivo. Na iniciação musical, o objetivo é aprender a linguagem da música. O Guilherme trabalha com as duas." },
   { q: "As aulas online substituem o atendimento?", a: "Não. As aulas são práticas guiadas para o seu dia a dia. Para um acompanhamento terapêutico, veja os atendimentos do Guilherme." },
 ];

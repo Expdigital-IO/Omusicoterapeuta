@@ -5,7 +5,7 @@ import { importPrices, listProducts, seedProducts } from "../src/services/produc
 import { makeAdmin, setup, signup } from "./helpers.js";
 
 const buyer = { name: "Joana Prado", phone: "(62) 99999-1234", email: "Joana@Example.com", message: "Prefiro <b>manhã</b>", consent: true };
-const base = { ...buyer, product: "musicoterapia-individual", kind: "MONTHLY" };
+const base = { ...buyer, product: "musicoterapia-individual", kind: "QUARTERLY" };
 
 async function shop(now?: () => Date) {
   const ctx = await setup({}, now);
@@ -25,25 +25,26 @@ describe("compra de atendimento por Pix", () => {
     const r = await buy({ amountCents: 1, priceCents: 1 });
     expect(r.statusCode).toBe(201);
     const o = r.json().order;
-    expect(o).toMatchObject({ productName: "Musicoterapia individual", kind: "MONTHLY", sessions: 4, quantity: 1, amountCents: 100000, status: "PENDING" });
+    expect(o).toMatchObject({ productName: "Musicoterapia individual", kind: "QUARTERLY", sessions: 12, quantity: 1, amountCents: 270000, status: "PENDING", autoRenew: false, renewalStatus: null });
+    expect(r.json().manageToken).toBeNull();
     expect(o.brcode).toMatch(/^000201/);
     expect(o.code).toMatch(/^AT-[0-9A-F]{8}$/);
     const [chargeId, charge] = [...bipa.charges.entries()][0]!;
-    expect(charge.amount.min_units).toBe("100000");
+    expect(charge.amount.min_units).toBe("270000");
 
     await bipa.simulatePixChargePaid(chargeId);
     await ctx.app.deps.billing.syncPixCharge(chargeId); // chamada repetida nao faz nada
     await ctx.app.deps.orders.sync(chargeId);
     expect(await status(o.id)).toMatchObject({ status: "PAID", brcode: null });
     expect(mailer.sent.map((m) => m.to).sort()).toEqual(["admin@example.com", "joana@example.com"]);
-    expect(mailer.sent.map((m) => m.html).join()).toContain("mensal (4 sessões)");
+    expect(mailer.sent.map((m) => m.html).join()).toContain("trimestral (12 sessões)");
     expect(mailer.sent.map((m) => m.html).join()).not.toContain("<b>manhã</b>");
 
     const get = async (url: string) => (await ctx.app.inject({ url: `/api/admin${url}`, headers: { cookie } })).json();
-    expect(await get("/dashboard")).toMatchObject({ ordersToSchedule: 1, revenueLast30dCents: 100000 });
+    expect(await get("/dashboard")).toMatchObject({ ordersToSchedule: 1, revenueLast30dCents: 270000 });
     const fin = await get("/finance/summary?months=6");
-    expect(fin).toMatchObject({ currentMonthCents: 100000, orders: { monthCents: 100000, monthCount: 1 }, mrrCents: 0 });
-    expect((await get("/finance/payments?status=PAID")).payments[0]).toMatchObject({ kind: "ORDER", amountCents: 100000, student: { id: null, name: "Joana Prado" } });
+    expect(fin).toMatchObject({ currentMonthCents: 270000, orders: { monthCents: 270000, monthCount: 1 }, mrrCents: 0 });
+    expect((await get("/finance/payments?status=PAID")).payments[0]).toMatchObject({ kind: "ORDER", amountCents: 270000, student: { id: null, name: "Joana Prado" } });
     expect((await ctx.app.inject({ url: "/api/admin/finance/payments.csv", headers: { cookie } })).body).toContain("Atendimento");
 
     const [row] = (await get("/orders")).orders;
@@ -55,13 +56,13 @@ describe("compra de atendimento por Pix", () => {
     // excluir um pedido pago apaga os dados da pessoa e mantem o registro do pagamento
     await ctx.app.inject({ method: "DELETE", url: `/api/admin/orders/${row.id}`, headers: { cookie } });
     const [kept] = await db.select().from(orders);
-    expect(kept).toMatchObject({ status: "PAID", amountCents: 100000, name: "Dados removidos", phone: "", email: "", message: "" });
+    expect(kept).toMatchObject({ status: "PAID", amountCents: 270000, name: "Dados removidos", phone: "", email: "", message: "" });
   });
 
   it("cobra por pessoa so onde o preco e por pessoa", async () => {
     const { buy } = await shop();
-    expect((await buy({ product: "iniciacao-musical-grupo", quantity: 3 })).json().order).toMatchObject({ quantity: 3, amountCents: 102000 });
-    expect((await buy({ product: "musicoterapia-grupo", quantity: 5 })).json().order).toMatchObject({ quantity: 1, amountCents: 160000 });
+    expect((await buy({ product: "iniciacao-musical-grupo", quantity: 3 })).json().order).toMatchObject({ quantity: 3, amountCents: 270000 });
+    expect((await buy({ product: "musicoterapia-grupo", quantity: 5 })).json().order).toMatchObject({ quantity: 1, amountCents: 432000 });
     expect((await buy({ product: "iniciacao-musical-grupo", kind: "SEMIANNUAL", quantity: 50 })).json().error.code).toBe("amount_too_high");
   });
 
@@ -75,7 +76,7 @@ describe("compra de atendimento por Pix", () => {
       expect(r.body).not.toMatch(/777|888/);
     }
     const mt = (await listProducts(db)).find((p) => p.slug === "musicoterapia-individual")!;
-    await db.update(productOptions).set({ showPrice: false }).where(eq(productOptions.id, mt.options.find((o) => o.kind === "MONTHLY")!.id));
+    await db.update(productOptions).set({ showPrice: false }).where(eq(productOptions.id, mt.options.find((o) => o.kind === "QUARTERLY")!.id));
     expect((await buy()).statusCode).toBe(409);
     await db.update(products).set({ active: false }).where(eq(products.id, mt.id));
     expect((await buy({ kind: "INTAKE" })).statusCode).toBe(404);
@@ -105,7 +106,7 @@ describe("compra de atendimento por Pix", () => {
     const { buy, bipa, db, app } = ctx;
     const { cookie } = await makeAdmin(ctx);
     const del = (id: string) => app.inject({ method: "DELETE", url: `/api/admin/orders/${id}`, headers: { cookie } });
-    const a = (await buy()).json().order, b = (await buy()).json().order;
+    const a = (await buy()).json().order, b = (await buy({ email: "outra@example.com" })).json().order;
     expect((await del(a.id)).statusCode).toBe(200);
     expect([...bipa.charges.values()][0]!.canceled).toBeTruthy();
     bipa.cancelPixCharge = async () => { throw new Error("fora do ar"); };
@@ -127,5 +128,14 @@ describe("compra de atendimento por Pix", () => {
     expect(fail.statusCode).toBe(502);
     expect(fail.json().error.code).toBe("payment_provider_error");
     expect((await db.select().from(orders)).map((x) => x.status).sort()).toEqual(["CANCELED", "EXPIRED"]);
+  });
+
+  it("recarregar ou voltar com o Pix aberto reaproveita o mesmo pedido", async () => {
+    const { buy, bipa } = await shop();
+    const a = (await buy()).json().order;
+    expect((await buy()).json().order.id).toBe(a.id);
+    expect((await buy({ phone: "(62) 98888-0000" })).json().order.id).not.toBe(a.id);
+    await bipa.simulatePixChargePaid([...bipa.charges.keys()][0]!);
+    expect((await buy()).json().order.id).not.toBe(a.id);
   });
 });

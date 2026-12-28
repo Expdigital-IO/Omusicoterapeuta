@@ -19,11 +19,12 @@ A propagação costuma levar de minutos a poucas horas. Confira com `dig +short 
 ## 3. Subir
 ```bash
 git clone https://github.com/Expdigital-IO/Omusicoterapeuta.git && cd Omusicoterapeuta/infra
-cp .env.example .env && nano .env      # DOMAIN, senhas, ADMIN_*, BIPA_*
+cp .env.example .env && nano .env      # DOMAIN, senhas, ADMIN_*, RESEND_API_KEY (a Bipa se conecta pelo painel)
 docker compose up -d --build
 docker compose logs -f api worker
 ```
 O Caddy emite o certificado HTTPS sozinho assim que o DNS apontar para a VPS.
+Sem `RESEND_API_KEY` os e-mails não saem, e é por e-mail que o cliente recebe o link para cancelar o contrato mensal.
 O serviço `migrate` aplica as migrações e cria planos/admin a cada deploy (idempotente).
 
 ### Valores dos atendimentos

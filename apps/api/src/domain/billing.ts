@@ -19,7 +19,17 @@ export function firstAutomaticDueDate(today: string, interval: PlanInterval): st
 }
 
 export type SubStatus = Subscription["status"];
-const FAILED_CHARGE = new Set(["DENIED", "FAILED", "MISSED", "EXPIRED"]);
+/** Cobrancas que nao foram pagas. CANCELLED: a pessoa cancelou so aquela cobranca no app do banco. */
+const FAILED_CHARGE = new Set(["DENIED", "FAILED", "MISSED", "EXPIRED", "CANCELLED"]);
+const newestFirst = (a: PixRecurrenceCharge, b: PixRecurrenceCharge) => b.due_on.localeCompare(a.due_on);
+
+/** Data da proxima cobranca automatica: o primeiro vencimento depois do ultimo que ja foi resolvido (pago ou nao). */
+export function nextAutomaticDueDate(startsOn: string, charges: PixRecurrenceCharge[], interval: PlanInterval): string {
+  const last = charges.filter((c) => c.status === "SETTLED" || FAILED_CHARGE.has(c.status)).sort(newestFirst)[0]?.due_on ?? "";
+  let n = 0;
+  while (addInterval(startsOn, interval, n) <= last) n++;
+  return addInterval(startsOn, interval, n);
+}
 
 /**
  * Deriva o estado da assinatura a partir do que a Bipa diz (fonte da verdade).
@@ -44,17 +54,19 @@ export function deriveFromRecurrence(args: {
   switch (rec.status) {
     case "REQUESTED":
     case "AWAITING_PAYER":
-      return { status: "PENDING", currentPeriodEnd: periodEnd };
+      return { status: rec.cancel_requested_at ? "EXPIRED" : "PENDING", currentPeriodEnd: periodEnd };
     case "CANCELLED":
-      return { status: "CANCELED", currentPeriodEnd: periodEnd };
+      // sem nunca ter sido autorizada, foi um checkout abandonado, e nao um cancelamento
+      return { status: rec.activated_at ? "CANCELED" : "EXPIRED", currentPeriodEnd: periodEnd };
     case "REFUSED":
     case "FAILED":
     case "EXPIRED":
       return { status: "EXPIRED", currentPeriodEnd: periodEnd };
     case "ACTIVE": {
-      const due = charges.filter((c) => c.due_on <= today).sort((a, b) => b.due_on.localeCompare(a.due_on));
-      const latest = due[0];
-      const latestFailed = latest && FAILED_CHARGE.has(latest.status);
+      // cancelamento pedido: a Bipa ja nao cria cobrancas, mesmo que o status ainda nao tenha mudado
+      if (rec.cancel_requested_at) return { status: "CANCELED", currentPeriodEnd: periodEnd };
+      const latest = charges.filter((c) => c.status === "SETTLED" || FAILED_CHARGE.has(c.status)).sort(newestFirst)[0];
+      const latestFailed = latest !== undefined && FAILED_CHARGE.has(latest.status);
       const overdue = periodEnd !== null && today > periodEnd;
       return { status: latestFailed || overdue ? "PAST_DUE" : "ACTIVE", currentPeriodEnd: periodEnd };
     }
@@ -94,7 +106,7 @@ export function chargeStatusToPayment(s: PixRecurrenceCharge["status"]) {
 /** `reference` da Bipa: 1-35 chars [A-Za-z0-9._/-], unico entre recorrencias vivas. */
 export function makeReference(planSlug: string, subscriptionId: string): string {
   const slug = planSlug.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
-  return `OMT-${slug}-${subscriptionId.replace(/-/g, "").slice(0, 16)}`.slice(0, 35);
+  return `OMT-${slug}-${subscriptionId.replace(/-/g, "").slice(-16)}`.slice(0, 35);
 }
 
 export const centsToMinUnits = (cents: number) => String(cents);

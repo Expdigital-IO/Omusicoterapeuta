@@ -29,6 +29,13 @@
       "when": 1798495038659,
       "tag": "0003_pedidos_de_atendimento",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798496348327,
+      "tag": "0004_renovacao_mensal",
+      "breakpoints": true
     }
   ]
 }

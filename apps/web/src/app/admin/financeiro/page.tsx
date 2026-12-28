@@ -55,13 +55,13 @@ export default function FinancePage() {
                 const pct = fin.mrrCents ? (p.mrrCents / fin.mrrCents) * 100 : 0;
                 return (
                   <li key={p.plan}>
-                    <div className="flex justify-between text-sm"><span>{p.plan} <span className="text-ink/45">· {p.count} {p.count === 1 ? "aluno" : "alunos"}</span></span><span>{brl(p.mrrCents)}/mês</span></div>
+                    <div className="flex justify-between text-sm"><span>{p.plan} <span className="text-ink/45">· {p.count} {p.count === 1 ? "cliente" : "clientes"}</span></span><span>{brl(p.mrrCents)}/mês</span></div>
                     <div className="mt-1.5 h-2 rounded-full bg-sand"><div className="h-2 rounded-full bg-sage" style={{ width: `${pct}%` }} /></div>
                   </li>
                 );
               })}
             </ul>
-          ) : <p className="text-sm text-ink/45">Sem assinaturas ativas.</p>}
+          ) : <p className="text-sm text-ink/45">Nada recorrente ativo ainda.</p>}
         </div>
         <div className="card">
           <h2 className="mb-4 font-medium">Saúde da base</h2>
@@ -93,11 +93,11 @@ export default function FinancePage() {
             <tbody>
               {pays.map((p) => (
                 <tr key={p.id} className="border-t border-ink/5">
-                  <td className="py-2.5">{fmtDate(p.paidAt ?? p.dueOn ?? p.createdAt)}</td>
+                  <td className="whitespace-nowrap py-2.5 pr-4">{fmtDate(p.paidAt ?? p.dueOn ?? p.createdAt)}</td>
                   <td><Link className="hover:text-sage" href={p.student.id ? `/admin/alunos/${p.student.id}` : "/admin/pedidos"}>{p.student.name}</Link></td>
                   <td className="text-ink/70">{p.plan}</td>
                   <td className="text-ink/70">{PAY_KIND[p.kind] ?? p.kind}</td>
-                  <td><Badge map={PAY_STATUS} value={p.status} /></td>
+                  <td className="pr-3"><Badge map={PAY_STATUS} value={p.status} /></td>
                   <td className="text-right tabular-nums">{brl(p.amountCents)}</td>
                 </tr>
               ))}
@@ -106,7 +106,7 @@ export default function FinancePage() {
           </table>
         </div>
       </div>
-      <p className="mt-4 text-xs text-ink/40">Intervalos: {Object.values(INTERVAL).map((i) => i.label).join(", ")}. A previsão considera assinaturas ativas que renovam na janela.</p>
+      <p className="mt-4 text-xs text-ink/40">Intervalos: {Object.values(INTERVAL).map((i) => i.label).join(", ")}. A previsão soma as renovações automáticas das aulas e dos atendimentos mensais que vencem no período.</p>
     </>
   );
 }

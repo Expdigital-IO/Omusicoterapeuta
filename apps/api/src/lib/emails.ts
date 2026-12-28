@@ -63,19 +63,18 @@ export const templates = {
       ...(lead.message ? [`Mensagem: ${esc(lead.message)}`] : []),
     ], { label: "Ver no painel", href: `${appUrl}/admin/contatos` }),
 
-  orderPaid: (appUrl: string, o: { name: string; code: string; title: string; amountCents: number }) =>
-    make(appUrl, "Pagamento confirmado: seu atendimento está garantido", `Tudo certo, ${esc(first(o.name))}!`, [
-      `Recebemos ${brl(o.amountCents)} por <b>${esc(o.title)}</b>. O código do seu pedido é <b>${esc(o.code)}</b>.`,
-      "O Guilherme vai chamar você no WhatsApp para combinar o dia e o horário.",
+  manageLinks: (appUrl: string, list: OrderMail[]) =>
+    make(appUrl, "Seus contratos mensais", "Aqui estão os seus contratos", [
+      "Você pediu o link para ver ou cancelar a renovação mensal. Ele é pessoal: não repasse este e-mail.",
+      ...list.map((o) => `<b>${esc(o.title)}</b>, ${brl(o.amountCents)} por mês<br><a href="${o.manageUrl}" style="color:#8fcfb4">${o.manageUrl}</a>`),
+      "Se não foi você quem pediu, ignore este e-mail: nada muda.",
     ]),
 
-  newOrder: (appUrl: string, o: { name: string; phone: string; email: string; code: string; title: string; amountCents: number; message: string }) =>
-    make(appUrl, `Atendimento pago: ${o.name.replace(/[\r\n]+/g, " ")}`, "Você vendeu um atendimento", [
-      `<b>${esc(o.name)}</b> pagou ${brl(o.amountCents)} por <b>${esc(o.title)}</b> (pedido ${esc(o.code)}).`,
-      `WhatsApp: ${esc(o.phone)} · E-mail: ${esc(o.email)}`,
-      ...(o.message ? [`Mensagem: ${esc(o.message)}`] : []),
-      "Agora é só chamar para combinar o dia e o horário.",
-    ], { label: "Ver no painel", href: `${appUrl}/admin/pedidos` }),
+  paidWithoutAuthorization: (appUrl: string, name: string, amountCents: number, studentId: string) =>
+    make(appUrl, `Pix recebido sem assinatura ativa: ${name.replace(/[\r\n]+/g, " ")}`, "Um aluno pagou, mas a assinatura não ficou ativa", [
+      `<b>${esc(name)}</b> pagou ${brl(amountCents)}, mas a autorização do Pix Automático não foi concluída.`,
+      "Escolha uma saída: devolver o Pix pelo painel da Bipa ou liberar o acesso do aluno em Estender acesso.",
+    ], { label: "Abrir o aluno", href: `${appUrl}/admin/alunos/${studentId}` }),
 
   passwordReset: (appUrl: string, name: string, link: string) =>
     make(appUrl, "Redefinir sua senha", "Redefinir senha", [
@@ -83,5 +82,68 @@ export const templates = {
       "O link vale por 1 hora. Se não foi você, ignore este e-mail: sua senha continua a mesma.",
     ], { label: "Criar nova senha", href: link }),
 };
+
+export type OrderMail = {
+  name: string; phone: string; email: string; code: string; title: string; amountCents: number; message: string;
+  autoRenew: boolean; renewing: boolean; nextChargeOn: string | null; paidUntil: string | null; canceledBy: string | null; manageUrl: string;
+};
+type OrderTemplate = (appUrl: string, o: OrderMail) => ReturnType<typeof make>;
+const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ");
+const manage = (o: OrderMail) => ({ label: "Ver ou cancelar a renovação", href: o.manageUrl });
+const contact = (o: OrderMail) => `WhatsApp: ${esc(o.phone)} · E-mail: ${esc(o.email)}`;
+const panel = (appUrl: string) => ({ label: "Ver no painel", href: `${appUrl}/admin/pedidos` });
+
+/** Avisos dos atendimentos: [para o cliente, para o Guilherme]. */
+export const orderEmails = {
+  orderPaid: [
+    (appUrl, o) => make(appUrl, "Pagamento confirmado: seu atendimento está garantido", `Tudo certo, ${esc(first(o.name))}!`, [
+      `Recebemos ${brl(o.amountCents)} por <b>${esc(o.title)}</b>. O código do seu pedido é <b>${esc(o.code)}</b>.`,
+      "O Guilherme vai chamar você no WhatsApp para combinar o dia e o horário.",
+      ...(o.renewing ? [`Este contrato renova todo mês pelo Pix Automático. A próxima cobrança, de ${brl(o.amountCents)}, é em <b>${date(o.nextChargeOn)}</b>. Você pode cancelar quando quiser, sem multa, pelo botão abaixo. Guarde este e-mail.`] : []),
+      ...(o.autoRenew && !o.renewing ? [`Este mês está pago, mas a renovação automática não ficou ativa. Nada será cobrado depois de <b>${date(o.paidUntil)}</b> sem uma nova autorização sua.`] : []),
+    ], o.renewing ? manage(o) : undefined),
+    (appUrl, o) => make(appUrl, `Atendimento pago: ${oneLine(o.name)}`, "Você vendeu um atendimento", [
+      `<b>${esc(o.name)}</b> pagou ${brl(o.amountCents)} por <b>${esc(o.title)}</b> (pedido ${esc(o.code)}).`,
+      contact(o),
+      ...(o.message ? [`Mensagem: ${esc(o.message)}`] : []),
+      ...(o.renewing ? [`Renova todo mês pelo Pix Automático. Próxima cobrança em ${date(o.nextChargeOn)}.`] : []),
+      ...(o.autoRenew && !o.renewing ? ["<b>Atenção:</b> o primeiro mês foi pago, mas a renovação automática não ficou ativa. O próximo mês precisa de uma nova contratação."] : []),
+      "Agora é só chamar para combinar o dia e o horário.",
+    ], panel(appUrl)),
+  ],
+  monthlyRenewed: [
+    (appUrl, o) => make(appUrl, "Renovação confirmada", `Mais um mês juntos, ${esc(first(o.name))}`, [
+      `Recebemos ${brl(o.amountCents)} pela renovação de <b>${esc(o.title)}</b>. O mês está pago até <b>${date(o.paidUntil)}</b>.`,
+      ...(o.renewing ? [`A próxima cobrança é em ${date(o.nextChargeOn)}. Você pode cancelar quando quiser.`] : ["A renovação está cancelada: esta foi a última cobrança."]),
+    ], manage(o)),
+    (appUrl, o) => make(appUrl, `Renovou: ${oneLine(o.name)}`, "Um contrato renovou", [
+      `<b>${esc(o.name)}</b> pagou ${brl(o.amountCents)} por mais um mês de <b>${esc(o.title)}</b>.`, contact(o),
+    ], panel(appUrl)),
+  ],
+  monthlyFailed: [
+    (appUrl, o) => make(appUrl, "Não conseguimos renovar o seu atendimento", `${esc(first(o.name))}, a renovação não foi paga`, [
+      `O seu banco não concluiu o Pix Automático de ${brl(o.amountCents)}, de <b>${esc(o.title)}</b>. Normalmente é saldo insuficiente ou limite do Pix.`,
+      "O Guilherme vai falar com você para acertar este mês.",
+      ...(o.renewing ? [`A próxima tentativa automática é em <b>${date(o.nextChargeOn)}</b>, só para o mês seguinte. Se você não quer continuar, pode cancelar agora.`] : []),
+    ], manage(o)),
+    (appUrl, o) => make(appUrl, `Renovação não paga: ${oneLine(o.name)}`, "Uma renovação falhou", [
+      `O banco de <b>${esc(o.name)}</b> não pagou os ${brl(o.amountCents)} de <b>${esc(o.title)}</b>.`,
+      "O Pix Automático não tenta de novo este mês: combine o pagamento direto com a pessoa antes das próximas sessões.",
+      contact(o),
+    ], panel(appUrl)),
+  ],
+  monthlyCanceled: [
+    (appUrl, o) => make(appUrl, "Renovação cancelada", "Renovação cancelada", [
+      `Olá, ${esc(first(o.name))}. A renovação de <b>${esc(o.title)}</b> foi cancelada${o.canceledBy === "PAYER_BANK" ? " no app do seu banco" : ""}. Nenhuma nova cobrança será criada.`,
+      ...(o.paidUntil ? [`O que você já pagou continua valendo até <b>${date(o.paidUntil)}</b>.`] : []),
+      "Se a próxima cobrança era amanhã e o cancelamento foi depois das 22h, o banco ainda pode debitar esse último valor. Se acontecer, fale com a gente.",
+    ], { label: "Ver os atendimentos", href: `${appUrl}/atendimentos` }),
+    (appUrl, o) => make(appUrl, `Cancelou a renovação: ${oneLine(o.name)}`, "Um contrato mensal foi cancelado", [
+      `A renovação de <b>${esc(o.title)}</b>, de <b>${esc(o.name)}</b>, foi cancelada ${({ CLIENT: "pelo cliente, no site", ADMIN: "por você, no painel", PAYER_BANK: "pelo cliente, no app do banco" } as Record<string, string>)[o.canceledBy ?? ""] ?? "na Bipa"}.`,
+      ...(o.paidUntil ? [`O mês está pago até ${date(o.paidUntil)}.`] : []),
+      contact(o),
+    ], panel(appUrl)),
+  ],
+} satisfies Record<string, [OrderTemplate, OrderTemplate]>;
 
 function first(name: string) { return name.trim().split(/\s+/)[0] ?? name; }

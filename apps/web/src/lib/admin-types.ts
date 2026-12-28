@@ -14,7 +14,7 @@ export type PaymentRow = {
   periodStart: string | null; periodEnd: string | null; endToEndId: string | null; bipaId: string;
   student: { id: string | null; name: string; email: string }; plan: string;
 };
-export type Dash = { newLeads: number; ordersToSchedule: number; active: number; pastDue: number; pending: number; canceled: number; mrrCents: number; revenueLast30dCents: number; unprocessedEvents: number; bipaMode: string; billingMode: string };
+export type Dash = { newLeads: number; ordersToSchedule: number; monthlyActive: number; monthlyPastDue: number; active: number; pastDue: number; pending: number; canceled: number; mrrCents: number; revenueLast30dCents: number; unprocessedEvents: number; bipaMode: string; billingMode: string };
 export type BipaView = {
   mode: "mock" | "live"; activeMode: "mock" | "live"; billingMode: "pix_automatico" | "pix_cobranca"; accountId: string;
   apiKeyMasked: string | null; apiKeySource: "admin" | "env" | "none";
@@ -24,6 +24,9 @@ export type BipaView = {
 export type OrderRow = {
   id: string; code: string; service: string; productName: string; kind: OptionKind; sessions: number | null; quantity: number; amountCents: number;
   name: string; phone: string; email: string; message: string; status: string; paidAt: string | null; scheduledAt: string | null; note: string; createdAt: string;
+  /** contrato mensal: renova sozinho pelo Pix Automatico */
+  autoRenew?: boolean; renewalStatus?: string | null; nextChargeOn?: string | null; paidUntil?: string | null; canceledAt?: string | null; canceledBy?: string | null;
+  manageUrl?: string | null; renewals?: { id: string; status: string; amountCents: number; dueOn: string; paidAt: string | null }[];
 };
 export type LeadStatus = "NEW" | "IN_PROGRESS" | "WON" | "LOST";
 export type Lead = { id: string; name: string; phone: string; email: string | null; service: string; product: string | null; message: string; status: LeadStatus; note: string; createdAt: string };
