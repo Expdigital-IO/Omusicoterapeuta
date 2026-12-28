@@ -5,23 +5,15 @@ import bannerMobile from "@/assets/banner-instrumentos-celular.jpg";
 import { PortraitCarousel } from "@/components/portrait-carousel";
 import { ServiceIcon } from "@/components/service-icon";
 import { whatsappLink } from "@/components/whatsapp";
+import { HOME } from "@/lib/home-content";
 
 // Cards da pagina principal. `key` abre o servico certo em /atendimentos.
 const services = [
   { key: "musicoterapia", t: "Musicoterapia individual e em grupo", d: "A música e o som a serviço da sua saúde, com técnicas próprias da musicoterapia, na sua casa.", cta: "Contratar online" },
-  { key: "iniciacao-musical", t: "Musicalização infantil e iniciação musical", d: "Os primeiros passos na linguagem musical, da primeira infância à terceira idade, de forma lúdica e personalizada.", cta: "Contratar online" },
+  { key: "iniciacao-musical", t: "Iniciação musical", d: "Os primeiros passos na linguagem musical, da primeira infância à terceira idade, de forma lúdica e personalizada.", cta: "Contratar online" },
   { key: "coro-terapeutico", t: "Coro terapêutico", d: "Canto coral para promover autoexpressão, consciência e identidade em grupo, também em empresas e instituições.", cta: "Falar com o Guilherme" },
-  { key: "aba", t: "Musicoterapia orientada a ABA", d: "Musicoterapia alinhada à Análise do Comportamento Aplicada, para o público neurodivergente.", cta: "Falar com o Guilherme" },
-  { key: "supervisao", t: "Supervisão e consultoria", d: "Orientação para musicoterapeutas em casos clínicos e aconselhamento em projetos do setor público e do privado.", cta: "Ver opções" },
-];
-
-const faq = [
-  { q: "Preciso saber tocar algum instrumento?", a: "Não. As práticas foram pensadas para quem nunca estudou música. Você só precisa de fones de ouvido e alguns minutos." },
-  { q: "Como funciona o pagamento da assinatura?", a: "Nas aulas online, pelo Pix Automático: você autoriza uma vez no app do seu banco e a renovação acontece sozinha, sem cartão de crédito." },
-  { q: "Posso cancelar quando quiser?", a: "Sim, sem multa. Nas aulas online, direto na sua conta. No atendimento mensal, pelo link que vai no e-mail da compra, sem precisar de conta. O que você já pagou continua valendo até o fim do período." },
-  { q: "Como contrato um atendimento?", a: "Escolha o serviço e o formato, pague por Pix e o Guilherme chama você no WhatsApp para combinar o dia e o horário. O contrato mensal renova sozinho pelo Pix Automático, até você cancelar. Trimestral, semestral e sessões avulsas são um Pix só, sem renovação." },
-  { q: "Qual é a diferença entre musicoterapia e aula de música?", a: "Na musicoterapia, a música é o meio e a saúde é o objetivo. Na iniciação musical, o objetivo é aprender a linguagem da música. O Guilherme trabalha com as duas." },
-  { q: "As aulas online substituem o atendimento?", a: "Não. As aulas são práticas guiadas para o seu dia a dia. Para um acompanhamento terapêutico, veja os atendimentos do Guilherme." },
+  { key: "supervisao", t: "Supervisão em musicoterapia", d: "Acompanhamento e orientação para musicoterapeutas, em casos clínicos e na prática profissional.", cta: "Contratar online" },
+  { key: "consultoria", t: "Consultoria", d: "Aconselhamento em ações, projetos e intervenções pontuais, no setor público e no privado.", cta: "Falar com o Guilherme" },
 ];
 
 export function HomeSections() {
@@ -60,8 +52,7 @@ export function HomeSections() {
               </p>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/#planos" className="btn-primary">Assinar as aulas</Link>
-              <Link href="/atendimentos" className="btn-ghost">Contratar um atendimento</Link>
+              {HOME.about.map((b, i) => <Link key={b.href} href={b.href} className={i ? "btn-ghost" : "btn-primary"}>{b.label}</Link>)}
             </div>
           </div>
         </div>
@@ -72,9 +63,9 @@ export function HomeSections() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm uppercase tracking-widest text-sage">Atendimentos</p>
-            <h2 className="mt-3 font-display text-3xl sm:text-4xl">Além das aulas online</h2>
+            <h2 className="mt-3 font-display text-3xl sm:text-4xl">{HOME.servicesTitle}</h2>
           </div>
-          <p className="max-w-md text-ink/60">Atendimento individual e em grupo, na sua casa, para pessoas, famílias, empresas e instituições.</p>
+          <p className="max-w-md text-ink/60">{HOME.servicesText}</p>
         </div>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((s, i) => (
@@ -113,7 +104,7 @@ export function HomeSections() {
             <h2 className="mt-3 font-display text-3xl sm:text-4xl">Perguntas frequentes</h2>
           </div>
           <div className="divide-y divide-ink/10 border-y border-ink/10">
-            {faq.map((f) => (
+            {HOME.faq.map((f) => (
               <details key={f.q} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                   {f.q}
@@ -135,8 +126,8 @@ export function HomeSections() {
           <div aria-hidden className="absolute inset-0 -z-10 hidden bg-[radial-gradient(ellipse_at_center,rgba(5,10,8,.75)_0%,rgba(5,10,8,.45)_45%,transparent_75%)] sm:block" />
           <div className="mx-auto flex min-h-[27rem] max-w-md flex-col items-center justify-center px-7 py-20 sm:min-h-0 sm:px-4 sm:py-20 lg:max-w-xl lg:py-28">
             <h2 className="font-display text-3xl leading-tight sm:text-4xl lg:text-5xl">Comece hoje a cuidar de você com música</h2>
-            <p className="mx-auto mt-4 max-w-md text-ink/75">Acesso imediato depois do Pix. Cancele quando quiser.</p>
-            <Link href="/#planos" className="btn-primary mt-8">Escolher meu plano</Link>
+            <p className="mx-auto mt-4 max-w-md text-ink/75">{HOME.closing.text}</p>
+            <Link href={HOME.closing.href} className="btn-primary mt-8">{HOME.closing.label}</Link>
           </div>
         </div>
       </section>

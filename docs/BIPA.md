@@ -16,7 +16,7 @@ Código: `apps/api/src/bipa/` (cliente HTTP com retry e idempotência, mock, ver
 
 | Venda | Cobrança |
 |---|---|
-| Aulas (mensal, trimestral, anual) | Pix Automático, um débito por ciclo |
+| Aulas (mensal, trimestral, anual), hoje desligadas | Pix Automático, um débito por ciclo |
 | Atendimento **mensal** | Pix Automático, um débito por mês, sem o cliente criar conta |
 | Atendimento trimestral, semestral, avulso, anamnese, experimental | Pix único |
 
@@ -25,7 +25,7 @@ Código: `apps/api/src/bipa/` (cliente HTTP com retry e idempotência, mock, ver
 - O link é assinado com `JWT_SECRET`. Trocar esse segredo invalida os links antigos (a página manda um novo).
 - Renovação recusada pelo banco: a Bipa não tenta de novo. O cliente e o Guilherme recebem e-mail, e o pedido fica
   marcado como "Renovação não paga". O mês seguinte é cobrado normalmente.
-- Em "Pix por ciclo" (`BILLING_MODE=pix_cobranca`) o atendimento mensal vira um Pix único e o site deixa de falar em renovação.
+- Em "Pix comum" (`BILLING_MODE=pix_cobranca`) o atendimento mensal vira um Pix único e o site deixa de falar em renovação.
 
 ## Pontos de atenção (lidos na doc em 19/12/2026 e relidos em 28/12/2026)
 
@@ -55,7 +55,7 @@ Código: `apps/api/src/bipa/` (cliente HTTP com retry e idempotência, mock, ver
    A chave é criptografada (AES-256-GCM, chave `SETTINGS_ENCRYPTION_KEY`) e nunca volta inteira ao navegador.
 4. **Configurar webhook automaticamente**: cria o endpoint `https://DOMINIO/webhooks/bipa` na Bipa, guarda o segredo
    e manda um evento de teste (aparece em /admin/eventos).
-5. Escolher **Pix Automático** (ou **Pix por ciclo** se o CNPJ tiver menos de 6 meses).
+5. Escolher **Pix Automático** (ou **Pix comum** se o CNPJ tiver menos de 6 meses).
 6. **Ativar produção**. API e worker passam a usar a conta real sem reiniciar (o worker relê a cada 1 min).
 7. Criar um produto mensal de R$ 1,00 em /admin/produtos, clicar em **Ver no site**, contratar com um CPF real
    e autorizar o Pix Automático no app do banco. Conferir em /admin/pedidos, cancelar pelo link do e-mail e apagar o produto.

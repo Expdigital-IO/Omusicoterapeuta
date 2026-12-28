@@ -14,7 +14,7 @@ export async function setup(overrides: Record<string, string> = {}, now?: () => 
   const db = drizzle(pg, { schema }) as unknown as DB;
   await migrate(drizzle(pg), { migrationsFolder: path.resolve(import.meta.dirname, "../drizzle") });
   const env = loadEnv({
-    NODE_ENV: "test", JWT_SECRET: "x".repeat(40), BIPA_MODE: "mock", BIPA_WEBHOOK_SECRET: "bipa_whsec_test", ...overrides,
+    NODE_ENV: "test", JWT_SECRET: "x".repeat(40), BIPA_MODE: "mock", BIPA_WEBHOOK_SECRET: "bipa_whsec_test", LESSONS: "1", ...overrides,
   });
   const bipa = new MockBipaClient(now);
   const mailer = new MemoryMailer(false);

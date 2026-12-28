@@ -2,6 +2,7 @@
 // e pagamento simulado. Usado so para o link de teste estatico (GitHub Pages).
 // Nada aqui vai para o build de producao normal.
 import fixtures from "./demo-fixtures.json";
+import { LESSONS } from "./features";
 import { addMonths, OPTION_LABEL, todayBrasilia as today, type AdminProduct, type OptionKind, type PublicProduct } from "./products";
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -14,7 +15,13 @@ const MONTHS: Record<string, number> = { MONTHLY: 1, QUARTERLY: 3, ANNUAL: 12 };
 const AUTO_APPROVE_MS = 9000;
 
 /** Muda quando os produtos padrao mudam, para a demo aberta antes mostrar os novos. */
-const CATALOG = 4;
+const CATALOG = 5;
+/** Dia em que os exemplos foram escritos: as datas andam junto com o calendario, para o painel nunca parecer velho. */
+const WRITTEN_ON = Date.parse("2026-12-28T12:00:00Z");
+function example<T>(data: T): T {
+  const days = Math.max(0, Math.round((Date.parse(`${today()}T12:00:00Z`) - WRITTEN_ON) / 864e5));
+  return JSON.parse(JSON.stringify(data).replace(/"(\d{4}-\d{2}-\d{2})(T[^"]*)?"/g, (_m, d, t = "") => `"${new Date(Date.parse(`${d}T12:00:00Z`) + days * 864e5).toISOString().slice(0, 10)}${t}"`));
+}
 
 type State = {
   catalog: number;
@@ -38,12 +45,12 @@ function fresh(): State {
     students: {},
     bipa: structuredClone(FX["/admin/integrations/bipa"].bipa),
     products: structuredClone(FX["/admin/products"].products),
-    leads: structuredClone(FX["/admin/leads"].leads),
-    orders: structuredClone(FX["/admin/orders"].orders),
+    leads: example(FX["/admin/leads"].leads),
+    orders: example(FX["/admin/orders"].orders),
   };
 }
 function load(): State {
-  try { const s = localStorage.getItem(KEY); if (s) { const f = fresh(), old = JSON.parse(s); return { ...f, ...old, ...(old.catalog !== CATALOG && { catalog: CATALOG, products: f.products, orders: f.orders }) }; } } catch { /* sem storage */ }
+  try { const s = localStorage.getItem(KEY); if (s) { const f = fresh(), old = JSON.parse(s); return { ...f, ...old, ...(old.catalog !== CATALOG && { catalog: CATALOG, products: f.products, orders: f.orders, leads: f.leads }), ...(!LESSONS && old.user?.role === "STUDENT" && { user: null }) }; } } catch { /* sem storage */ }
   return fresh();
 }
 const save = (s: State) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } };
@@ -118,6 +125,18 @@ const orderPayment = (o: Json) => ({ id: o.id, kind: "ORDER", status: o.status, 
   endToEndId: null, bipaId: "demo", student: { id: null, name: o.name, email: o.email },
   plan: `${o.productName}, ${OPTION_LABEL[o.kind as OptionKind].toLowerCase()}${o.quantity > 1 ? ` (${o.quantity} pessoas)` : ""}` });
 const orderPayments = (o: Json) => [orderPayment(o), ...(o.renewals ?? []).map((r: Json) => ({ ...orderPayment(o), ...r, kind: "ORDER_RENEWAL", createdAt: r.paidAt ?? `${r.dueOn}T12:00:00.000Z`, periodStart: r.dueOn, periodEnd: addMonths(r.dueOn, 1) }))];
+
+const emptyFinance = (months: number): Json => ({
+  mrrCents: 0, arrCents: 0, activeCount: 0, currentMonthCents: 0, previousMonthCents: 0, growthPercent: null, averageTicketCents: 0, forecast30Cents: 0, forecast90Cents: 0,
+  pastDue: { count: 0, mrrAtRiskCents: 0 }, thisMonth: { newSubscriptions: 0, cancellations: 0 }, checkoutConversionPercent: 100, byPlan: [],
+  series: Array.from({ length: months }, (_, i) => ({ month: addMonths(`${today().slice(0, 7)}-01`, i + 1 - months).slice(0, 7), totalCents: 0, count: 0 })),
+});
+/** Avisos da Bipa que os pedidos de exemplo teriam gerado. */
+const orderEvents = (s: State) => s.orders.flatMap((o) => [
+  ...(o.paidAt ? [{ id: `${o.id}-p`, type: o.autoRenew ? "PIX_RECURRENCE_ACTIVE" : "PIX_CHARGE_PAID", at: o.paidAt }] : []),
+  ...(o.renewals ?? []).map((r: Json) => ({ id: r.id, type: r.status === "PAID" ? "PIX_RECURRENCE_CHARGE_SETTLED" : "PIX_RECURRENCE_CHARGE_FAILED", at: r.paidAt ?? `${r.dueOn}T09:00:00.000Z` })),
+  ...(o.canceledAt ? [{ id: `${o.id}-c`, type: "PIX_RECURRENCE_CANCELLED", at: o.canceledAt }] : []),
+]).sort((a, b) => b.at.localeCompare(a.at)).map(({ id, type, at }) => ({ id, type, source: "webhook", receivedAt: at, processedAt: at, lastError: null, attempts: 1, data: {} }));
 
 function studentRow(s: State) {
   if (!s.user || s.user.role !== "STUDENT") return null;
@@ -284,24 +303,31 @@ export async function demoApi(path: string, method: string, body: Json | undefin
 
   // --- Admin ---
   if (p.startsWith("/admin")) needAdmin();
-  if (p === "/admin/dashboard") return { ...FX["/admin/dashboard"], newLeads: s.leads.filter((l) => l.status === "NEW").length, ordersToSchedule: paidOrders(s).filter((o) => !o.scheduledAt).length, monthlyActive: s.orders.filter(monthlyLive).length, monthlyPastDue: s.orders.filter((o) => o.renewalStatus === "PAST_DUE").length, bipaMode: s.bipa.mode, billingMode: s.bipa.billingMode };
-  if (p === "/admin/events") return FX["/admin/events"];
+  if (p === "/admin/dashboard") return { ...FX["/admin/dashboard"], newLeads: s.leads.filter((l) => l.status === "NEW").length, ordersToSchedule: paidOrders(s).filter((o) => !o.scheduledAt).length, ...(!LESSONS && { pending: s.orders.filter((o) => o.status === "PENDING").length }), monthlyActive: s.orders.filter(monthlyLive).length, monthlyPastDue: s.orders.filter((o) => o.renewalStatus === "PAST_DUE").length, bipaMode: s.bipa.mode, billingMode: s.bipa.billingMode };
+  if (p === "/admin/events") return LESSONS ? FX["/admin/events"] : { events: orderEvents(s) };
   if (p === "/admin/finance/summary") {
-    const months = Number(qs.get("months") ?? 12);
-    const f = structuredClone(FX[`/admin/finance/summary?months=${[6, 12, 24].includes(months) ? months : 12}`]);
-    const last = f.series.at(-1), monthly = s.orders.filter(monthlyLive), overdue = monthly.filter((o) => o.renewalStatus === "PAST_DUE");
+    const months = [6, 12, 24].includes(Number(qs.get("months"))) ? Number(qs.get("months")) : 12;
+    const f = LESSONS ? structuredClone(FX[`/admin/finance/summary?months=${months}`]) : emptyFinance(months);
+    const monthly = s.orders.filter(monthlyLive), overdue = monthly.filter((o) => o.renewalStatus === "PAST_DUE");
     const sum = (list: Json[]) => list.reduce((a, o) => a + o.amountCents, 0);
-    const paid = s.orders.flatMap(orderPayments).filter((x) => x.status === "PAID" && x.paidAt.slice(0, 7) >= last.month), cents = sum(paid);
+    const paid = s.orders.flatMap(orderPayments).filter((x) => x.status === "PAID"), month = f.series.at(-1).month;
+    // pagamentos simulados "no futuro" (renovacao adiantada no painel) contam no mes atual
+    for (const x of paid) { const m = f.series.find((y: Json) => y.month === x.paidAt.slice(0, 7)) ?? (x.paidAt.slice(0, 7) > month ? f.series.at(-1) : null); if (m) { m.totalCents += x.amountCents; m.count++; } }
+    f.currentMonthCents = f.series.at(-1).totalCents; f.previousMonthCents = f.series.at(-2).totalCents;
+    f.averageTicketCents = Math.round(f.series.reduce((a: number, x: Json) => a + x.totalCents, 0) / Math.max(1, f.series.reduce((a: number, x: Json) => a + x.count, 0)));
     f.mrrCents += sum(monthly); f.arrCents = f.mrrCents * 12; f.activeCount += monthly.length;
     f.pastDue.count += overdue.length; f.pastDue.mrrAtRiskCents += sum(overdue);
-    if (monthly.length) f.byPlan.unshift({ plan: "Atendimentos mensais", interval: "MONTHLY", count: monthly.length, mrrCents: sum(monthly) });
-    for (const o of monthly) if (o.renewalStatus === "ACTIVE") [1, 2, 3].forEach((n) => { if (o.nextChargeOn <= addMonths(today(), n)) { if (n === 1) f.forecast30Cents += o.amountCents; f.forecast90Cents += o.amountCents; } });
-    last.totalCents += cents; last.count += paid.length; f.currentMonthCents += cents;
-    f.growthPercent = Math.round((f.currentMonthCents / f.previousMonthCents - 1) * 100);
-    return { ...f, today: today(), orders: { monthCents: cents, monthCount: paid.length } };
+    f.thisMonth.newSubscriptions += s.orders.filter((o) => o.autoRenew && o.paidAt?.slice(0, 7) === month).length;
+    f.thisMonth.cancellations += s.orders.filter((o) => o.canceledAt?.slice(0, 7) === month).length;
+    for (const name of new Set(monthly.map((o) => o.productName))) { const list = monthly.filter((o) => o.productName === name); f.byPlan.push({ plan: name, interval: "MONTHLY", count: list.length, mrrCents: sum(list) }); }
+    f.byPlan.sort((a: Json, b: Json) => b.mrrCents - a.mrrCents);
+    for (const o of monthly) if (o.renewalStatus === "ACTIVE") [1, 2, 3].forEach((n) => { if (addMonths(o.nextChargeOn, n - 1) <= addMonths(today(), 3)) f.forecast90Cents += o.amountCents; if (n === 1 && o.nextChargeOn <= addMonths(today(), 1)) f.forecast30Cents += o.amountCents; });
+    f.growthPercent = f.previousMonthCents ? Math.round((f.currentMonthCents / f.previousMonthCents - 1) * 100) : null;
+    const now = paid.filter((x) => x.paidAt.slice(0, 7) >= month);
+    return { ...f, today: today(), orders: { monthCents: sum(now), monthCount: now.length } };
   }
   if (p === "/admin/finance/payments") {
-    let rows = [...s.orders.flatMap(orderPayments), ...(FX["/admin/finance/payments?limit=500"].payments as Json[])]
+    let rows = [...s.orders.flatMap(orderPayments), ...(LESSONS ? (FX["/admin/finance/payments?limit=500"].payments as Json[]) : [])]
       .sort((a, b) => (b.paidAt ?? b.createdAt).localeCompare(a.paidAt ?? a.createdAt));
     const st = qs.get("status"), from = qs.get("from"), to = qs.get("to");
     if (st) rows = rows.filter((r) => r.status === st);

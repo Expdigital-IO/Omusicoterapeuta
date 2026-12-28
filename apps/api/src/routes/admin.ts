@@ -51,10 +51,11 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
       total: sql<number>`coalesce(sum(${orders.amountCents}) filter (where ${gte(orders.paidAt, since)}),0)::int`,
       toSchedule: sql<number>`count(*) filter (where ${isNull(orders.scheduledAt)})::int`,
     }).from(orders).where(eq(orders.status, "PAID"));
+    const [waiting] = await db.select({ n: sql<number>`count(*)::int` }).from(orders).where(eq(orders.status, "PENDING"));
     return {
       newLeads: newLeads?.n ?? 0, ordersToSchedule: ord?.toSchedule ?? 0,
       monthlyActive: monthly.length, monthlyPastDue: monthly.filter((o) => o.status === "PAST_DUE").length,
-      active: count("ACTIVE"), pastDue: count("PAST_DUE"), pending: count("PENDING"), canceled: count("CANCELED"),
+      active: count("ACTIVE"), pastDue: count("PAST_DUE"), pending: count("PENDING") + (waiting?.n ?? 0), canceled: count("CANCELED"),
       mrrCents: Math.round(mrrCents), revenueLast30dCents: (rev?.total ?? 0) + (ord?.total ?? 0) + (renewed?.total ?? 0), unprocessedEvents: pendingEvents?.n ?? 0,
       bipaMode: app.deps.config.bipa().mode, billingMode: app.deps.config.bipa().billingMode,
     };

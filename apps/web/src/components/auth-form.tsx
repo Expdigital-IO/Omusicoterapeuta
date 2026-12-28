@@ -4,12 +4,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { api, DEMO } from "@/lib/api";
 import { track } from "@/lib/track";
+import { LESSONS } from "@/lib/features";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const params = useSearchParams();
-  const rawNext = params.get("next") ?? "/minha-conta";
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/minha-conta";
+  const home = LESSONS ? "/minha-conta" : "/admin";
+  const rawNext = params.get("next") ?? home;
+  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : home;
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -57,15 +59,21 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             <label className="flex gap-3"><input type="checkbox" name="marketingOptIn" className="mt-1" /><span>Quero receber novidades e conteúdos por e-mail.</span></label>
           </div>
         )}
-        {DEMO && <p className="rounded-xl bg-sage/10 p-3 text-sm text-ink/75">Demonstração: qualquer e-mail e senha funcionam. Use um e-mail com &quot;admin&quot; para ver o painel.</p>}
+        {DEMO && <p className="rounded-xl bg-sage/10 p-3 text-sm text-ink/75">{LESSONS ? "Demonstração: qualquer e-mail e senha funcionam. Use um e-mail com \"admin\" para ver o painel." : "Demonstração: use qualquer senha e um e-mail com \"admin\" para ver o painel."}</p>}
         {mode === "login" && <p className="text-right text-sm"><Link href="/esqueci-senha" className="text-ink/60 hover:text-sage">Esqueci minha senha</Link></p>}
         {error && <p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-400">{error}</p>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Entrar" : "Criar conta"}</button>
       </form>
-      <p className="mt-6 text-center text-sm text-ink/60">
-        {mode === "login" ? "Ainda não tem conta? " : "Já tem conta? "}
-        <Link className="text-sage underline" href={`${other}?next=${encodeURIComponent(next)}`}>{mode === "login" ? "Criar conta" : "Entrar"}</Link>
-      </p>
+      {LESSONS ? (
+        <p className="mt-6 text-center text-sm text-ink/60">
+          {mode === "login" ? "Ainda não tem conta? " : "Já tem conta? "}
+          <Link className="text-sage underline" href={`${other}?next=${encodeURIComponent(next)}`}>{mode === "login" ? "Criar conta" : "Entrar"}</Link>
+        </p>
+      ) : (
+        <p className="mt-6 text-center text-sm text-ink/60">
+          Área do Guilherme. Comprou um atendimento mensal? Veja em <Link className="text-sage underline" href="/contrato">Meu contrato mensal</Link>.
+        </p>
+      )}
     </div>
   );
 }

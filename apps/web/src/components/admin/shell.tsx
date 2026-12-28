@@ -3,19 +3,20 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { api, ApiError, type User } from "@/lib/api";
+import { LESSONS } from "@/lib/features";
 
-const NAV = [
+const NAV: { href: string; label: string; icon: string; lessons?: boolean }[] = [
   { href: "/admin", label: "Visão geral", icon: "M3 12h4l3-8 4 16 3-8h4" },
   { href: "/admin/financeiro", label: "Financeiro", icon: "M4 19V5m0 14h16M8 15v-4m4 4V8m4 7v-6" },
-  { href: "/admin/alunos", label: "Alunos", icon: "M16 19v-1a4 4 0 0 0-8 0v1m4-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6" },
+  { href: "/admin/alunos", lessons: true, label: "Alunos", icon: "M16 19v-1a4 4 0 0 0-8 0v1m4-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6" },
   { href: "/admin/pedidos", label: "Pedidos", icon: "M6 8h12l-1 12H7zM9 8V7a3 3 0 0 1 6 0v1" },
   { href: "/admin/contatos", label: "Contatos", icon: "M4 5.5h16v10H11l-4.5 4v-4H4z" },
   { href: "/admin/produtos", label: "Produtos", icon: "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" },
-  { href: "/admin/planos", label: "Planos das aulas", icon: "M4 7h16M4 12h16M4 17h10" },
-  { href: "/admin/aulas", label: "Aulas", icon: "M5 4v16l14-8z" },
+  { href: "/admin/planos", lessons: true, label: "Planos das aulas", icon: "M4 7h16M4 12h16M4 17h10" },
+  { href: "/admin/aulas", lessons: true, label: "Aulas", icon: "M5 4v16l14-8z" },
   { href: "/admin/integracoes", label: "Integrações · Bipa", icon: "M9 7H7a5 5 0 0 0 0 10h2m6-10h2a5 5 0 0 1 0 10h-2M8 12h8" },
   { href: "/admin/eventos", label: "Eventos", icon: "M12 8v4l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18" },
-];
+].filter((n) => LESSONS || !n.lessons);
 
 const AdminCtx = createContext<User | null>(null);
 export const useAdmin = () => useContext(AdminCtx);

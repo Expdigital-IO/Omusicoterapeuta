@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LESSONS } from "@/lib/features";
 import { PixQr } from "@/components/pix-qr";
 import { AccountSettings } from "@/components/account-settings";
 import { api, ApiError, brl, fmtDate, INTERVAL, type SubView } from "@/lib/api";
@@ -15,7 +16,13 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 };
 const PAY: Record<string, string> = { PAID: "Pago", PENDING: "Aguardando", SCHEDULED: "Agendado", FAILED: "Falhou", CANCELED: "Cancelado", EXPIRED: "Expirado" };
 
+/** Sem as aulas online, a conta e so do Guilherme: dados, senha e privacidade. */
 export default function Account() {
+  if (!LESSONS) return <div className="py-12"><h1 className="font-display text-4xl">Minha conta</h1><AccountSettings /></div>;
+  return <StudentAccount />;
+}
+
+function StudentAccount() {
   const router = useRouter();
   const [v, setV] = useState<SubView | null>(null);
   const [busy, setBusy] = useState(false);

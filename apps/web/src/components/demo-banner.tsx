@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DEMO } from "@/lib/api";
+import { LESSONS } from "@/lib/features";
 
 /** Faixa do link de teste: explica que e demonstracao e da atalhos para cada visao. */
 export function DemoBanner() {
@@ -20,7 +21,7 @@ export function DemoBanner() {
         <p className="text-ink/80"><b className="text-sage">Versão de demonstração.</b> Dados fictícios, nenhum pagamento é real.</p>
         <div className="flex flex-wrap gap-2">
           <button className="rounded-full border border-ink/15 px-3 py-1 hover:border-sage hover:text-sage" onClick={() => go("ADMIN", "/admin")}>Ver painel do Guilherme</button>
-          <button className="rounded-full border border-ink/15 px-3 py-1 hover:border-sage hover:text-sage" onClick={() => go("STUDENT", "/minha-conta")}>Entrar como aluno</button>
+          {LESSONS && <button className="rounded-full border border-ink/15 px-3 py-1 hover:border-sage hover:text-sage" onClick={() => go("STUDENT", "/minha-conta")}>Entrar como aluno</button>}
           <button className="rounded-full px-3 py-1 text-ink/55 hover:text-ink" onClick={() => go(null, "/")}>Recomeçar</button>
         </div>
         <button className="ml-auto text-ink/40 hover:text-ink" aria-label="Fechar aviso" onClick={() => setOpen(false)}>✕</button>

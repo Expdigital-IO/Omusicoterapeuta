@@ -29,6 +29,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
   };
 
   app.post("/signup", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (req, reply) => {
+    if (!app.deps.env.LESSONS) throw new AppError(403, "signup_closed", "Para contratar um atendimento não é preciso criar conta.");
     const body = signupSchema.parse(req.body);
     const { db } = app.deps;
     const [exists] = await db.select({ id: users.id }).from(users).where(eq(sql`lower(${users.email})`, body.email));

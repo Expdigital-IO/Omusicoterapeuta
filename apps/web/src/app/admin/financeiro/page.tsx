@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { RevenueBars } from "@/components/admin/bar-chart";
 import { Badge, PAY_KIND, PAY_STATUS, PageTitle, Stat } from "@/components/admin/shell";
 import { api, downloadHref, brl, fmtDate, INTERVAL } from "@/lib/api";
+import { LESSONS } from "@/lib/features";
 import type { Finance, PaymentRow } from "@/lib/admin-types";
 
 export default function FinancePage() {
@@ -26,12 +27,12 @@ export default function FinancePage() {
       <PageTitle title="Financeiro" sub="Valores brutos recebidos via Pix (antes de tarifas da Bipa)"
         actions={<>
           <a className="btn-ghost !py-2 text-sm" href={downloadHref(`/api/admin/finance/payments.csv?${qs()}`)} download="pagamentos.csv">Exportar pagamentos (CSV)</a>
-          <a className="btn-ghost !py-2 text-sm" href={downloadHref("/api/admin/finance/subscribers.csv")} download="assinantes.csv">Exportar assinantes (CSV)</a>
+          {LESSONS && <a className="btn-ghost !py-2 text-sm" href={downloadHref("/api/admin/finance/subscribers.csv")} download="assinantes.csv">Exportar assinantes (CSV)</a>}
         </>} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Receita recorrente mensal (MRR)" value={brl(fin.mrrCents)} hint={`Anualizada: ${brl(fin.arrCents)}`} />
-        <Stat label="Recebido este mês" value={brl(fin.currentMonthCents)} hint={fin.orders.monthCount ? `${brl(fin.orders.monthCents)} de atendimentos` : `Mês anterior: ${brl(fin.previousMonthCents)}`} />
+        <Stat label="Recebido este mês" value={brl(fin.currentMonthCents)} hint={LESSONS && fin.orders.monthCount ? `${brl(fin.orders.monthCents)} de atendimentos` : `Mês anterior: ${brl(fin.previousMonthCents)}`} />
         <Stat label="Previsão 30 / 90 dias" value={brl(fin.forecast30Cents)} hint={`90 dias: ${brl(fin.forecast90Cents)}`} />
         <Stat label="Ticket médio" value={brl(fin.averageTicketCents)} hint={`no período de ${months} meses`} />
       </div>
@@ -48,7 +49,7 @@ export default function FinancePage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="card">
-          <h2 className="mb-4 font-medium">Receita por plano</h2>
+          <h2 className="mb-4 font-medium">{LESSONS ? "Receita por plano" : "Contratos mensais por atendimento"}</h2>
           {fin.byPlan.length ? (
             <ul className="space-y-4">
               {fin.byPlan.map((p) => {
@@ -64,13 +65,13 @@ export default function FinancePage() {
           ) : <p className="text-sm text-ink/45">Nada recorrente ativo ainda.</p>}
         </div>
         <div className="card">
-          <h2 className="mb-4 font-medium">Saúde da base</h2>
+          <h2 className="mb-4 font-medium">{LESSONS ? "Saúde da base" : "Contratos mensais"}</h2>
           <dl className="grid grid-cols-2 gap-4 text-sm">
-            <div><dt className="text-ink/50">Ativas</dt><dd className="font-display text-2xl">{fin.activeCount}</dd></div>
-            <div><dt className="text-ink/50">Inadimplentes</dt><dd className="font-display text-2xl text-clay">{fin.pastDue.count}</dd></div>
-            <div><dt className="text-ink/50">Novas no mês</dt><dd className="font-display text-2xl">{fin.thisMonth.newSubscriptions}</dd></div>
+            <div><dt className="text-ink/50">{LESSONS ? "Ativas" : "Ativos"}</dt><dd className="font-display text-2xl">{fin.activeCount}</dd></div>
+            <div><dt className="text-ink/50">{LESSONS ? "Inadimplentes" : "Renovação não paga"}</dt><dd className="font-display text-2xl text-clay">{fin.pastDue.count}</dd></div>
+            <div><dt className="text-ink/50">{LESSONS ? "Novas no mês" : "Novos no mês"}</dt><dd className="font-display text-2xl">{fin.thisMonth.newSubscriptions}</dd></div>
             <div><dt className="text-ink/50">Cancelamentos no mês</dt><dd className="font-display text-2xl">{fin.thisMonth.cancellations}</dd></div>
-            <div className="col-span-2"><dt className="text-ink/50">Receita em risco (inadimplentes)</dt><dd className="font-display text-2xl">{brl(fin.pastDue.mrrAtRiskCents)}/mês</dd></div>
+            <div className="col-span-2"><dt className="text-ink/50">Receita em risco{LESSONS && " (inadimplentes)"}</dt><dd className="font-display text-2xl">{brl(fin.pastDue.mrrAtRiskCents)}/mês</dd></div>
           </dl>
         </div>
       </div>
@@ -89,7 +90,7 @@ export default function FinancePage() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="text-ink/45"><tr><th className="py-2 font-normal">Data</th><th className="font-normal">Cliente</th><th className="font-normal">Plano ou atendimento</th><th className="font-normal">Tipo</th><th className="font-normal">Status</th><th className="text-right font-normal">Valor</th></tr></thead>
+            <thead className="text-ink/45"><tr><th className="py-2 font-normal">Data</th><th className="font-normal">Cliente</th><th className="font-normal">{LESSONS ? "Plano ou atendimento" : "Atendimento"}</th><th className="font-normal">Tipo</th><th className="font-normal">Status</th><th className="text-right font-normal">Valor</th></tr></thead>
             <tbody>
               {pays.map((p) => (
                 <tr key={p.id} className="border-t border-ink/5">
@@ -106,7 +107,7 @@ export default function FinancePage() {
           </table>
         </div>
       </div>
-      <p className="mt-4 text-xs text-ink/40">Intervalos: {Object.values(INTERVAL).map((i) => i.label).join(", ")}. A previsão soma as renovações automáticas das aulas e dos atendimentos mensais que vencem no período.</p>
+      <p className="mt-4 text-xs text-ink/40">{LESSONS ? `Intervalos: ${Object.values(INTERVAL).map((i) => i.label).join(", ")}. A previsão soma as renovações automáticas das aulas e dos atendimentos mensais que vencem no período.` : "A receita recorrente e a previsão contam só os contratos mensais, que renovam sozinhos. Trimestral, semestral e encontros avulsos entram quando são pagos."}</p>
     </>
   );
 }

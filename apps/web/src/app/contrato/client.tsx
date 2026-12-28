@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { LESSONS } from "@/lib/features";
 import { api, ApiError, brl, DEMO, fmtDate } from "@/lib/api";
 import { contractToken } from "@/lib/contract";
 
@@ -137,7 +138,7 @@ function AskLink({ error }: { error: string | null }) {
           <button className="btn-primary w-full" disabled={busy}>{busy ? "Enviando..." : "Receber o link"}</button>
         </form>
       )}
-      <p className="mt-6 text-sm text-ink/55">Você também pode cancelar o Pix Automático no app do seu banco. A assinatura das aulas fica em <Link href="/minha-conta" className="text-sage underline">Minha conta</Link>.</p>
+      <p className="mt-6 text-sm text-ink/55">Você também pode cancelar o Pix Automático no app do seu banco.{LESSONS && <> A assinatura das aulas fica em <Link href="/minha-conta" className="text-sage underline">Minha conta</Link>.</>}</p>
     </Box>
   );
 }

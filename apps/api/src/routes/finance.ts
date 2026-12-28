@@ -58,7 +58,7 @@ export const financeRoutes: FastifyPluginAsync = async (app) => {
     const contracts = await db.select().from(orders).where(eq(orders.autoRenew, true));
     const recurring = [
       ...subs.map(({ s, planName }) => ({ plan: planName, status: s.status, interval: s.interval, priceCents: s.priceCents, nextOn: s.currentPeriodEnd, canceledAt: s.canceledAt })),
-      ...contracts.map((o) => ({ plan: "Atendimentos mensais", status: o.renewalStatus, interval: "MONTHLY" as const, priceCents: o.amountCents, nextOn: o.nextChargeOn, canceledAt: o.canceledAt })),
+      ...contracts.map((o) => ({ plan: o.productName, status: o.renewalStatus, interval: "MONTHLY" as const, priceCents: o.amountCents, nextOn: o.nextChargeOn, canceledAt: o.canceledAt })),
     ];
     const live = recurring.filter((r) => r.status === "ACTIVE" || r.status === "PAST_DUE");
     const perMonth = (list: typeof live) => list.reduce((acc, r) => acc + r.priceCents / INTERVAL_MONTHS[r.interval], 0);
@@ -74,9 +74,15 @@ export const financeRoutes: FastifyPluginAsync = async (app) => {
     const pastDue = live.filter((r) => r.status === "PAST_DUE");
     const monthStart = `${t.slice(0, 7)}-01`;
     const canceledThisMonth = recurring.filter((r) => r.canceledAt && r.canceledAt.toISOString().slice(0, 10) >= monthStart).length;
-    const newThisMonth = subs.filter(({ s }) => s.status !== "PENDING" && s.status !== "EXPIRED" && s.createdAt.toISOString().slice(0, 10) >= monthStart).length;
-    const abandoned = subs.filter(({ s }) => s.status === "EXPIRED" && !s.currentPeriodEnd).length;
-    const converted = subs.filter(({ s }) => s.currentPeriodEnd).length;
+    const newThisMonth = subs.filter(({ s }) => s.status !== "PENDING" && s.status !== "EXPIRED" && s.createdAt.toISOString().slice(0, 10) >= monthStart).length
+      + contracts.filter((o) => o.paidAt && todayBrasilia(o.paidAt) >= monthStart).length;
+    // Conversao: de cada QR gerado, quantos foram pagos (aulas e atendimentos)
+    const [checkout] = await db.select({
+      paid: sql<number>`count(*) filter (where ${orders.status} = 'PAID')::int`,
+      lost: sql<number>`count(*) filter (where ${orders.status} = 'EXPIRED')::int`,
+    }).from(orders);
+    const abandoned = subs.filter(({ s }) => s.status === "EXPIRED" && !s.currentPeriodEnd).length + checkout!.lost;
+    const converted = subs.filter(({ s }) => s.currentPeriodEnd).length + checkout!.paid;
 
     const byPlan = Object.values(live.reduce<Record<string, { plan: string; interval: string; count: number; mrrCents: number }>>((acc, r) => {
       acc[r.plan] ??= { plan: r.plan, interval: r.interval, count: 0, mrrCents: 0 };
@@ -172,7 +178,7 @@ export const financeRoutes: FastifyPluginAsync = async (app) => {
     const rows = await listPayments({ ...paymentQuery.parse(req.query), limit: 5000 });
     const csv = toCsv(rows.map((p) => ({
       data: (p.paidAt ?? p.createdAt).toISOString().slice(0, 10),
-      aluno: p.student.name, email: p.student.email, plano: p.plan,
+      cliente: p.student.name, email: p.student.email, atendimento: p.plan,
       tipo: KIND[p.kind] ?? p.kind, status: STATUS[p.status] ?? p.status,
       valor: (p.amountCents / 100).toFixed(2).replace(".", ","),
       vencimento: p.dueOn ?? "", periodo_inicio: p.periodStart ?? "", periodo_fim: p.periodEnd ?? "",

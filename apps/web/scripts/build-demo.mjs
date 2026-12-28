@@ -8,7 +8,7 @@ const env = { ...process.env, NEXT_PUBLIC_DEMO: "1" };
 
 // Arquivos de exemplo para os botoes de download (so existem no build de demonstracao)
 mkdirSync("public/demo", { recursive: true });
-writeFileSync("public/demo/pagamentos.csv", fx["csv:payments"]);
+writeFileSync("public/demo/pagamentos.csv", process.env.NEXT_PUBLIC_LESSONS === "1" ? fx["csv:payments"] : fx["csv:orders"]);
 writeFileSync("public/demo/assinantes.csv", fx["csv:subscribers"]);
 writeFileSync("public/demo/meus-dados.json", JSON.stringify({ aviso: "Exemplo da exportacao de dados (LGPD) na demonstracao." }, null, 2));
 

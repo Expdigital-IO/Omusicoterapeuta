@@ -10,11 +10,11 @@ venda de atendimentos por Pix, renovação automática do atendimento mensal com
 3. **Cartão de crédito**: a Bipa não tem. Se as vendas pedirem, adicionar Asaas/Pagar.me/Stripe só para cartão.
 4. **Fim do contrato trimestral e semestral**: avisar o Guilherme e o cliente quando o período estiver acabando, com o link
    de Pix pronto. Serve também para gerar o Pix de uma proposta fechada (coro, consultoria).
-   No plano anual das aulas, avisar 30 dias antes de renovar: o PL 4734/2024, aprovado na Câmara em 08/12/2026 e ainda
+   Se as aulas voltarem, avisar 30 dias antes de renovar o plano anual: o PL 4734/2024, aprovado na Câmara em 08/12/2026 e ainda
    no Senado, exige esse aviso em contratos de 12 meses ou mais.
 5. **Agenda online**: o cliente escolhe o horário logo depois de pagar, em vez de combinar pelo WhatsApp, com o Guilherme (Cal.com ou Google Calendar).
 6. **Cupom / primeiro mês com desconto** (o Pix Automático permite o 1º Pix com valor diferente).
 7. **Troca de plano** (mensal → anual) com nova autorização no banco.
-8. **Progresso do aluno** (aulas concluídas, trilhas) e certificado.
+8. **Se as aulas voltarem (LESSONS=1): progresso do aluno** (aulas concluídas, trilhas) e certificado.
 9. **Comunidade**: link de grupo de WhatsApp liberado só para assinantes ativos.
 10. **Nota fiscal de serviço** automática (ex.: eNotas, Focus NFe) a cada pagamento.

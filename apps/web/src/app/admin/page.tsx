@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { RevenueBars } from "@/components/admin/bar-chart";
 import { Badge, Notice, PAY_KIND, PAY_STATUS, PageTitle, Stat, useAdmin } from "@/components/admin/shell";
 import { api, brl, fmtDate } from "@/lib/api";
+import { LESSONS } from "@/lib/features";
 import type { BipaView, Dash, Finance, PaymentRow } from "@/lib/admin-types";
 
 export default function Overview() {
@@ -57,12 +58,12 @@ export default function Overview() {
         </Link>
       )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Receita recorrente mensal" value={brl(fin.mrrCents)} hint={`${fin.activeCount} ${fin.activeCount === 1 ? "pagamento recorrente" : "pagamentos recorrentes"}`} />
+        <Stat label="Receita recorrente mensal" value={brl(fin.mrrCents)} hint={LESSONS ? `${fin.activeCount} ${fin.activeCount === 1 ? "pagamento recorrente" : "pagamentos recorrentes"}` : `${fin.activeCount} ${fin.activeCount === 1 ? "contrato mensal" : "contratos mensais"}`} />
         <Stat label="Recebido este mês" value={brl(fin.currentMonthCents)}
           hint={fin.growthPercent === null ? "primeiro mês" : `${fin.growthPercent >= 0 ? "+" : ""}${fin.growthPercent}% vs mês anterior`}
           tone={fin.growthPercent === null ? undefined : fin.growthPercent >= 0 ? "good" : "bad"} />
         <Stat label="Previsto próximos 30 dias" value={brl(fin.forecast30Cents)} hint="renovações automáticas" />
-        <Stat label="Inadimplentes" value={fin.pastDue.count} hint={fin.pastDue.count ? `${brl(fin.pastDue.mrrAtRiskCents)}/mês em risco` : "tudo em dia"} tone={fin.pastDue.count ? "bad" : "good"} />
+        <Stat label={LESSONS ? "Inadimplentes" : "Renovações não pagas"} value={fin.pastDue.count} hint={fin.pastDue.count ? `${brl(fin.pastDue.mrrAtRiskCents)}/mês em risco` : "tudo em dia"} tone={fin.pastDue.count ? "bad" : "good"} />
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="card">
@@ -83,7 +84,7 @@ export default function Overview() {
         </div>
       </div>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Novas assinaturas no mês" value={fin.thisMonth.newSubscriptions} />
+        <Stat label={LESSONS ? "Novas assinaturas no mês" : "Novos contratos mensais no mês"} value={fin.thisMonth.newSubscriptions} />
         <Stat label="Cancelamentos no mês" value={fin.thisMonth.cancellations} />
         <Stat label="Aguardando Pix" value={dash.pending} hint="checkouts abertos" />
         <Stat label="Conversão do checkout" value={fin.checkoutConversionPercent === null ? "-" : `${fin.checkoutConversionPercent}%`} hint="QR gerado → pago" />

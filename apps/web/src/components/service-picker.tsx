@@ -79,8 +79,35 @@ export function ServicePicker({ products: initial, service }: { products: Public
   );
 }
 
+/** Seletor da pagina principal: servico, formato e contrato no mesmo card. So entra o que esta a venda. */
+export function HomePicker({ products: initial }: { products: PublicProduct[] }) {
+  const [products, setProducts] = useState(initial);
+  useEffect(() => { if (DEMO) void api<{ products: PublicProduct[] }>("/products").then((r) => setProducts(r.products)); }, []);
+  const services = SERVICES.filter((s) => products.some((p) => p.service === s.key && priced(p).length > 0));
+  const [chosen, setChosen] = useState<string>();
+  const service = services.find((s) => s.key === chosen)?.key ?? services[0]?.key ?? UNSURE.key;
+  return (
+    <Card key={service} service={service} products={products.filter((p) => p.service === service && priced(p).length > 0)}>
+      {services.length > 1 && (
+        <div role="group" aria-label="Escolha o serviço" className="mb-6 grid gap-2" style={{ gridTemplateColumns: `repeat(${services.length}, minmax(0, 1fr))` }}>
+          {services.map((s) => {
+            const on = s.key === service;
+            return (
+              <button key={s.key} aria-pressed={on} onClick={() => setChosen(s.key)}
+                className={`group flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 py-2.5 text-center text-xs leading-tight font-medium transition duration-300 sm:text-[13px] ${on ? "border-sage/60 bg-sage/10 text-ink" : "border-ink/10 text-ink/60 hover:-translate-y-0.5 hover:border-sage/35 hover:text-ink"}`}>
+                <span className={`transition [&_svg]:h-5 [&_svg]:w-5 ${on ? "text-sage" : "text-ink/45 group-hover:text-sage"}`}><ServiceIcon name={s.key} /></span>
+                {s.tab ?? s.title}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 /** Mesmo desenho do seletor de planos. Sem preco no site, o card vira a conversa com o Guilherme. */
-function Card({ service, products }: { service: string; products: PublicProduct[] }) {
+function Card({ service, products, children }: { service: string; products: PublicProduct[]; children?: React.ReactNode }) {
   const [talk, setTalk] = useState(false);
   const [slug, setSlug] = useState<string>();
   const [kind, setKind] = useState<string>("MONTHLY");
@@ -91,6 +118,7 @@ function Card({ service, products }: { service: string; products: PublicProduct[
     <div className="relative">
       <div aria-hidden className="absolute -inset-x-4 -inset-y-6 -z-10 rounded-[3rem] bg-sage/20 blur-3xl sm:-inset-6" style={{ animation: "glow 6s ease-in-out infinite" }} />
       <div className="rounded-[2rem] border border-ink/10 bg-surface/80 p-6 backdrop-blur-xl sm:p-8">
+        {children}
         {buying
           ? <Buy products={products} product={product} kind={kind} onProduct={setSlug} onKind={setKind} onTalk={() => setTalk(true)} />
           : <LeadForm service={service} product={product} onBack={product ? () => setTalk(false) : undefined} />}

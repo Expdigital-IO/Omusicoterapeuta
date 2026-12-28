@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Notice, PageTitle } from "@/components/admin/shell";
 import { api } from "@/lib/api";
+import { LESSONS } from "@/lib/features";
 import type { BipaView } from "@/lib/admin-types";
 
 export default function Integrations() {
@@ -58,8 +59,8 @@ export default function Integrations() {
               <fieldset>
                 <legend className="label">Forma de cobrança recorrente</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <Radio name="billingMode" value="pix_automatico" checked={b.billingMode === "pix_automatico"} title="Pix Automático" desc="O cliente autoriza uma vez e a Bipa debita todo ciclo: aulas e atendimentos mensais. Recomendado." />
-                  <Radio name="billingMode" value="pix_cobranca" checked={b.billingMode === "pix_cobranca"} title="Pix por ciclo" desc="Aulas: um QR por e-mail a cada renovação. Atendimento mensal: Pix único, sem renovar. Use se o Pix Automático for recusado." />
+                  <Radio name="billingMode" value="pix_automatico" checked={b.billingMode === "pix_automatico"} title="Pix Automático" desc={LESSONS ? "O cliente autoriza uma vez e a Bipa debita todo ciclo: aulas e atendimentos mensais. Recomendado." : "O cliente autoriza uma vez e a Bipa debita o contrato mensal todo mês. Recomendado."} />
+                  <Radio name="billingMode" value="pix_cobranca" checked={b.billingMode === "pix_cobranca"} title={LESSONS ? "Pix por ciclo" : "Pix comum"} desc={LESSONS ? "Aulas: um QR por e-mail a cada renovação. Atendimento mensal: Pix único, sem renovar. Use se o Pix Automático for recusado." : "O contrato mensal vira um Pix único, sem renovar sozinho. Use se o Pix Automático for recusado."} />
                 </div>
               </fieldset>
               <div className="flex flex-wrap gap-2">
@@ -117,7 +118,7 @@ export default function Integrations() {
             <h2 className="font-medium">Antes de ativar, confira</h2>
             <ul className="mt-3 space-y-2 text-ink/70">
               <li>· A conta Bipa tem uma <b>chave Pix</b> cadastrada (sem ela não sai QR Code).</li>
-              <li>· O CNPJ tem <b>mais de 6 meses</b> (regra do Banco Central para Pix Automático). Se não tiver, use “Pix por ciclo”.</li>
+              <li>· O CNPJ tem <b>mais de 6 meses</b> (regra do Banco Central para Pix Automático). Se não tiver, use “{LESSONS ? "Pix por ciclo" : "Pix comum"}”.</li>
               <li>· Faça uma compra real de teste: crie um produto mensal de R$ 1,00 em Produtos, pague com o seu CPF, cancele pelo link do e-mail e tire o produto do ar.</li>
             </ul>
           </section>

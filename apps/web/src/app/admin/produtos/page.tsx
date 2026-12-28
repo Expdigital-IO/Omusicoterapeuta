@@ -5,6 +5,7 @@ import { Notice, PageTitle } from "@/components/admin/shell";
 import { api, brl, DEMO } from "@/lib/api";
 import { CONTRACT_MONTHS, CONTRACT_SESSIONS, contractDiscount, contractPerSession, OPTION_KINDS, OPTION_LABEL, parsePrice, UNIT_LABEL, type AdminProduct, type OptionKind, type PriceUnit } from "@/lib/products";
 import { SERVICES } from "@/lib/services";
+import { LESSONS } from "@/lib/features";
 
 type Row = { kind: OptionKind; price: string; unit: PriceUnit | ""; sessions: string; showPrice: boolean };
 const toRows = (p: AdminProduct): Row[] => p.options.map((o) => ({
@@ -33,7 +34,7 @@ export default function Products() {
   const missing = (products ?? []).filter((p) => p.active && p.options.some((o) => o.priceCents === null)).length;
   return (
     <>
-      <PageTitle title="Produtos" sub="Atendimentos do Guilherme, separados dos planos de aula online" />
+      <PageTitle title="Produtos" sub={LESSONS ? "Atendimentos do Guilherme, separados dos planos de aula online" : "Os atendimentos do Guilherme, com o preço e o que está à venda no site"} />
       <div className="mb-6 space-y-3">
         <Notice>Com “À venda no site” ligado, o preço aparece e a pessoa paga por Pix na hora. Desligado, o site leva para “Fale com o Guilherme” e o valor não sai do painel.</Notice>
         {DEMO && <Notice>Este link é público, então os valores do coro para empresas e da consultoria ficaram de fora da demonstração. Os números que você digitar aqui ficam só no seu navegador.</Notice>}

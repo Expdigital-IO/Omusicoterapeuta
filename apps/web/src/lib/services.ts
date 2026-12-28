@@ -7,9 +7,13 @@ export type Service = {
   short: string;
   text: string[];
   highlight?: string;
+  /** nome curto, para o seletor da pagina principal */
+  tab?: string;
+  /** fora do site (nao esta no detalhamento final do Guilherme). Apague a linha para voltar a mostrar. */
+  hidden?: boolean;
 };
 
-export const SERVICES: Service[] = [
+const ALL: Service[] = [
   {
     key: "musicoterapia",
     title: "Musicoterapia",
@@ -34,6 +38,7 @@ export const SERVICES: Service[] = [
   },
   {
     key: "aba",
+    hidden: true,
     title: "Musicoterapia orientada a ABA",
     tag: "Autismo e neurodivergência",
     short: "Musicoterapia alinhada à Análise do Comportamento Aplicada, para o público neurodivergente.",
@@ -56,6 +61,7 @@ export const SERVICES: Service[] = [
   {
     key: "supervisao",
     title: "Supervisão em Musicoterapia",
+    tab: "Supervisão",
     tag: "Para profissionais",
     short: "Acompanhamento e orientação em casos clínicos e na prática profissional.",
     text: ["Acompanhamento e orientação do processo em casos clínicos e na prática profissional."],
@@ -69,6 +75,8 @@ export const SERVICES: Service[] = [
   },
 ];
 
+export const SERVICES = ALL.filter((s) => !s.hidden);
+
 export const UNSURE = { key: "nao-sei", title: "Ainda não sei, quero orientação" };
 
 export const CHOIR_AT_WORK = [
@@ -79,4 +87,4 @@ export const CHOIR_AT_WORK = [
 ];
 
 /** Nome do servico para o painel. */
-export const serviceTitle = (key: string) => (key === UNSURE.key ? "Quer orientação" : SERVICES.find((s) => s.key === key)?.title ?? key);
+export const serviceTitle = (key: string) => (key === UNSURE.key ? "Quer orientação" : ALL.find((s) => s.key === key)?.title ?? key);

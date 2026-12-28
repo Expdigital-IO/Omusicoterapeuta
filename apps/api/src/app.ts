@@ -119,9 +119,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   await app.register(webhookRoutes, { prefix: "/webhooks" });
   await app.register(async (api) => {
     await api.register(authRoutes, { prefix: "/auth" });
-    await api.register(planRoutes, { prefix: "/plans" });
-    await api.register(subscriptionRoutes, { prefix: "/subscriptions" });
-    await api.register(lessonRoutes, { prefix: "/lessons" });
+    // Sem as aulas nao ha planos, assinatura nem area de aulas. O painel e a cobranca de quem ja assinou continuam.
+    if (deps.env.LESSONS) {
+      await api.register(planRoutes, { prefix: "/plans" });
+      await api.register(subscriptionRoutes, { prefix: "/subscriptions" });
+      await api.register(lessonRoutes, { prefix: "/lessons" });
+    }
     await api.register(accountRoutes, { prefix: "/account" });
     await api.register(productRoutes, { prefix: "/products" });
     await api.register(leadRoutes, { prefix: "/leads" });

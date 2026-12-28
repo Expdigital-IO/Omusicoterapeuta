@@ -85,7 +85,7 @@ describe("atendimento mensal com Pix Automatico", () => {
     const fin = await admin("/finance/summary?months=6");
     expect(fin).toMatchObject({
       mrrCents: 100000, activeCount: 1, currentMonthCents: 200000, orders: { monthCents: 200000, monthCount: 2 },
-      byPlan: [{ plan: "Atendimentos mensais", interval: "MONTHLY", count: 1, mrrCents: 100000 }],
+      byPlan: [{ plan: "Musicoterapia individual", interval: "MONTHLY", count: 1, mrrCents: 100000 }],
       forecast30Cents: 0, forecast90Cents: 200000, // proxima em 28/02 e depois em 28/03
     });
     const list = (await admin("/finance/payments")).payments;

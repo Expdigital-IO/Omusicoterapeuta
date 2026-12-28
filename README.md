@@ -1,13 +1,17 @@
 # O Músico Terapeuta · Guilherme Camargo
 
-Plataforma de assinaturas de aulas de musicoterapia com cobrança recorrente via **Pix Automático** pela **Bipa**.
-Planos **mensal, trimestral e anual**, área do aluno com aulas, catálogo de **atendimentos** e painel de controle.
+Site e painel do Guilherme Camargo: venda de **atendimentos** (musicoterapia, iniciação musical e supervisão) por Pix pela **Bipa**, com o contrato mensal renovando sozinho pelo **Pix Automático**.
+Coro terapêutico e consultoria vão para “Falar com o Guilherme”.
+
+> **Aulas online por assinatura: desligadas desde 28/12/2026.** Planos, aula grátis, área do aluno e as telas do painel ligadas a isso
+> continuam no código, com os dados no banco. Para religar: `LESSONS=1` no `infra/.env` e novo deploy (em desenvolvimento, `LESSONS=1` na API e
+> `NEXT_PUBLIC_LESSONS=1` no site). O serviço “Musicoterapia orientada a ABA” também saiu de vista: `hidden` em `apps/web/src/lib/services.ts`.
 
 **O que tem**
 - Página de vendas em seção única (tema escuro) com seletor de plano e checkout Pix com QR que atualiza sozinho
 - Página `/atendimentos` no mesmo desenho do seletor de planos: escolha do serviço, compra por Pix em `/comprar/<produto>` (sem criar conta)
   e conversa com o Guilherme para o que não tem preço no site (coro para empresas, consultoria)
-- Área do aluno: aulas, assinatura, pagamentos, dados, senha, baixar/excluir dados (LGPD)
+- Área do aluno (só com as aulas ligadas): aulas, assinatura, pagamentos, dados, senha, baixar/excluir dados (LGPD)
 - Painel `/admin`: visão geral, **financeiro** (MRR, receita por mês, previsão, inadimplência, CSV), alunos,
   **pedidos** (atendimentos pagos, para agendar), **contatos**, **produtos** (atendimentos, à venda ou não no site), planos das aulas, aulas, **integração Bipa** (chave, teste, webhook, produção/simulação) e eventos
 - E-mails automáticos (boas-vindas, pagamento confirmado, renovação, falha, cancelamento, recuperar senha)
@@ -56,7 +60,7 @@ npm run products:import -w apps/api -- /caminho/honorarios.json   # {"slug-do-pr
 ## Testes
 
 ```bash
-npm test   # 63 testes: webhook (vetor oficial da Bipa), datas, ciclo da assinatura, renovação dos atendimentos, e-mails, senha, LGPD, financeiro, integração, produtos, compra de atendimento, contatos
+npm test   # 64 testes: webhook (vetor oficial da Bipa), datas, ciclo da assinatura, renovação dos atendimentos, e-mails, senha, LGPD, financeiro, integração, produtos, compra de atendimento, contatos
 ```
 
 ## Documentação

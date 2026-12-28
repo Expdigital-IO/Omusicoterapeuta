@@ -13,6 +13,8 @@ const schema = z.object({
   BIPA_WEBHOOK_SECRET: z.string().default(""),
   BILLING_MODE: z.enum(["pix_automatico", "pix_cobranca"]).default("pix_automatico"),
   GRACE_DAYS: z.coerce.number().int().min(0).default(5),
+  // Aulas online por assinatura. Desligadas desde 28/12/2026: o site vende so os atendimentos. LESSONS=1 religa.
+  LESSONS: z.string().default("").transform((v) => v === "1"),
   // E-mail transacional (https://resend.com). Sem chave, os e-mails so aparecem no log.
   RESEND_API_KEY: z.string().default(""),
   EMAIL_FROM: z.string().default("O Musico Terapeuta <contato@omusicoterapeuta.com.br>"),
