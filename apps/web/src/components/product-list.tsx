@@ -17,17 +17,12 @@ export function ProductList({ service, initial }: { service: string; initial: Pu
   return (
     <ul className="divide-y divide-ink/10 rounded-2xl border border-ink/10 bg-surface">
       {list.map((p) => (
-        <li key={p.slug} className="p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="font-medium">{p.name}</p>
-              {p.format && <p className="mt-0.5 text-sm text-ink/65">{p.format}</p>}
-            </div>
-            <Link href={`/atendimentos?servico=${service}&produto=${p.slug}#contato`} aria-label={`Pedir ${p.name}`} className="btn-ghost flex-none !px-4 !py-2 text-sm">
-              {p.options.some((o) => o.priceCents !== null) ? "Agendar" : "Solicitar proposta"}
-            </Link>
+        <li key={p.slug} className="grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0">
+            <p className="font-medium">{p.name}</p>
+            {p.format && <p className="mt-0.5 text-sm text-ink/65">{p.format}</p>}
           </div>
-          <ul className="mt-4 flex flex-wrap gap-2 text-sm">
+          <ul className="flex flex-wrap gap-2 text-sm sm:col-span-2">
             {p.options.map((o) => (
               <li key={o.kind} className={`rounded-full border px-3 py-1 ${o.priceCents !== null ? "border-sage/40 bg-sage/10 text-ink" : "border-ink/15 text-ink/70"}`}>
                 {OPTION_LABEL[o.kind]}
@@ -36,6 +31,9 @@ export function ProductList({ service, initial }: { service: string; initial: Pu
               </li>
             ))}
           </ul>
+          <Link href={`/atendimentos?servico=${service}&produto=${p.slug}#contato`} aria-label={`Pedir ${p.name}`} className="btn-ghost !px-4 !py-2 text-sm sm:col-start-2 sm:row-start-1 sm:self-start">
+            {p.options.some((o) => o.priceCents !== null) ? "Agendar" : "Solicitar proposta"}
+          </Link>
         </li>
       ))}
     </ul>

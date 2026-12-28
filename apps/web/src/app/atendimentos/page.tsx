@@ -70,7 +70,7 @@ export default async function ServicesPage() {
         <div className="mt-20 grid gap-6 lg:grid-cols-2">
           {professional.map((s) => (
             <article key={s.key} id={s.key} className="reveal flex scroll-mt-10 flex-col rounded-[2rem] border border-ink/10 p-6 sm:p-8">
-              {SERVICE_PHOTOS[s.key] && <Visual photo={SERVICE_PHOTOS[s.key]!} className="mb-7 aspect-[16/9]" />}
+              {SERVICE_PHOTOS[s.key] && <Visual photo={SERVICE_PHOTOS[s.key]!} className="mb-7 aspect-[4/3]" />}
               <ServiceText service={s} />
               <div className="mt-auto pt-8"><ProductList service={s.key} initial={products} /></div>
             </article>
@@ -129,7 +129,7 @@ function ServiceText({ service: s }: { service: Service }) {
 function Visual({ photo, className }: { photo: Photo; className: string }) {
   return (
     <div className={`relative overflow-hidden rounded-[2rem] border border-ink/10 ${className}`}>
-      <Image src={photo.src} alt={photo.alt} placeholder="blur" fill sizes="(min-width: 1024px) 530px, 95vw" className="object-cover" style={{ objectPosition: photo.position ?? "50% 25%" }} />
+      <Image src={photo.src} alt={photo.alt} placeholder="blur" fill sizes="(min-width: 1024px) 530px, 95vw" className="object-cover" style={{ objectPosition: photo.position ?? "50% 10%" }} />
     </div>
   );
 }
