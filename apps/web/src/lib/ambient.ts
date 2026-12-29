@@ -3,7 +3,7 @@ const SRC = new URL("../assets/som-ambiente.mp3", import.meta.url).href;
 
 const PAD = 1;            // segundos de sobra em cada ponta do arquivo
 const LOOP = 80;          // miolo que repete sem emenda
-const VOLUME = 0.35;      // bem baixo: por volta de -30 LUFS (um video comum fica em -14)
+const VOLUME = 0.08;      // so um fundo: por volta de -40 LUFS (um video comum fica em -14)
 const PULSE = 0.3;        // o volume respira entre 70% e 100%
 const PULSE_SECONDS = 10; // uma respiracao calma; tambem e a duracao de cada acorde
 
@@ -50,7 +50,7 @@ export class Ambient {
     this.onChange(true);
     try { await (this.loading ??= this.load(this.ctx!)); }
     catch { this.loading = null; this.wanted = false; this.onChange(false); return; }
-    if (this.wanted) this.ramp(VOLUME, 5);
+    if (this.wanted) this.ramp(VOLUME, 8);
   }
 
   /** So baixa o arquivo quando o som vai mesmo tocar. */
