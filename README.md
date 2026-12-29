@@ -16,7 +16,6 @@ Coro terapêutico e consultoria vão para “Falar com o Guilherme”.
   **pedidos** (atendimentos pagos, para agendar), **contatos**, **produtos** (atendimentos, à venda ou não no site), planos das aulas, aulas, **integração Bipa** (chave, teste, webhook, produção/simulação) e eventos
 - E-mails automáticos (boas-vindas, pagamento confirmado, renovação, falha, cancelamento, recuperar senha)
 - Meta Pixel + GA4 com banner de consentimento, botão de WhatsApp, termos e privacidade
-- Som ambiente nas páginas públicas (`apps/web/src/lib/ambient.ts`): música original gerada por `apps/web/scripts/som-ambiente.py`; volume, pulso e entrada são constantes no topo do arquivo. Não toca no painel nem na conta
 
 ```
 apps/api   Backend: Node 22 + Fastify 5 + Drizzle ORM + PostgreSQL, integração Bipa, webhooks e worker

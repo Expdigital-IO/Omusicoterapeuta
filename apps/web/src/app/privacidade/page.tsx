@@ -11,7 +11,7 @@ export default function Privacy() {
         <li><b>Pagamento:</b> {LESSONS ? "plano" : "atendimento"}, valores, datas e identificadores das transações Pix. Não recebemos dados da sua conta bancária além do que a Bipa informa.</li>
         <li><b>Compra de atendimento:</b> nome, WhatsApp, e-mail, atendimento escolhido e recado. No contrato mensal, também o CPF de quem paga: ele vai direto para a Bipa e não fica guardado no nosso sistema.</li>
         <li><b>Mensagem ao Guilherme:</b> nome, WhatsApp, serviço de interesse e mensagem.</li>
-        <li><b>Uso:</b> registros de acesso e, se você aceitar, cookies de análise e anúncios (Google Analytics e Meta). Se você ligar ou desligar o som do site, essa escolha fica salva só no seu navegador.</li>
+        <li><b>Uso:</b> registros de acesso e, se você aceitar, cookies de análise e anúncios (Google Analytics e Meta).</li>
       </ul>
       <h2>Para que usamos</h2>
       <ul>

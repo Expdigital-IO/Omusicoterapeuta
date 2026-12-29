@@ -31,7 +31,7 @@ export function Analytics() {
         </>
       )}
       {consent === null && (
-        <div role="dialog" aria-label="Cookies" data-cookies className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl bg-sand-dark p-4 text-sm ring-1 ring-ink/10 sm:flex-nowrap">
+        <div role="dialog" aria-label="Cookies" className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl bg-sand-dark p-4 text-sm ring-1 ring-ink/10 sm:flex-nowrap">
           <p className="text-ink/75">Usamos cookies para medir visitas e melhorar nossos anúncios. Veja a <a href={`${BASE}/privacidade`} className="text-sage underline">política de privacidade</a>.</p>
           <div className="flex flex-none gap-2">
             <button className="btn-ghost !px-4 !py-2" onClick={() => choose("no")}>Recusar</button>
