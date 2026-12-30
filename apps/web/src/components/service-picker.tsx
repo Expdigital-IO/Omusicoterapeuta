@@ -27,16 +27,16 @@ export function ServicePicker({ products: initial, service }: { products: Public
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-9">
-      <div className="anim-fadeup">
-        <p className="text-sm text-ink/55">Atendimentos com <span className="text-ink">Guilherme Camargo</span></p>
+      <div className="anim-fadeup relative z-10">
+        <p className="text-sm text-ink/70">Atendimentos com <span className="text-ink">Guilherme Camargo</span></p>
         <h1 className="mt-5 font-display text-4xl leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">Escolha o cuidado que faz sentido para você</h1>
         <div role="group" aria-label="Escolha o serviço" className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           {SERVICES.map((s) => {
             const on = s.key === service;
             return (
               <button key={s.key} aria-pressed={on} onClick={() => select(s.key)}
-                className={`group flex min-h-16 flex-col items-start gap-2.5 rounded-2xl border p-3.5 text-left text-sm leading-snug font-medium transition duration-300 sm:p-4 ${on ? "border-sage/60 bg-sage/10 text-ink" : "border-ink/10 bg-surface/60 text-ink/70 hover:-translate-y-0.5 hover:border-sage/35 hover:text-ink"}`}>
-                <span className={`transition [&_svg]:h-6 [&_svg]:w-6 ${on ? "text-sage" : "text-ink/45 group-hover:text-sage"}`}><ServiceIcon name={s.key} /></span>
+                className={`group flex min-h-16 flex-col items-start gap-2.5 rounded-2xl border p-3.5 text-left text-sm leading-snug font-medium transition duration-300 sm:p-4 ${on ? "border-sage/60 bg-mint/45 text-ink" : "border-ink/10 bg-surface/60 text-ink/80 hover:-translate-y-0.5 hover:border-sage/35 hover:text-ink"}`}>
+                <span className={`transition [&_svg]:h-6 [&_svg]:w-6 ${on ? "text-sage" : "text-ink/70 group-hover:text-sage"}`}><ServiceIcon name={s.key} /></span>
                 {s.title}
               </button>
             );
@@ -48,23 +48,23 @@ export function ServicePicker({ products: initial, service }: { products: Public
         <Card key={service} service={service} products={forSale} />
       </div>
 
-      <div className="anim-fadeup" style={{ animationDelay: ".25s" }}>
+      <div className="anim-fadeup relative z-10" style={{ animationDelay: ".25s" }}>
         {SERVICES.map((s) => (
           <div key={s.key} hidden={s.key !== service}>
             <h2 className="font-display text-2xl">{s.title}</h2>
             <p className="mt-1 text-sm text-sage">{s.tag}</p>
-            <div className="mt-4 max-w-prose space-y-3 text-ink/65">{s.text.map((t) => <p key={t}>{t}</p>)}</div>
+            <div className="mt-4 max-w-prose space-y-3 text-ink/75">{s.text.map((t) => <p key={t}>{t}</p>)}</div>
             {s.highlight && <p className="mt-4 border-l border-sage/40 pl-4 text-ink">{s.highlight}</p>}
             {s.key === "coro-terapeutico" && (
               <ul className="mt-7 grid gap-x-6 gap-y-5 sm:grid-cols-2">
-                {CHOIR_AT_WORK.map((b) => <li key={b.t} className="border-l border-sage/40 pl-4"><p className="font-medium">{b.t}</p><p className="mt-1 text-sm text-ink/55">{b.d}</p></li>)}
+                {CHOIR_AT_WORK.map((b) => <li key={b.t} className="border-l border-sage/40 pl-4"><p className="font-medium">{b.t}</p><p className="mt-1 text-sm text-ink/70">{b.d}</p></li>)}
               </ul>
             )}
           </div>
         ))}
-        <p hidden={service !== UNSURE.key} className="max-w-prose text-ink/65">Conte em poucas palavras o que você, sua família ou sua empresa procura. O Guilherme indica o melhor caminho.</p>
+        <p hidden={service !== UNSURE.key} className="max-w-prose text-ink/75">Conte em poucas palavras o que você, sua família ou sua empresa procura. O Guilherme indica o melhor caminho.</p>
         {forSale.length > 0 && (
-          <ol className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink/60">
+          <ol className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink/75">
             {steps.map((s, i) => (
               <li key={s} className="flex items-center gap-3">
                 <span className="grid h-7 w-7 place-items-center rounded-full border border-sage/40 text-xs text-sage">{i + 1}</span>{s}
@@ -73,7 +73,7 @@ export function ServicePicker({ products: initial, service }: { products: Public
             ))}
           </ol>
         )}
-        <p className="mt-8 max-w-prose text-xs text-ink/50">A musicoterapia soma ao acompanhamento médico e psicológico. Ela não substitui consultas nem tratamentos em andamento.</p>
+        <p className="mt-8 max-w-prose text-xs text-ink/70">A musicoterapia soma ao acompanhamento médico e psicológico. Ela não substitui consultas nem tratamentos em andamento.</p>
       </div>
     </div>
   );
@@ -94,8 +94,8 @@ export function HomePicker({ products: initial }: { products: PublicProduct[] })
             const on = s.key === service;
             return (
               <button key={s.key} aria-pressed={on} onClick={() => setChosen(s.key)}
-                className={`group flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 py-2.5 text-center text-xs leading-tight font-medium transition duration-300 sm:text-[13px] ${on ? "border-sage/60 bg-sage/10 text-ink" : "border-ink/10 text-ink/60 hover:-translate-y-0.5 hover:border-sage/35 hover:text-ink"}`}>
-                <span className={`transition [&_svg]:h-5 [&_svg]:w-5 ${on ? "text-sage" : "text-ink/45 group-hover:text-sage"}`}><ServiceIcon name={s.key} /></span>
+                className={`group flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 py-2.5 text-center text-xs leading-tight font-medium transition duration-300 sm:text-[13px] ${on ? "border-sage/60 bg-mint/45 text-ink" : "border-ink/10 text-ink/75 hover:-translate-y-0.5 hover:border-sage/35 hover:text-ink"}`}>
+                <span className={`transition [&_svg]:h-5 [&_svg]:w-5 ${on ? "text-sage" : "text-ink/70 group-hover:text-sage"}`}><ServiceIcon name={s.key} /></span>
                 {s.tab ?? s.title}
               </button>
             );
@@ -116,8 +116,8 @@ function Card({ service, products, children }: { service: string; products: Publ
 
   return (
     <div className="relative">
-      <div aria-hidden className="absolute -inset-x-4 -inset-y-6 -z-10 rounded-[3rem] bg-sage/20 blur-3xl sm:-inset-6" style={{ animation: "glow 6s ease-in-out infinite" }} />
-      <div className="rounded-[2rem] border border-ink/10 bg-surface/80 p-6 backdrop-blur-xl sm:p-8">
+      <div aria-hidden className="absolute -inset-x-4 -inset-y-6 -z-10 rounded-[3rem] bg-mint blur-3xl sm:-inset-6" style={{ animation: "glow 6s ease-in-out infinite" }} />
+      <div className="rounded-[2rem] border border-ink/10 bg-surface/90 p-6 shadow-[0_30px_70px_-45px_rgba(110,84,52,.55)] backdrop-blur-xl sm:p-8">
         {children}
         {buying
           ? <Buy products={products} product={product} kind={kind} onProduct={setSlug} onKind={setKind} onTalk={() => setTalk(true)} />
@@ -152,19 +152,19 @@ function Buy({ products, product, kind, onProduct, onKind, onTalk }: {
         <div className="mb-6 flex flex-wrap gap-x-6 gap-y-1 border-b border-ink/10" role="tablist" aria-label="Formato">
           {products.map((p, i) => (
             <button key={p.slug} role="tab" aria-selected={p.slug === product.slug} onClick={() => onProduct(p.slug)}
-              className={`-mb-px min-h-11 border-b-2 text-sm font-medium transition ${p.slug === product.slug ? "border-sage text-ink" : "border-transparent text-ink/50 hover:text-ink/80"}`}>{names[i]}</button>
+              className={`-mb-px min-h-11 border-b-2 text-sm font-medium transition ${p.slug === product.slug ? "border-sage text-ink" : "border-transparent text-ink/70 hover:text-ink/80"}`}>{names[i]}</button>
           ))}
         </div>
       )}
       {main.length > 1 && (
-        <div role="tablist" aria-label="Escolha o contrato" className="relative grid rounded-full bg-sand p-1 text-sm" style={{ gridTemplateColumns: `repeat(${main.length}, minmax(0, 1fr))` }}>
-          <span aria-hidden className="absolute inset-y-1 rounded-full bg-sand-dark ring-1 ring-ink/10 transition-all duration-300"
+        <div role="tablist" aria-label="Escolha o contrato" className="relative grid rounded-full bg-sand-dark p-1 text-sm" style={{ gridTemplateColumns: `repeat(${main.length}, minmax(0, 1fr))` }}>
+          <span aria-hidden className="absolute inset-y-1 rounded-full bg-surface shadow-sm ring-1 ring-ink/10 transition-all duration-300"
             style={{ width: `calc((100% - .5rem) / ${main.length})`, left: `calc(.25rem + ${main.indexOf(option)} * (100% - .5rem) / ${main.length})` }} />
           {main.map((o) => {
             const d = contractDiscount(all, o.kind);
             return (
               <button key={o.kind} role="tab" aria-selected={o === option} onClick={() => onKind(o.kind)}
-                className={`relative z-10 min-h-11 rounded-full px-1 font-medium transition ${o === option ? "text-ink" : "text-ink/50 hover:text-ink/80"}`}>
+                className={`relative z-10 min-h-11 rounded-full px-1 font-medium transition ${o === option ? "text-ink" : "text-ink/70 hover:text-ink/80"}`}>
                 {OPTION_LABEL[o.kind]}{d !== null && d > 0 && <span className="ml-1 hidden text-xs text-sage sm:inline">-{d}%</span>}
               </button>
             );
@@ -174,17 +174,17 @@ function Buy({ products, product, kind, onProduct, onKind, onTalk }: {
 
       <div key={`${product.slug}-${option.kind}`} className="anim-fadeup mt-7">
         <h2 className="font-display text-2xl">{product.name}</h2>
-        {product.format && <p className="mt-1 text-sm text-ink/55">{product.format}</p>}
+        {product.format && <p className="mt-1 text-sm text-ink/70">{product.format}</p>}
         <p className="mt-6 flex flex-wrap items-baseline gap-x-2">
           <span className="font-display text-5xl tracking-tight sm:text-6xl">{brl(option.priceCents)}</span>
-          <span className="text-ink/50">{[option.renews ? "por mês" : CONTRACT_PER[option.kind], unit].filter(Boolean).join(", ")}</span>
+          <span className="text-ink/70">{[option.renews ? "por mês" : CONTRACT_PER[option.kind], unit].filter(Boolean).join(", ")}</span>
         </p>
         <p className="mt-2 min-h-5 text-sm text-sage">{[per && `${brl(per.cents)} por sessão`, off !== null && off > 0 && `você economiza ${off}%`].filter(Boolean).join(" · ")}</p>
         <ul className="mt-6 space-y-3 text-sm">
           {checks.map((c) => (
             <li key={c} className="flex items-start gap-3">
               <svg viewBox="0 0 20 20" className="mt-0.5 h-4 w-4 flex-none text-sage" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden><path d="m4 10 4 4 8-8" /></svg>
-              <span className="text-ink/80">{c}</span>
+              <span className="text-ink/85">{c}</span>
             </li>
           ))}
         </ul>
@@ -193,11 +193,11 @@ function Buy({ products, product, kind, onProduct, onKind, onTalk }: {
       <Link href={href(option.kind)} className="btn-primary mt-8 w-full text-base">Contratar agora</Link>
       {entry.map((o) => (
         <Link key={o.kind} href={href(o.kind)} className="btn-ghost mt-3 w-full gap-1.5 !px-3 text-sm">
-          {OPTION_LABEL[o.kind]} <b className="font-medium text-sage">{brl(o.priceCents)}</b>{o.unit && <span className="text-ink/55">{UNIT_LABEL[o.unit]}</span>}
+          {OPTION_LABEL[o.kind]} <b className="font-medium text-sage">{brl(o.priceCents)}</b>{o.unit && <span className="text-ink/70">{UNIT_LABEL[o.unit]}</span>}
         </Link>
       ))}
-      <p className="mt-4 text-center text-xs text-ink/45">Pix pela Bipa · sem cartão ·{" "}
-        <button className="min-h-8 text-ink/70 underline decoration-sage/50 underline-offset-4 hover:text-ink" onClick={onTalk}>prefiro conversar antes</button>
+      <p className="mt-4 text-center text-xs text-ink/70">Pix pela Bipa · sem cartão ·{" "}
+        <button className="min-h-8 text-ink/80 underline decoration-sage/50 underline-offset-4 hover:text-ink" onClick={onTalk}>prefiro conversar antes</button>
       </p>
     </>
   );

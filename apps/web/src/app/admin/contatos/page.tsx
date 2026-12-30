@@ -39,7 +39,7 @@ export default function Leads() {
         <Chip on={!filter} onClick={() => setFilter("")}>Todos ({rows?.length ?? 0})</Chip>
         {STATUSES.map((s) => <Chip key={s} on={filter === s} onClick={() => setFilter(s)}>{LEAD_STATUS[s].label} ({count(s)})</Chip>)}
       </div>
-      {!rows && !error && <p className="animate-pulse text-ink/60">Carregando...</p>}
+      {!rows && !error && <p className="animate-pulse text-ink/75">Carregando...</p>}
       <ul className="space-y-4">
         {list.map((l) => {
           const first = l.name.split(" ")[0];
@@ -49,11 +49,11 @@ export default function Leads() {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-3"><p className="text-lg font-medium">{l.name}</p><Badge map={LEAD_STATUS} value={l.status} /></div>
                 <p className="mt-1 text-sm text-sage">{l.product ?? serviceTitle(l.service)}</p>
-                {l.message && <p className="mt-3 break-words whitespace-pre-wrap text-ink/75">{l.message}</p>}
-                <p className="mt-3 text-sm break-words text-ink/60">{l.phone}{l.email && ` · ${l.email}`} · {new Date(l.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</p>
+                {l.message && <p className="mt-3 break-words whitespace-pre-wrap text-ink/80">{l.message}</p>}
+                <p className="mt-3 text-sm break-words text-ink/75">{l.phone}{l.email && ` · ${l.email}`} · {new Date(l.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-4">
                   <a className="btn-primary !px-5 !py-2.5 text-sm" href={wa} target="_blank" rel="noreferrer" onClick={() => { if (l.status === "NEW") void patch(l, { status: "IN_PROGRESS" }); }}>Responder no WhatsApp</a>
-                  <button className="min-h-11 text-sm text-ink/55 hover:text-red-300" onClick={() => remove(l)}>Apagar</button>
+                  <button className="min-h-11 text-sm text-ink/70 hover:text-red-700" onClick={() => remove(l)}>Apagar</button>
                 </div>
               </div>
               <div className="space-y-3 text-sm">
@@ -70,11 +70,11 @@ export default function Leads() {
           );
         })}
       </ul>
-      {rows && !list.length && <p className="card py-12 text-center text-ink/60">{rows.length ? "Nenhum contato nesta situação." : "Nenhum contato ainda. Eles chegam pelo formulário da página Atendimentos."}</p>}
+      {rows && !list.length && <p className="card py-12 text-center text-ink/75">{rows.length ? "Nenhum contato nesta situação." : "Nenhum contato ainda. Eles chegam pelo formulário da página Atendimentos."}</p>}
     </>
   );
 }
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button aria-pressed={on} onClick={onClick} className={`min-h-10 rounded-full border px-4 transition ${on ? "border-sage/50 bg-sage/10 text-ink" : "border-ink/15 text-ink/65 hover:text-ink"}`}>{children}</button>;
+  return <button aria-pressed={on} onClick={onClick} className={`min-h-10 rounded-full border px-4 transition ${on ? "border-sage/50 bg-mint/45 text-ink" : "border-ink/15 text-ink/75 hover:text-ink"}`}>{children}</button>;
 }

@@ -23,7 +23,7 @@ export default function StudentDetail() {
     try { await fn(); setMsg({ tone: "ok", text: label }); await load(); }
     catch (e) { setMsg({ tone: "error", text: e instanceof Error ? e.message : "Erro" }); }
   };
-  if (!d) return <p className="animate-pulse text-ink/60">Carregando...</p>;
+  if (!d) return <p className="animate-pulse text-ink/75">Carregando...</p>;
   const s = d.student;
 
   return (
@@ -39,10 +39,10 @@ export default function StudentDetail() {
           <div key={x.id} className="card">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="font-medium">{x.plan} <span className="text-ink/45">· {brl(x.priceCents)} {INTERVAL[x.interval]?.per}</span></p>
-                <p className="mt-1 text-sm text-ink/55">Desde {fmtDate(x.createdAt)} · acesso até <b className="text-ink">{fmtDate(x.currentPeriodEnd)}</b> · {x.billingMode === "pix_automatico" ? "Pix Automático" : "Pix por ciclo"}</p>
-                {x.canceledAt && <p className="text-sm text-ink/55">Cancelada em {fmtDate(x.canceledAt)} por {({ STUDENT: "aluno", ADMIN: "admin", PAYER_BANK: "banco do aluno", BUSINESS: "conta Bipa" } as Record<string, string>)[x.canceledBy ?? ""] ?? x.canceledBy}</p>}
-                <p className="mt-1 font-mono text-xs text-ink/35">{x.reference}{x.bipaStatus && ` · Bipa: ${x.bipaStatus}`}</p>
+                <p className="font-medium">{x.plan} <span className="text-ink/70">· {brl(x.priceCents)} {INTERVAL[x.interval]?.per}</span></p>
+                <p className="mt-1 text-sm text-ink/70">Desde {fmtDate(x.createdAt)} · acesso até <b className="text-ink">{fmtDate(x.currentPeriodEnd)}</b> · {x.billingMode === "pix_automatico" ? "Pix Automático" : "Pix por ciclo"}</p>
+                {x.canceledAt && <p className="text-sm text-ink/70">Cancelada em {fmtDate(x.canceledAt)} por {({ STUDENT: "aluno", ADMIN: "admin", PAYER_BANK: "banco do aluno", BUSINESS: "conta Bipa" } as Record<string, string>)[x.canceledBy ?? ""] ?? x.canceledBy}</p>}
+                <p className="mt-1 font-mono text-xs text-ink/70">{x.reference}{x.bipaStatus && ` · Bipa: ${x.bipaStatus}`}</p>
               </div>
               <Badge map={SUB_STATUS} value={x.status} />
             </div>
@@ -53,7 +53,7 @@ export default function StudentDetail() {
                 <Btn danger onClick={() => { if (confirm("Cancelar esta assinatura? A Bipa para as cobranças e o aluno mantém o acesso até o fim do período pago.")) void act("Assinatura cancelada", () => api(`/admin/subscriptions/${x.id}/cancel`, { method: "POST" })); }}>Cancelar assinatura</Btn>
               )}
               {mock && <>
-                <span className="self-center text-ink/30">simular:</span>
+                <span className="self-center text-ink/70">simular:</span>
                 {[["authorize", "autorizou"], ["pay-charge", "pagou cobrança"], ["charge-settled", "renovou"], ["charge-failed", "falhou"], ["payer-cancel", "banco cancelou"]].map(([a, l]) => (
                   <Btn key={a} onClick={() => act(`Simulado: ${l}`, () => api(`/admin/mock/${x.id}/${a}`, { method: "POST" }))}>{l}</Btn>
                 ))}
@@ -61,29 +61,29 @@ export default function StudentDetail() {
             </div>
           </div>
         ))}
-        {!d.subscriptions.length && <p className="text-sm text-ink/45">Nunca assinou.</p>}
+        {!d.subscriptions.length && <p className="text-sm text-ink/70">Nunca assinou.</p>}
       </div>
 
       <h2 className="mb-3 mt-8 font-medium">Pagamentos</h2>
       <div className="card overflow-x-auto !p-0">
         <table className="w-full min-w-[560px] text-left text-sm">
-          <thead className="text-ink/45"><tr><th className="px-5 py-3 font-normal">Data</th><th className="font-normal">Tipo</th><th className="font-normal">Status</th><th className="font-normal">ID Pix</th><th className="pr-5 text-right font-normal">Valor</th></tr></thead>
+          <thead className="text-ink/70"><tr><th className="px-5 py-3 font-normal">Data</th><th className="font-normal">Tipo</th><th className="font-normal">Status</th><th className="font-normal">ID Pix</th><th className="pr-5 text-right font-normal">Valor</th></tr></thead>
           <tbody>
             {d.payments.map((p) => (
               <tr key={p.id} className="border-t border-ink/5">
                 <td className="px-5 py-2.5">{fmtDate(p.paidAt ?? p.dueOn)}</td><td>{PAY_KIND[p.kind]}</td><td><Badge map={PAY_STATUS} value={p.status} /></td>
-                <td className="font-mono text-xs text-ink/40">{p.endToEndId ?? "-"}</td><td className="pr-5 text-right">{brl(p.amountCents)}</td>
+                <td className="font-mono text-xs text-ink/70">{p.endToEndId ?? "-"}</td><td className="pr-5 text-right">{brl(p.amountCents)}</td>
               </tr>
             ))}
-            {!d.payments.length && <tr><td colSpan={5} className="py-8 text-center text-ink/45">Nenhum pagamento.</td></tr>}
+            {!d.payments.length && <tr><td colSpan={5} className="py-8 text-center text-ink/70">Nenhum pagamento.</td></tr>}
           </tbody>
         </table>
       </div>
-      <p className="mt-6 text-xs text-ink/40">Aceitou os termos em {fmtDate(s.acceptedTermsAt)} · {s.marketingOptIn ? "aceita" : "não aceita"} receber novidades.</p>
+      <p className="mt-6 text-xs text-ink/70">Aceitou os termos em {fmtDate(s.acceptedTermsAt)} · {s.marketingOptIn ? "aceita" : "não aceita"} receber novidades.</p>
     </>
   );
 }
 
 function Btn({ children, onClick, danger }: { children: React.ReactNode; onClick: () => void; danger?: boolean }) {
-  return <button onClick={onClick} className={`min-h-9 rounded-full px-3 ring-1 transition ${danger ? "text-red-300 ring-red-400/30 hover:bg-red-500/10" : "ring-ink/15 hover:bg-ink/5"}`}>{children}</button>;
+  return <button onClick={onClick} className={`min-h-9 rounded-full px-3 ring-1 transition ${danger ? "text-red-700 ring-red-400/30 hover:bg-red-500/10" : "ring-ink/15 hover:bg-ink/5"}`}>{children}</button>;
 }

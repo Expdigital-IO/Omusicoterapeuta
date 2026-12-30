@@ -1,26 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  /* tema escuro: sand = fundo, ink = texto, sage = destaque */
-  --color-ink: #ece7de;
-  --color-sand: #0b0e11;
-  --color-sand-dark: #1b2128;
-  --color-surface: #13171c;
-  --color-sage: #8fcfb4;
-  --color-sage-dark: #a9dcc6;
-  --color-clay: #e3a587;
+  /* tema claro, creme e pastel: sand = fundo, surface = cards, ink = texto, sage = destaque (le bem sobre o creme),
+     mint e peach = preenchimentos pastel, sem texto nessas cores */
+  --color-ink: #33291f;
+  --color-sand: #faf3e7;
+  --color-sand-dark: #f1e6d5;
+  --color-surface: #fffbf4;
+  --color-sage: #386b58;
+  --color-sage-dark: #2c5848;
+  --color-clay: #9c5136;
+  --color-mint: #cfe6d9;
+  --color-peach: #f8dcc8;
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
-html { color-scheme: dark; }
+html { color-scheme: light; }
 body { @apply bg-sand text-ink antialiased; overflow-x: clip; }
-::selection { background: #8fcfb455; }
+::selection { background: #cfe6d9; }
 
 @utility btn { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50; }
-@utility btn-primary { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50 bg-sage text-sand hover:bg-sage-dark shadow-[0_0_40px_-10px_#8fcfb4]; }
-@utility btn-ghost { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50 border border-ink/15 hover:bg-ink/5; }
-@utility card { @apply rounded-3xl bg-surface p-6 ring-1 ring-ink/10; }
+@utility btn-primary { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50 bg-sage text-sand hover:bg-sage-dark shadow-[0_14px_30px_-14px_rgba(56,107,88,.6)]; }
+@utility btn-ghost { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition disabled:opacity-50 border border-ink/20 hover:bg-ink/5; }
+@utility card { @apply rounded-3xl bg-surface p-6 ring-1 ring-ink/10 shadow-[0_18px_44px_-32px_rgba(110,84,52,.45)]; }
 @utility input { @apply w-full rounded-xl border border-ink/15 bg-sand px-4 py-3 outline-none focus:border-sage focus:ring-2 focus:ring-sage/20; }
 @utility label { @apply mb-1 block text-sm font-medium text-ink/80; }
 

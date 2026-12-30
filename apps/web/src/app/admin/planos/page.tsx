@@ -33,7 +33,7 @@ export default function Plans() {
       <div className="grid gap-6 xl:grid-cols-3">
         {plans.map((p) => (
           <form key={p.id} onSubmit={(e) => save(p, e)} className="card space-y-3 text-sm">
-            <div className="flex items-center justify-between"><span className="text-xs uppercase tracking-wide text-sage">{INTERVAL[p.interval]?.label}</span><span className="text-ink/45">atual: {brl(p.priceCents)}</span></div>
+            <div className="flex items-center justify-between"><span className="text-xs uppercase tracking-wide text-sage">{INTERVAL[p.interval]?.label}</span><span className="text-ink/70">atual: {brl(p.priceCents)}</span></div>
             <label className="block"><span className="label">Nome</span><input className="input" name="name" defaultValue={p.name} required /></label>
             <label className="block"><span className="label">Preço (R$)</span><input className="input" name="price" inputMode="decimal" defaultValue={(p.priceCents / 100).toFixed(2).replace(".", ",")} required /></label>
             <label className="block"><span className="label">Descrição curta</span><input className="input" name="description" defaultValue={p.description} /></label>

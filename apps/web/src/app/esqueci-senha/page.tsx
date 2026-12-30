@@ -19,7 +19,7 @@ export default function Forgot() {
           catch (err) { setSent(err instanceof Error ? err.message : "Erro"); }
           finally { setBusy(false); }
         }}>
-          <p className="text-sm text-ink/60">Informe o e-mail da sua conta. Enviaremos um link para criar uma nova senha.</p>
+          <p className="text-sm text-ink/75">Informe o e-mail da sua conta. Enviaremos um link para criar uma nova senha.</p>
           <div><label className="label" htmlFor="email">E-mail</label><input className="input" id="email" name="email" type="email" required autoComplete="email" /></div>
           <button className="btn-primary w-full" disabled={busy}>{busy ? "Enviando..." : "Enviar link"}</button>
         </form>

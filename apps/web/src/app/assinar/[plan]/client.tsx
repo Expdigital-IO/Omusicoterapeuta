@@ -34,7 +34,7 @@ export default function CheckoutPage() {
     return () => clearInterval(t);
   }, [subId, status]);
 
-  if (error) return <Box><p className="text-red-400">{error}</p><Link href="/#planos" className="btn-ghost mt-6">Voltar aos planos</Link></Box>;
+  if (error) return <Box><p className="text-red-700">{error}</p><Link href="/#planos" className="btn-ghost mt-6">Voltar aos planos</Link></Box>;
   if (!view?.subscription) return <Box><p className="animate-pulse">Gerando seu Pix...</p></Box>;
 
   const s = view.subscription;
@@ -44,7 +44,7 @@ export default function CheckoutPage() {
       <Box>
         <p className="text-5xl">🎶</p>
         <h1 className="mt-4 font-display text-3xl">Assinatura ativa!</h1>
-        <p className="mt-2 text-ink/70">Seu acesso está liberado até {fmtDate(s.currentPeriodEnd)}. A renovação acontece automaticamente.</p>
+        <p className="mt-2 text-ink/80">Seu acesso está liberado até {fmtDate(s.currentPeriodEnd)}. A renovação acontece automaticamente.</p>
         <Link href="/aulas" className="btn-primary mt-8">Ir para as aulas</Link>
       </Box>
     );
@@ -57,11 +57,11 @@ export default function CheckoutPage() {
   return (
     <Box>
       <p className="text-sm uppercase tracking-widest text-sage">{s.plan?.name}</p>
-      <h1 className="mt-2 font-display text-3xl">{brl(s.priceCents)} <span className="text-lg text-ink/50">{INTERVAL[s.interval]?.per}</span></h1>
+      <h1 className="mt-2 font-display text-3xl">{brl(s.priceCents)} <span className="text-lg text-ink/70">{INTERVAL[s.interval]?.per}</span></h1>
       <div className="mt-8">
         {s.checkout?.brcode ? <PixQr brcode={s.checkout.brcode} /> : <p className="animate-pulse py-24">Preparando o QR Code no banco...</p>}
       </div>
-      <ol className="mt-8 space-y-2 text-left text-sm text-ink/70">
+      <ol className="mt-8 space-y-2 text-left text-sm text-ink/80">
         <li>1. Abra o app do seu banco e escolha <b>Pix › Ler QR Code</b> (ou copia e cola).</li>
         {automatic ? (
           <>
@@ -77,7 +77,7 @@ export default function CheckoutPage() {
           Simular pagamento (demo)
         </button>
       )}
-      <p className="mt-6 text-xs text-ink/50">Esta página atualiza sozinha quando o pagamento for confirmado. QR válido até {fmtDate(s.checkout?.expiresAt)}.</p>
+      <p className="mt-6 text-xs text-ink/70">Esta página atualiza sozinha quando o pagamento for confirmado. QR válido até {fmtDate(s.checkout?.expiresAt)}.</p>
     </Box>
   );
 }

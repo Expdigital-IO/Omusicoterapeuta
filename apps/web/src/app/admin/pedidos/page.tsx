@@ -48,7 +48,7 @@ export default function Orders() {
         {FILTERS.map((s) => <Chip key={s} on={filter === s} onClick={() => setFilter(s)}>{ORDER_STATUS[s].label} ({count(s)})</Chip>)}
         {RENEWALS.map((s) => <Chip key={s} on={filter === s} onClick={() => setFilter(s)}>{RENEWAL_STATUS[s].label} ({count(s)})</Chip>)}
       </div>
-      {!rows && !error && <p className="animate-pulse text-ink/60">Carregando...</p>}
+      {!rows && !error && <p className="animate-pulse text-ink/75">Carregando...</p>}
       <ul className="space-y-4">
         {list.map((o) => {
           const paid = o.status === "PAID", overdue = o.renewalStatus === "PAST_DUE";
@@ -59,20 +59,20 @@ export default function Orders() {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-3"><p className="text-lg font-medium">{o.name}</p><Badge map={ORDER_STATUS} value={orderStatus(o)} />{paid && o.autoRenew && o.renewalStatus && <Badge map={RENEWAL_STATUS} value={o.renewalStatus} />}</div>
                 <p className="mt-1 text-sm text-sage">{what}{o.sessions && ` · ${o.sessions} sessões`}{o.quantity > 1 && ` · ${o.quantity} pessoas`}</p>
-                <p className="mt-3 font-display text-3xl">{brl(o.amountCents)}{o.autoRenew && <span className="text-base text-ink/50"> por mês</span>}</p>
+                <p className="mt-3 font-display text-3xl">{brl(o.amountCents)}{o.autoRenew && <span className="text-base text-ink/70"> por mês</span>}</p>
                 {paid && o.autoRenew && <Renewal order={o} />}
-                {o.message && <p className="mt-3 break-words whitespace-pre-wrap text-ink/75">{o.message}</p>}
-                <p className="mt-3 text-sm break-words text-ink/60">{[o.phone, o.email, paid && o.paidAt ? `pago em ${when(o.paidAt)}` : when(o.createdAt), o.code].filter(Boolean).join(" · ")}</p>
+                {o.message && <p className="mt-3 break-words whitespace-pre-wrap text-ink/80">{o.message}</p>}
+                <p className="mt-3 text-sm break-words text-ink/75">{[o.phone, o.email, paid && o.paidAt ? `pago em ${when(o.paidAt)}` : when(o.createdAt), o.code].filter(Boolean).join(" · ")}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                   {o.phone && <a className={`${(paid && !o.scheduledAt) || overdue ? "btn-primary" : "btn-ghost"} !px-5 !py-2.5 text-sm`} href={wa} target="_blank" rel="noreferrer">Chamar no WhatsApp</a>}
                   {paid && <button className="btn-ghost !px-5 !py-2.5 text-sm" onClick={() => run(`/admin/orders/${o.id}`, { method: "PATCH", json: { scheduled: !o.scheduledAt } })}>{o.scheduledAt ? "Voltar para “A agendar”" : "Marcar como agendado"}</button>}
                   {canSimulate && o.status === "PENDING" && <button className="btn-ghost !px-5 !py-2.5 text-sm" onClick={() => simulate(o, "pay")}>Simular pagamento</button>}
                   {isLive(o) && o.manageUrl && <CopyLink url={o.manageUrl} />}
-                  {isLive(o) && <button className="min-h-11 text-sm text-ink/55 hover:text-red-300" onClick={() => cancelRenewal(o)}>Cancelar renovação</button>}
-                  {(o.phone || !paid) && !isLive(o) && <button className="min-h-11 text-sm text-ink/55 hover:text-red-300" onClick={() => remove(o)}>{paid ? "Apagar dados" : "Excluir"}</button>}
+                  {isLive(o) && <button className="min-h-11 text-sm text-ink/70 hover:text-red-700" onClick={() => cancelRenewal(o)}>Cancelar renovação</button>}
+                  {(o.phone || !paid) && !isLive(o) && <button className="min-h-11 text-sm text-ink/70 hover:text-red-700" onClick={() => remove(o)}>{paid ? "Apagar dados" : "Excluir"}</button>}
                 </div>
                 {canSimulate && isLive(o) && (
-                  <p className="mt-3 flex flex-wrap items-center gap-x-4 text-xs text-ink/50">Simular:
+                  <p className="mt-3 flex flex-wrap items-center gap-x-4 text-xs text-ink/70">Simular:
                     {[["renew", "renovou"], ["renew-failed", "renovação falhou"], ["payer-cancel", "cancelou no banco"]].map(([a, label]) => <button key={a} className="min-h-10 underline decoration-ink/25 underline-offset-4 hover:text-ink" onClick={() => simulate(o, a)}>{label}</button>)}
                   </p>
                 )}
@@ -84,7 +84,7 @@ export default function Orders() {
           );
         })}
       </ul>
-      {rows && !list.length && <p className="card py-12 text-center text-ink/60">{rows.length ? "Nenhum pedido nesta situação." : "Nenhuma venda ainda. As compras da página Atendimentos aparecem aqui."}</p>}
+      {rows && !list.length && <p className="card py-12 text-center text-ink/75">{rows.length ? "Nenhum pedido nesta situação." : "Nenhuma venda ainda. As compras da página Atendimentos aparecem aqui."}</p>}
     </>
   );
 }
@@ -97,7 +97,7 @@ function Renewal({ order: o }: { order: OrderRow }) {
       ? `Cancelada em ${fmtDate(o.canceledAt)}${CANCELED_BY[o.canceledBy ?? ""] ? `, ${CANCELED_BY[o.canceledBy ?? ""]}` : ""} · pago até ${fmtDate(o.paidUntil)}`
       : `O primeiro mês foi pago, mas a renovação não ficou ativa · pago até ${fmtDate(o.paidUntil)}`;
   return (
-    <div className="mt-2 text-sm text-ink/60">
+    <div className="mt-2 text-sm text-ink/75">
       <p>{line}</p>
       {o.renewals && o.renewals.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-2">
@@ -110,9 +110,9 @@ function Renewal({ order: o }: { order: OrderRow }) {
 
 function CopyLink({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
-  return <button className="min-h-11 text-sm text-ink/55 hover:text-ink" title="O link que o cliente usa para ver e cancelar a renovação" onClick={async () => { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2500); }}>{copied ? "Copiado!" : "Copiar link do contrato"}</button>;
+  return <button className="min-h-11 text-sm text-ink/70 hover:text-ink" title="O link que o cliente usa para ver e cancelar a renovação" onClick={async () => { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2500); }}>{copied ? "Copiado!" : "Copiar link do contrato"}</button>;
 }
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button aria-pressed={on} onClick={onClick} className={`min-h-10 rounded-full border px-4 transition ${on ? "border-sage/50 bg-sage/10 text-ink" : "border-ink/15 text-ink/65 hover:text-ink"}`}>{children}</button>;
+  return <button aria-pressed={on} onClick={onClick} className={`min-h-10 rounded-full border px-4 transition ${on ? "border-sage/50 bg-mint/45 text-ink" : "border-ink/15 text-ink/75 hover:text-ink"}`}>{children}</button>;
 }

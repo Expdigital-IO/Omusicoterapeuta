@@ -41,7 +41,7 @@ export default function Products() {
         {missing > 0 && !DEMO && <Notice tone="warn">{missing === 1 ? "1 produto ainda tem" : `${missing} produtos ainda têm`} modalidade sem valor cadastrado.</Notice>}
         {error && <Notice tone="error">{error}</Notice>}
       </div>
-      {!products && !error && <p className="animate-pulse text-ink/60">Carregando...</p>}
+      {!products && !error && <p className="animate-pulse text-ink/75">Carregando...</p>}
       <div className="space-y-12">
         {products && SERVICES.map((s) => {
           const list = products.filter((p) => p.service === s.key);
@@ -53,7 +53,7 @@ export default function Products() {
               </div>
               {list.length
                 ? <div className="space-y-4">{list.map((p) => <ProductForm key={p.id} product={p} onChange={load} />)}</div>
-                : <p className="rounded-2xl border border-dashed border-ink/15 p-5 text-sm text-ink/60">Nenhum produto. No site, este serviço leva para “Fale com o Guilherme”.</p>}
+                : <p className="rounded-2xl border border-dashed border-ink/15 p-5 text-sm text-ink/75">Nenhum produto. No site, este serviço leva para “Fale com o Guilherme”.</p>}
             </section>
           );
         })}
@@ -107,24 +107,24 @@ function ProductForm({ product: p, onChange }: { product: AdminProduct; onChange
           const label = OPTION_LABEL[r.kind];
           return (
             <li key={r.kind} className="grid grid-cols-2 items-end gap-3 py-4 lg:grid-cols-[7.5rem_minmax(0,1fr)_minmax(0,1fr)_5.5rem_auto_auto] lg:items-center">
-              <p className="col-span-2 font-medium lg:col-span-1">{label}{off !== null && <span className="ml-2 text-xs font-normal text-ink/60 lg:ml-0 lg:block">{off > 0 ? `${off}% de desconto` : off < 0 ? `${-off}% mais caro` : "sem desconto"}</span>}
-                {per && <span className={`ml-2 text-xs font-normal lg:ml-0 lg:block ${per.aboveSingle ? "text-clay" : "text-ink/60"}`}>{brl(per.cents)} por sessão{per.aboveSingle && ", acima da avulsa"}</span>}</p>
-              <label><span className="mb-1 block text-xs text-ink/60">Valor (R$)</span><input className="input !py-2.5" inputMode="decimal" value={r.price} placeholder="não cadastrado" aria-label={`Valor de ${label}`}
+              <p className="col-span-2 font-medium lg:col-span-1">{label}{off !== null && <span className="ml-2 text-xs font-normal text-ink/75 lg:ml-0 lg:block">{off > 0 ? `${off}% de desconto` : off < 0 ? `${-off}% mais caro` : "sem desconto"}</span>}
+                {per && <span className={`ml-2 text-xs font-normal lg:ml-0 lg:block ${per.aboveSingle ? "text-clay" : "text-ink/75"}`}>{brl(per.cents)} por sessão{per.aboveSingle && ", acima da avulsa"}</span>}</p>
+              <label><span className="mb-1 block text-xs text-ink/75">Valor (R$)</span><input className="input !py-2.5" inputMode="decimal" value={r.price} placeholder="não cadastrado" aria-label={`Valor de ${label}`}
                 onChange={(e) => change(r.kind, { price: e.target.value, ...(e.target.value.trim() ? {} : { showPrice: false }) })} /></label>
-              <label><span className="mb-1 block text-xs text-ink/60">Cobrado</span>
+              <label><span className="mb-1 block text-xs text-ink/75">Cobrado</span>
                 <select className="input !py-2.5" value={r.unit} onChange={(e) => change(r.kind, { unit: e.target.value as PriceUnit | "" })} aria-label={`Como ${label} é cobrado`}>
                   <option value="">{CONTRACT_MONTHS[r.kind] ? "pelo contrato" : "valor único"}</option>
                   {Object.entries(UNIT_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select></label>
-              <label><span className="mb-1 block text-xs text-ink/60">Sessões</span><input className="input !py-2.5" type="number" min={1} max={500} value={r.sessions} onChange={(e) => change(r.kind, { sessions: e.target.value })} aria-label={`Sessões em ${label}`} /></label>
+              <label><span className="mb-1 block text-xs text-ink/75">Sessões</span><input className="input !py-2.5" type="number" min={1} max={500} value={r.sessions} onChange={(e) => change(r.kind, { sessions: e.target.value })} aria-label={`Sessões em ${label}`} /></label>
               <Switch on={r.showPrice} disabled={!r.price.trim()} label="À venda no site" onChange={(v) => change(r.kind, { showPrice: v })} />
-              <button type="button" className="col-span-2 min-h-11 justify-self-start px-2 text-ink/55 hover:text-red-300 lg:col-span-1" aria-label={`Remover ${label}`} onClick={() => { setMsg(null); setRows((x) => x.filter((y) => y.kind !== r.kind)); }}>Remover</button>
+              <button type="button" className="col-span-2 min-h-11 justify-self-start px-2 text-ink/70 hover:text-red-700 lg:col-span-1" aria-label={`Remover ${label}`} onClick={() => { setMsg(null); setRows((x) => x.filter((y) => y.kind !== r.kind)); }}>Remover</button>
             </li>
           );
         })}
       </ul>
       {free.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-ink/60">
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-ink/75">
           <span>Adicionar:</span>
           {free.map((k) => <button key={k} type="button" className="min-h-9 rounded-full border border-ink/15 px-3 hover:border-sage/50 hover:text-ink"
             onClick={() => setRows((r) => [...r, { kind: k, price: "", unit: "" as const, sessions: CONTRACT_SESSIONS[k]?.toString() ?? "", showPrice: false }].sort((a, b) => OPTION_KINDS.indexOf(a.kind) - OPTION_KINDS.indexOf(b.kind)))}>{OPTION_LABEL[k]}</button>)}
@@ -133,10 +133,10 @@ function ProductForm({ product: p, onChange }: { product: AdminProduct; onChange
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
         <button className="btn-primary !py-2.5" disabled={busy}>{busy ? "Salvando..." : "Salvar"}</button>
         <Switch on={active} label="Aparece no site" onChange={(v) => { setMsg(null); setActive(v); }} />
-        <span role="status" className={msg?.ok ? "text-sage" : "text-red-300"}>{msg?.text}</span>
+        <span role="status" className={msg?.ok ? "text-sage" : "text-red-700"}>{msg?.text}</span>
         <span className="ml-auto flex items-center gap-5">
           {p.active && <Link className="flex min-h-11 items-center text-sage hover:underline" href={`/atendimentos?servico=${p.service}`}>Ver no site</Link>}
-          <button type="button" className="min-h-11 text-ink/55 hover:text-red-300" onClick={remove}>Excluir</button>
+          <button type="button" className="min-h-11 text-ink/70 hover:text-red-700" onClick={remove}>Excluir</button>
         </span>
       </div>
     </form>

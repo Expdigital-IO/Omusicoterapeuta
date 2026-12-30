@@ -8,7 +8,7 @@ Coro terapêutico e consultoria vão para “Falar com o Guilherme”.
 > `NEXT_PUBLIC_LESSONS=1` no site). O serviço “Musicoterapia orientada a ABA” também saiu de vista: `hidden` em `apps/web/src/lib/services.ts`.
 
 **O que tem**
-- Página de vendas em seção única (tema escuro) com seletor de plano e checkout Pix com QR que atualiza sozinho
+- Página de vendas em seção única (tema claro, creme e pastel) com seletor de plano e checkout Pix com QR que atualiza sozinho
 - Página `/atendimentos` no mesmo desenho do seletor de planos: escolha do serviço, compra por Pix em `/comprar/<produto>` (sem criar conta)
   e conversa com o Guilherme para o que não tem preço no site (coro para empresas, consultoria)
 - Área do aluno (só com as aulas ligadas): aulas, assinatura, pagamentos, dados, senha, baixar/excluir dados (LGPD)

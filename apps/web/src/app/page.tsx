@@ -17,19 +17,18 @@ export default async function Home() {
     <>
     <section className="relative -mt-24 flex min-h-[100svh] flex-col justify-center pt-28 pb-16">
       {/* atmosfera */}
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-sage/10 blur-[120px]" />
-        <div className="absolute -right-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-clay/10 blur-[120px]" />
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden [mask-image:linear-gradient(to_bottom,#000_72%,transparent)]">
+        <div className="absolute -top-40 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-mint/45 blur-[120px]" />
+        <div className="absolute -right-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-peach blur-[120px]" />
         <SoundWave className="absolute inset-x-0 bottom-0 mx-auto h-28 max-w-6xl px-5 opacity-25" />
       </div>
 
       <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-x-16 lg:gap-y-10">
-        <div className="anim-fadeup lg:self-end">
-          <p className="text-sm text-ink/55">Musicoterapia com <span className="text-ink">Guilherme Camargo</span></p>
-          <h1 className="mt-5 font-display text-5xl leading-[1.05] tracking-tight sm:text-6xl lg:text-[4rem]">
+        <div className="anim-fadeup relative z-10 lg:self-end">
+          <h1 className="font-display text-5xl leading-[1.05] tracking-tight sm:text-6xl lg:text-[4rem]">
             Música para cuidar<br className="hidden sm:block" /> da sua <RotatingWord words={["ansiedade", "mente", "respiração", "rotina", "calma"]} />
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-ink/65">
+          <p className="mt-6 max-w-xl text-lg text-ink/75">
             {HOME.intro}
           </p>
         </div>
@@ -38,18 +37,18 @@ export default async function Home() {
           {picker}
         </div>
 
-        <div className="anim-fadeup lg:self-start" style={{ animationDelay: ".25s" }}>
+        <div className="anim-fadeup relative z-10 lg:self-start" style={{ animationDelay: ".25s" }}>
 
           <ul className="grid gap-6 sm:grid-cols-3">
             {HOME.benefits.map((b) => (
               <li key={b.t} className="border-l border-sage/40 pl-4">
                 <p className="font-medium">{b.t}</p>
-                <p className="mt-1 text-sm text-ink/55">{b.d}</p>
+                <p className="mt-1 text-sm text-ink/70">{b.d}</p>
               </li>
             ))}
           </ul>
 
-          <ol className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink/60">
+          <ol className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink/75">
             {HOME.steps.map((s, i) => (
               <li key={s} className="flex items-center gap-3">
                 <span className="grid h-7 w-7 place-items-center rounded-full border border-sage/40 text-xs text-sage">{i + 1}</span>
@@ -59,7 +58,7 @@ export default async function Home() {
             ))}
           </ol>
 
-          <Link href={HOME.more.href} className="mt-8 inline-flex items-center gap-2 text-sm text-ink/70 underline decoration-sage/50 underline-offset-4 hover:text-ink">
+          <Link href={HOME.more.href} className="mt-8 inline-flex items-center gap-2 text-sm text-ink/80 underline decoration-sage/50 underline-offset-4 hover:text-ink">
             {HOME.more.label}
           </Link>
         </div>

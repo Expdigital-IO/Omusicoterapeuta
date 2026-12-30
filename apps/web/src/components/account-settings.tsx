@@ -12,7 +12,7 @@ export function AccountSettings() {
 
   return (
     <div className="mt-10 grid gap-6 md:grid-cols-2">
-      {msg && <p className={`md:col-span-2 rounded-xl p-3 text-sm ${msg.ok ? "bg-emerald-500/10 text-emerald-200" : "bg-red-500/10 text-red-300"}`}>{msg.text}</p>}
+      {msg && <p className={`md:col-span-2 rounded-xl p-3 text-sm ${msg.ok ? "bg-emerald-500/12 text-emerald-800" : "bg-red-500/10 text-red-700"}`}>{msg.text}</p>}
       <form className="card space-y-3" onSubmit={async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -22,7 +22,7 @@ export function AccountSettings() {
         <h2 className="text-lg font-semibold">Meus dados</h2>
         <div><label className="label" htmlFor="pname">Nome</label><input className="input" id="pname" name="name" defaultValue={user.name} minLength={3} /></div>
         <div><label className="label" htmlFor="pphone">WhatsApp</label><input className="input" id="pphone" name="phone" defaultValue={user.phone ?? ""} inputMode="tel" /></div>
-        <p className="text-xs text-ink/45">E-mail: {user.email}</p>
+        <p className="text-xs text-ink/70">E-mail: {user.email}</p>
         <button className="btn-ghost">Salvar</button>
       </form>
       <form className="card space-y-3" onSubmit={async (e) => {
@@ -39,11 +39,11 @@ export function AccountSettings() {
       </form>
       <div className="card md:col-span-2">
         <h2 className="text-lg font-semibold">Privacidade</h2>
-        <p className="mt-1 text-sm text-ink/60">Seus direitos pela LGPD. Veja a <a href={`${BASE}/privacidade`} className="text-sage underline">política de privacidade</a>.</p>
+        <p className="mt-1 text-sm text-ink/75">Seus direitos pela LGPD. Veja a <a href={`${BASE}/privacidade`} className="text-sage underline">política de privacidade</a>.</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <a className="btn-ghost" href={downloadHref("/api/account/export")}>Baixar meus dados</a>
           {/* a conta de administrador nao pode ser excluida por aqui */}
-          {LESSONS && <button className="btn-ghost text-red-300" onClick={async () => {
+          {LESSONS && <button className="btn-ghost text-red-700" onClick={async () => {
             const pw = prompt("Isto cancela sua assinatura e apaga seus dados pessoais. Não dá para desfazer.\n\nDigite sua senha para confirmar:");
             if (!pw) return;
             try { await api("/account/delete", { method: "POST", json: { password: pw } }); location.href = `${BASE}/`; }

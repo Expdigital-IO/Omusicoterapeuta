@@ -4,17 +4,17 @@ const brl = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "c
 const date = (d?: string | null) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("pt-BR", { timeZone: "UTC" }) : "-");
 
 function layout(appUrl: string, title: string, paragraphs: string[], cta?: { label: string; href: string }) {
-  const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#d9d3c9">${p}</p>`).join("");
+  const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#5a4e42">${p}</p>`).join("");
   const button = cta
-    ? `<p style="margin:28px 0"><a href="${cta.href}" style="background:#8fcfb4;color:#0b0e11;text-decoration:none;padding:14px 26px;border-radius:999px;font-weight:600;display:inline-block">${esc(cta.label)}</a></p>`
+    ? `<p style="margin:28px 0"><a href="${cta.href}" style="background:#386b58;color:#fffbf4;text-decoration:none;padding:14px 26px;border-radius:999px;font-weight:600;display:inline-block">${esc(cta.label)}</a></p>`
     : "";
-  return `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#0b0e11;font-family:Arial,Helvetica,sans-serif">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#0b0e11;padding:32px 12px"><tr><td align="center">
-<table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#13171c;border-radius:20px;padding:36px">
-<tr><td><p style="margin:0 0 24px;font-family:Georgia,serif;font-size:20px;color:#ece7de">O Músico Terapeuta</p>
-<h1 style="margin:0 0 20px;font-family:Georgia,serif;font-size:26px;font-weight:normal;color:#ece7de">${esc(title)}</h1>
+  return `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#faf3e7;font-family:Arial,Helvetica,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#faf3e7;padding:32px 12px"><tr><td align="center">
+<table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fffbf4;border-radius:20px;padding:36px">
+<tr><td><p style="margin:0 0 24px;font-family:Georgia,serif;font-size:20px;color:#33291f">O Músico Terapeuta</p>
+<h1 style="margin:0 0 20px;font-family:Georgia,serif;font-size:26px;font-weight:normal;color:#33291f">${esc(title)}</h1>
 ${body}${button}
-<p style="margin:32px 0 0;font-size:12px;color:#7d8690">Guilherme Camargo · Musicoterapia<br><a href="${appUrl}" style="color:#8fcfb4">${appUrl.replace(/^https?:\/\//, "")}</a></p>
+<p style="margin:32px 0 0;font-size:12px;color:#75695c">Guilherme Camargo · Musicoterapia<br><a href="${appUrl}" style="color:#386b58">${appUrl.replace(/^https?:\/\//, "")}</a></p>
 </td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -66,7 +66,7 @@ export const templates = {
   manageLinks: (appUrl: string, list: OrderMail[]) =>
     make(appUrl, "Seus contratos mensais", "Aqui estão os seus contratos", [
       "Você pediu o link para ver ou cancelar a renovação mensal. Ele é pessoal: não repasse este e-mail.",
-      ...list.map((o) => `<b>${esc(o.title)}</b>, ${brl(o.amountCents)} por mês<br><a href="${o.manageUrl}" style="color:#8fcfb4">${o.manageUrl}</a>`),
+      ...list.map((o) => `<b>${esc(o.title)}</b>, ${brl(o.amountCents)} por mês<br><a href="${o.manageUrl}" style="color:#386b58">${o.manageUrl}</a>`),
       "Se não foi você quem pediu, ignore este e-mail: nada muda.",
     ]),
 

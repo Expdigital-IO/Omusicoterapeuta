@@ -19,7 +19,7 @@ function Reset() {
     }}>
       <div><label className="label" htmlFor="password">Nova senha</label><input className="input" id="password" name="password" type="password" minLength={8} required autoComplete="new-password" /></div>
       <div><label className="label" htmlFor="confirm">Repita a senha</label><input className="input" id="confirm" name="confirm" type="password" minLength={8} required autoComplete="new-password" /></div>
-      {error && <p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-400">{error} {error.includes("expirado") && <Link className="underline" href="/esqueci-senha">Pedir novo link</Link>}</p>}
+      {error && <p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-700">{error} {error.includes("expirado") && <Link className="underline" href="/esqueci-senha">Pedir novo link</Link>}</p>}
       <button className="btn-primary w-full">Salvar nova senha</button>
     </form>
   );

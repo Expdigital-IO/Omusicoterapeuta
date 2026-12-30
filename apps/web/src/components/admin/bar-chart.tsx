@@ -22,7 +22,7 @@ export function RevenueBars({ series, height = 200 }: { series: { month: string;
         })}
       </div>
       <div className="mt-2 flex gap-1.5 sm:gap-2">
-        {series.map((s) => <span key={s.month} className="min-w-0 flex-1 truncate text-center text-[11px] text-ink/45">{monthLabel(s.month)}</span>)}
+        {series.map((s) => <span key={s.month} className="min-w-0 flex-1 truncate text-center text-[11px] text-ink/70">{monthLabel(s.month)}</span>)}
       </div>
     </div>
   );

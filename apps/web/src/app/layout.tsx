@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <DemoBanner />
         <Header />
         <main className="mx-auto max-w-6xl px-5">{children}</main>
-        <footer className="mx-auto max-w-6xl border-t border-ink/10 px-5 py-10 text-sm text-ink/60">
+        <footer className="mx-auto max-w-6xl border-t border-ink/10 px-5 py-10 text-sm text-ink/75">
           <p>© {new Date().getFullYear()} O Músico Terapeuta · Guilherme Camargo</p>
           <p className="mt-1">Pagamentos via Pix processados pela Bipa. Cancele quando quiser.</p>
           <p className="mt-3 flex flex-wrap gap-4"><Link href="/atendimentos" className="hover:text-ink">Atendimentos</Link><Link href="/contrato" className="hover:text-ink">Meu contrato mensal</Link><Link href="/termos" className="hover:text-ink">Termos de uso</Link><Link href="/privacidade" className="hover:text-ink">Privacidade</Link>{!LESSONS && <Link href="/admin" className="hover:text-ink">Acesso do Guilherme</Link>}</p>

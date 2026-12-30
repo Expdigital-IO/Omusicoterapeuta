@@ -30,19 +30,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       .then((r) => (r.user.role === "ADMIN" ? setUser(r.user) : router.replace("/")))
       .catch((e) => { if (e instanceof ApiError) router.replace("/entrar?next=/admin"); });
   }, [router]);
-  if (!user) return <p className="py-16 animate-pulse text-ink/60">Carregando painel...</p>;
+  if (!user) return <p className="py-16 animate-pulse text-ink/75">Carregando painel...</p>;
 
   return (
     <AdminCtx.Provider value={user}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 py-8 lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-          <p className="mb-4 hidden text-xs uppercase tracking-widest text-ink/40 lg:block">Painel de controle</p>
+          <p className="mb-4 hidden text-xs uppercase tracking-widest text-ink/70 lg:block">Painel de controle</p>
           <nav className="-mx-5 flex gap-1 overflow-x-auto px-5 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
             {NAV.map((n) => {
               const active = n.href === "/admin" ? path === "/admin" : path.startsWith(n.href);
               return (
                 <Link key={n.href} href={n.href}
-                  className={`flex min-h-11 flex-none items-center gap-3 rounded-xl px-3 text-sm transition ${active ? "bg-surface text-ink ring-1 ring-ink/10" : "text-ink/60 hover:bg-surface/60 hover:text-ink"}`}>
+                  className={`flex min-h-11 flex-none items-center gap-3 rounded-xl px-3 text-sm transition ${active ? "bg-surface text-ink ring-1 ring-ink/10" : "text-ink/75 hover:bg-surface/60 hover:text-ink"}`}>
                   <svg viewBox="0 0 24 24" className={`h-4 w-4 flex-none ${active ? "text-sage" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={n.icon} /></svg>
                   {n.label}
                 </Link>
@@ -59,7 +59,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 export function PageTitle({ title, sub, actions }: { title: string; sub?: string; actions?: React.ReactNode }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div><h1 className="font-display text-4xl">{title}</h1>{sub && <p className="mt-1 text-ink/55">{sub}</p>}</div>
+      <div><h1 className="font-display text-4xl">{title}</h1>{sub && <p className="mt-1 text-ink/70">{sub}</p>}</div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
@@ -68,52 +68,52 @@ export function PageTitle({ title, sub, actions }: { title: string; sub?: string
 export function Stat({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: React.ReactNode; tone?: "good" | "bad" }) {
   return (
     <div className="card !p-5">
-      <p className="text-xs text-ink/50">{label}</p>
+      <p className="text-xs text-ink/70">{label}</p>
       <p className="mt-1 font-display text-3xl">{value}</p>
-      {hint && <p className={`mt-1 text-xs ${tone === "good" ? "text-sage" : tone === "bad" ? "text-clay" : "text-ink/45"}`}>{hint}</p>}
+      {hint && <p className={`mt-1 text-xs ${tone === "good" ? "text-sage" : tone === "bad" ? "text-clay" : "text-ink/70"}`}>{hint}</p>}
     </div>
   );
 }
 
 export const SUB_STATUS: Record<string, { label: string; cls: string }> = {
-  ACTIVE: { label: "Ativa", cls: "bg-emerald-500/15 text-emerald-300" },
-  PAST_DUE: { label: "Inadimplente", cls: "bg-amber-500/15 text-amber-300" },
-  PENDING: { label: "Aguardando Pix", cls: "bg-sky-500/15 text-sky-300" },
-  CANCELED: { label: "Cancelada", cls: "bg-ink/10 text-ink/60" },
-  EXPIRED: { label: "Encerrada", cls: "bg-ink/10 text-ink/50" },
+  ACTIVE: { label: "Ativa", cls: "bg-emerald-500/15 text-emerald-800" },
+  PAST_DUE: { label: "Inadimplente", cls: "bg-amber-500/15 text-amber-800" },
+  PENDING: { label: "Aguardando Pix", cls: "bg-sky-500/15 text-sky-800" },
+  CANCELED: { label: "Cancelada", cls: "bg-ink/10 text-ink/75" },
+  EXPIRED: { label: "Encerrada", cls: "bg-ink/10 text-ink/70" },
 };
 export const PAY_STATUS: Record<string, { label: string; cls: string }> = {
-  PAID: { label: "Pago", cls: "bg-emerald-500/15 text-emerald-300" },
-  PENDING: { label: "Aguardando", cls: "bg-sky-500/15 text-sky-300" },
-  SCHEDULED: { label: "Agendado", cls: "bg-sky-500/15 text-sky-300" },
-  FAILED: { label: "Falhou", cls: "bg-red-500/15 text-red-300" },
-  CANCELED: { label: "Cancelado", cls: "bg-ink/10 text-ink/60" },
-  EXPIRED: { label: "Expirado", cls: "bg-ink/10 text-ink/60" },
+  PAID: { label: "Pago", cls: "bg-emerald-500/15 text-emerald-800" },
+  PENDING: { label: "Aguardando", cls: "bg-sky-500/15 text-sky-800" },
+  SCHEDULED: { label: "Agendado", cls: "bg-sky-500/15 text-sky-800" },
+  FAILED: { label: "Falhou", cls: "bg-red-500/15 text-red-700" },
+  CANCELED: { label: "Cancelado", cls: "bg-ink/10 text-ink/75" },
+  EXPIRED: { label: "Expirado", cls: "bg-ink/10 text-ink/75" },
 };
 export const PAY_KIND: Record<string, string> = { FIRST_PIX: "1º pagamento", RECURRENCE_CHARGE: "Renovação automática", PIX_CHARGE: "Cobrança Pix", ORDER: "Atendimento", ORDER_RENEWAL: "Renovação de atendimento" };
 
 export const ORDER_STATUS: typeof PAY_STATUS = {
-  TO_SCHEDULE: { label: "A agendar", cls: "bg-amber-500/15 text-amber-300" },
-  SCHEDULED: { label: "Agendado", cls: "bg-emerald-500/15 text-emerald-300" },
-  PENDING: { label: "Aguardando Pix", cls: "bg-sky-500/15 text-sky-300" },
-  CANCELED: { label: "Cancelado", cls: "bg-ink/10 text-ink/60" },
-  EXPIRED: { label: "Pix vencido", cls: "bg-ink/10 text-ink/60" },
+  TO_SCHEDULE: { label: "A agendar", cls: "bg-amber-500/15 text-amber-800" },
+  SCHEDULED: { label: "Agendado", cls: "bg-emerald-500/15 text-emerald-800" },
+  PENDING: { label: "Aguardando Pix", cls: "bg-sky-500/15 text-sky-800" },
+  CANCELED: { label: "Cancelado", cls: "bg-ink/10 text-ink/75" },
+  EXPIRED: { label: "Pix vencido", cls: "bg-ink/10 text-ink/75" },
 };
 /** Renovacao do atendimento mensal */
 export const RENEWAL_STATUS: typeof PAY_STATUS = {
-  ACTIVE: { label: "Renova todo mês", cls: "bg-sage/15 text-sage" },
-  PAST_DUE: { label: "Renovação não paga", cls: "bg-red-500/15 text-red-300" },
-  CANCELED: { label: "Renovação cancelada", cls: "bg-ink/10 text-ink/60" },
-  EXPIRED: { label: "Pago sem renovação", cls: "bg-amber-500/15 text-amber-300" },
+  ACTIVE: { label: "Renova todo mês", cls: "bg-mint/60 text-sage" },
+  PAST_DUE: { label: "Renovação não paga", cls: "bg-red-500/15 text-red-700" },
+  CANCELED: { label: "Renovação cancelada", cls: "bg-ink/10 text-ink/75" },
+  EXPIRED: { label: "Pago sem renovação", cls: "bg-amber-500/15 text-amber-800" },
 };
 /** Pedido pago ainda precisa de dia e horario: no painel isso vale mais que "pago". */
 export const orderStatus = (o: { status: string; scheduledAt: string | null }) => (o.status === "PAID" ? (o.scheduledAt ? "SCHEDULED" : "TO_SCHEDULE") : o.status);
 
 export const LEAD_STATUS: Record<string, { label: string; cls: string }> = {
-  NEW: { label: "Novo", cls: "bg-sky-500/15 text-sky-300" },
-  IN_PROGRESS: { label: "Em conversa", cls: "bg-amber-500/15 text-amber-300" },
-  WON: { label: "Fechado", cls: "bg-emerald-500/15 text-emerald-300" },
-  LOST: { label: "Não seguiu", cls: "bg-ink/10 text-ink/60" },
+  NEW: { label: "Novo", cls: "bg-sky-500/15 text-sky-800" },
+  IN_PROGRESS: { label: "Em conversa", cls: "bg-amber-500/15 text-amber-800" },
+  WON: { label: "Fechado", cls: "bg-emerald-500/15 text-emerald-800" },
+  LOST: { label: "Não seguiu", cls: "bg-ink/10 text-ink/75" },
 };
 
 export function Badge({ map, value }: { map: Record<string, { label: string; cls: string }>; value: string }) {
@@ -122,6 +122,6 @@ export function Badge({ map, value }: { map: Record<string, { label: string; cls
 }
 
 export function Notice({ tone = "info", children }: { tone?: "info" | "warn" | "ok" | "error"; children: React.ReactNode }) {
-  const cls = { info: "bg-sky-500/10 text-sky-200", warn: "bg-amber-500/10 text-amber-200", ok: "bg-emerald-500/10 text-emerald-200", error: "bg-red-500/10 text-red-300" }[tone];
+  const cls = { info: "bg-sky-500/12 text-sky-800", warn: "bg-amber-500/12 text-amber-800", ok: "bg-emerald-500/12 text-emerald-800", error: "bg-red-500/10 text-red-700" }[tone];
   return <div className={`rounded-2xl p-4 text-sm ${cls}`}>{children}</div>;
 }

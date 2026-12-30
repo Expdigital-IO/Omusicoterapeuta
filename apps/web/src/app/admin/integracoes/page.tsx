@@ -18,7 +18,7 @@ export default function Integrations() {
     finally { setBusy(null); }
   };
 
-  if (!b) return <p className="animate-pulse text-ink/60">Carregando...</p>;
+  if (!b) return <p className="animate-pulse text-ink/75">Carregando...</p>;
   const live = b.activeMode === "live";
 
   return (
@@ -31,10 +31,10 @@ export default function Integrations() {
           <section className="card">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-sage/15 font-display text-lg text-sage">B</span>
-                <div><h2 className="font-medium">Bipa Business API</h2><p className="text-xs text-ink/50">Pix Automático, cobranças Pix e webhooks</p></div>
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-mint/60 font-display text-lg text-sage">B</span>
+                <div><h2 className="font-medium">Bipa Business API</h2><p className="text-xs text-ink/70">Pix Automático, cobranças Pix e webhooks</p></div>
               </div>
-              <span className={`rounded-full px-3 py-1 text-xs ${live ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>{live ? "Produção: recebendo pagamentos reais" : "Simulação: nenhum dinheiro real"}</span>
+              <span className={`rounded-full px-3 py-1 text-xs ${live ? "bg-emerald-500/15 text-emerald-800" : "bg-amber-500/15 text-amber-800"}`}>{live ? "Produção: recebendo pagamentos reais" : "Simulação: nenhum dinheiro real"}</span>
             </div>
 
             <form className="mt-6 space-y-4 text-sm" onSubmit={(e) => {
@@ -50,10 +50,10 @@ export default function Integrations() {
             }}>
               <label className="block"><span className="label">ID da conta (business_account_id)</span>
                 <input className="input font-mono" name="accountId" defaultValue={b.accountId} placeholder="0192f4a8-3c1e-..." autoComplete="off" />
-                <span className="mt-1 block text-xs text-ink/45">Está no endereço da página Chaves da Bipa, depois de <code>organization=</code>.</span></label>
+                <span className="mt-1 block text-xs text-ink/70">Está no endereço da página Chaves da Bipa, depois de <code>organization=</code>.</span></label>
               <label className="block"><span className="label">Chave de API</span>
                 <input className="input font-mono" name="apiKey" type="password" autoComplete="new-password" placeholder={b.apiKeyMasked ?? "bipa_bk_prod_..."} />
-                <span className="mt-1 block text-xs text-ink/45">
+                <span className="mt-1 block text-xs text-ink/70">
                   {b.apiKeyMasked ? `Salva: ${b.apiKeyMasked} (${b.apiKeySource === "env" ? "do arquivo .env" : "criptografada no banco"}). Deixe em branco para manter.` : "Nenhuma chave salva."}
                 </span></label>
               <fieldset>
@@ -73,7 +73,7 @@ export default function Integrations() {
 
           <section className="card text-sm">
             <h2 className="font-medium">Modo de operação</h2>
-            <p className="mt-1 text-ink/55">Em simulação você testa o fluxo inteiro sem cobrar ninguém. Em produção, cada checkout gera um Pix real.</p>
+            <p className="mt-1 text-ink/70">Em simulação você testa o fluxo inteiro sem cobrar ninguém. Em produção, cada checkout gera um Pix real.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button className={live ? "btn-ghost" : "btn-primary"} disabled={busy !== null || live}
                 onClick={() => { if (confirm("Ativar o modo PRODUÇÃO? Novos checkouts vão gerar cobranças Pix reais.")) void run("live", () => api("/admin/integrations/bipa", { method: "PUT", json: { mode: "live" } }), "Modo produção ativado"); }}>
@@ -88,11 +88,11 @@ export default function Integrations() {
 
           <section className="card text-sm">
             <h2 className="font-medium">Webhook</h2>
-            <p className="mt-1 text-ink/55">A Bipa avisa este endereço sempre que alguém autoriza, paga ou cancela. Mesmo sem webhook, o sistema consulta a Bipa a cada 5 minutos.</p>
+            <p className="mt-1 text-ink/70">A Bipa avisa este endereço sempre que alguém autoriza, paga ou cancela. Mesmo sem webhook, o sistema consulta a Bipa a cada 5 minutos.</p>
             <p className="mt-3 break-all rounded-xl bg-sand px-3 py-2 font-mono text-xs">{b.webhook.url}</p>
             <p className="mt-3">{b.webhook.configured
-              ? <span className="text-sage">✓ Configurado{b.webhook.endpointId && <span className="font-mono text-xs text-ink/40"> · {b.webhook.endpointId}</span>}</span>
-              : <span className="text-amber-300">Ainda não configurado</span>}</p>
+              ? <span className="text-sage">✓ Configurado{b.webhook.endpointId && <span className="font-mono text-xs text-ink/70"> · {b.webhook.endpointId}</span>}</span>
+              : <span className="text-amber-800">Ainda não configurado</span>}</p>
             <button className="btn-ghost mt-4" disabled={busy !== null || !b.apiKeyMasked}
               onClick={() => run("webhook", () => api("/admin/integrations/bipa/webhook", { method: "POST" }), "Webhook criado na Bipa e evento de teste enviado. Confira em Eventos.")}>
               {busy === "webhook" ? "Configurando..." : b.webhook.configured ? "Recriar webhook" : "Configurar webhook automaticamente"}
@@ -103,7 +103,7 @@ export default function Integrations() {
         <aside className="space-y-6 text-sm">
           <section className="card">
             <h2 className="font-medium">Como gerar a chave na Bipa</h2>
-            <ol className="mt-3 list-decimal space-y-2 pl-5 text-ink/70">
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-ink/80">
               <li>Entre no <b>Bipa Business</b> com um usuário que gerencia chaves. Ele precisa ter uma <b>passkey</b> para confirmar.</li>
               <li>Vá em <b>Configurações › Desenvolvedores › Chaves</b> e crie uma <b>chave com escopo</b>.</li>
               <li>Marque só estas permissões:<span className="mt-1 flex flex-wrap gap-1">{b.requiredPermissions.map((p) => <code key={p} className="rounded bg-sand px-1.5 py-0.5 text-xs">{p}</code>)}</span></li>
@@ -116,7 +116,7 @@ export default function Integrations() {
           </section>
           <section className="card">
             <h2 className="font-medium">Antes de ativar, confira</h2>
-            <ul className="mt-3 space-y-2 text-ink/70">
+            <ul className="mt-3 space-y-2 text-ink/80">
               <li>· A conta Bipa tem uma <b>chave Pix</b> cadastrada (sem ela não sai QR Code).</li>
               <li>· O CNPJ tem <b>mais de 6 meses</b> (regra do Banco Central para Pix Automático). Se não tiver, use “{LESSONS ? "Pix por ciclo" : "Pix comum"}”.</li>
               <li>· Faça uma compra real de teste: crie um produto mensal de R$ 1,00 em Produtos, pague com o seu CPF, cancele pelo link do e-mail e tire o produto do ar.</li>
@@ -124,7 +124,7 @@ export default function Integrations() {
           </section>
           <section className="card">
             <h2 className="font-medium">Segurança</h2>
-            <p className="mt-2 text-ink/60">A chave é guardada criptografada (AES-256) e nunca volta inteira para o navegador. Uma chave de API só <b>pede</b> pagamentos: nenhuma chave da Bipa consegue aprovar saída de dinheiro sem um membro da empresa.</p>
+            <p className="mt-2 text-ink/75">A chave é guardada criptografada (AES-256) e nunca volta inteira para o navegador. Uma chave de API só <b>pede</b> pagamentos: nenhuma chave da Bipa consegue aprovar saída de dinheiro sem um membro da empresa.</p>
           </section>
         </aside>
       </div>
@@ -134,9 +134,9 @@ export default function Integrations() {
 
 function Radio({ name, value, checked, title, desc }: { name: string; value: string; checked: boolean; title: string; desc: string }) {
   return (
-    <label className="flex cursor-pointer gap-3 rounded-2xl p-3 ring-1 ring-ink/10 has-[:checked]:bg-sage/10 has-[:checked]:ring-sage/50">
+    <label className="flex cursor-pointer gap-3 rounded-2xl p-3 ring-1 ring-ink/10 has-[:checked]:bg-mint/45 has-[:checked]:ring-sage/50">
       <input type="radio" name={name} value={value} defaultChecked={checked} className="mt-1" />
-      <span><span className="block font-medium">{title}</span><span className="text-xs text-ink/55">{desc}</span></span>
+      <span><span className="block font-medium">{title}</span><span className="text-xs text-ink/70">{desc}</span></span>
     </label>
   );
 }

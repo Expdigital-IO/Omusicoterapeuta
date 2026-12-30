@@ -40,17 +40,17 @@ export default function Lessons() {
               <ul className="divide-y divide-ink/5 text-sm">
                 {lessons.filter((l) => l.module === m).map((l) => (
                   <li key={l.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <span className="min-w-0 truncate">{l.title} {l.isFree && <span className="text-xs text-sage">grátis</span>} {!l.published && <em className="text-xs text-ink/40">rascunho</em>}</span>
+                    <span className="min-w-0 truncate">{l.title} {l.isFree && <span className="text-xs text-sage">grátis</span>} {!l.published && <em className="text-xs text-ink/70">rascunho</em>}</span>
                     <span className="flex flex-none gap-3">
                       <button className="text-sage" onClick={() => setEditing(l)}>editar</button>
-                      <button className="text-ink/40 hover:text-red-300" onClick={async () => { if (confirm(`Excluir "${l.title}"?`)) { await api(`/admin/lessons/${l.id}`, { method: "DELETE" }); await load(); } }}>excluir</button>
+                      <button className="text-ink/70 hover:text-red-700" onClick={async () => { if (confirm(`Excluir "${l.title}"?`)) { await api(`/admin/lessons/${l.id}`, { method: "DELETE" }); await load(); } }}>excluir</button>
                     </span>
                   </li>
                 ))}
               </ul>
             </div>
           ))}
-          {!lessons.length && <p className="text-ink/45">Nenhuma aula ainda.</p>}
+          {!lessons.length && <p className="text-ink/70">Nenhuma aula ainda.</p>}
         </div>
         {editing && (
           <form key={editing.id ?? "new"} onSubmit={save} className="card space-y-3 self-start text-sm xl:sticky xl:top-6">

@@ -34,7 +34,7 @@ export default function LessonPage() {
           <iframe src={embed(lesson.videoUrl)} className="h-full w-full" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen title={lesson.title} />
         </div>
       )}
-      <div className="mt-8 whitespace-pre-line text-lg leading-relaxed text-ink/80">{lesson.body}</div>
+      <div className="mt-8 whitespace-pre-line text-lg leading-relaxed text-ink/85">{lesson.body}</div>
     </article>
   );
 }

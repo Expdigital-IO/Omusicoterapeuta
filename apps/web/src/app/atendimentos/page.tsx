@@ -16,9 +16,9 @@ export default async function ServicesPage() {
   const products = await getProducts();
   return (
     <section className="relative -mt-24 flex min-h-[100svh] flex-col pt-32 pb-32 sm:pt-36">
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-sage/10 blur-[120px]" />
-        <div className="absolute -right-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-clay/10 blur-[120px]" />
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden [mask-image:linear-gradient(to_bottom,#000_72%,transparent)]">
+        <div className="absolute -top-40 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-mint/45 blur-[120px]" />
+        <div className="absolute -right-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-peach blur-[120px]" />
         <SoundWave className="absolute inset-x-0 bottom-0 mx-auto h-28 max-w-6xl px-5 opacity-25" />
       </div>
       <Suspense fallback={<ServicePicker products={products} service={SERVICES[0].key} />}>
